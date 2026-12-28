@@ -1,0 +1,191 @@
+package com.luminachess.coach.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.luminachess.coach.ui.foldable.rememberFoldableUiInfo
+import com.luminachess.coach.ui.theme.BoardTheme
+import com.luminachess.coach.viewmodel.AppTab
+import com.luminachess.coach.viewmodel.ChessGameViewModel
+import com.luminachess.coach.viewmodel.PlayMode
+
+private data class NavDest(
+  val tab: AppTab,
+  val label: String,
+  val icon: ImageVector,
+)
+
+private val NAV_DESTINATIONS = listOf(
+  NavDest(AppTab.LEARN, "Learn", Icons.Rounded.School),
+  NavDest(AppTab.PLAY, "Coach", Icons.Rounded.SportsEsports),
+  NavDest(AppTab.FREE_PLAY_SETUP, "10 Levels", Icons.Rounded.Psychology),
+  NavDest(AppTab.LOCAL_PVP, "Local PvP", Icons.Rounded.Groups),
+)
+
+@Composable
+fun LuminaApp(
+  viewModel: ChessGameViewModel = viewModel(),
+) {
+  val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val foldable = rememberFoldableUiInfo()
+
+  val cycleTheme: () -> Unit = {
+    val themes = BoardTheme.entries
+    val next = themes[(themes.indexOf(state.boardTheme) + 1) % themes.size]
+    viewModel.setBoardTheme(next)
+  }
+
+  // Dedicated Full-Canvas Local PvP takes over 100% of the Pixel 11 Pro Fold inner screen!
+  if (state.activeTab == AppTab.LOCAL_PVP) {
+    LocalPvpScreen(
+      state = state,
+      onSquareTap = viewModel::onSquareTapped,
+      onDragMove = viewModel::onDragMove,
+      onPromotionSelect = viewModel::confirmPromotion,
+      onPromotionCancel = viewModel::cancelPromotion,
+      onUndo = viewModel::undoMove,
+      onToggleFaceToFace = viewModel::togglePvpFaceToFace,
+      onCycleTheme = cycleTheme,
+      onRestart = viewModel::startLocalPvp,
+      onExitPvp = { viewModel.selectTab(AppTab.LEARN) },
+    )
+    return
+  }
+
+  val content: @Composable (Modifier) -> Unit = { mod ->
+    Box(modifier = mod.background(Color(0xFF0B0E14))) {
+      when (state.activeTab) {
+        AppTab.LEARN -> LearnScreen(
+          state = state,
+          foldable = foldable,
+          onOpenSpark = viewModel::openSparkPreview,
+          onCloseSpark = viewModel::closeSparkPreview,
+          onStartChapter = viewModel::startGuidedChapter,
+          onQuickStartGame = { viewModel.selectTab(AppTab.PLAY) },
+        )
+
+        AppTab.FREE_PLAY_SETUP -> FreePlaySetupScreen(
+          state = state,
+          foldable = foldable,
+          onSelectLevel = viewModel::selectDifficultyLevel,
+          onSelectTheme = viewModel::setBoardTheme,
+          onStartFreePlay = viewModel::startFreePlay,
+        )
+
+        AppTab.PLAY, AppTab.LOCAL_PVP -> PlayCoachScreen(
+          state = state,
+          foldable = foldable,
+          onSquareTap = viewModel::onSquareTapped,
+          onDragMove = viewModel::onDragMove,
+          onPromotionSelect = viewModel::confirmPromotion,
+          onPromotionCancel = viewModel::cancelPromotion,
+          onUndo = viewModel::undoMove,
+          onHint = viewModel::requestHint,
+          onSeeWhy = viewModel::playSeeWhyAnimation,
+          onToggleCca = viewModel::toggleCcaRadar,
+          onToggleSpotlight = viewModel::toggleSpotlightDim,
+          onFlipBoard = viewModel::toggleBoardFlip,
+          onCycleTheme = cycleTheme,
+          onIntensityChange = viewModel::setCoachingIntensity,
+          onRestart = {
+            if (state.playMode == PlayMode.GUIDED_LESSON && state.activeChapter != null) {
+              viewModel.startGuidedChapter(state.activeChapter!!, useDrillPosition = false)
+            } else {
+              viewModel.startFreePlay(state.selectedLevel, state.playerColor, state.coachEnabled)
+            }
+          },
+        )
+      }
+    }
+  }
+
+  // Adaptive Navigation: NavigationRail on Pixel 11 Pro Fold Unfolded 8.0", BottomBar on 6.5" Cover!
+  if (foldable.isUnfoldedScreen) {
+    Row(
+      modifier = Modifier
+        .fillMaxSize()
+        .background(Color(0xFF0B0E14))
+        .safeDrawingPadding(),
+    ) {
+      NavigationRail(
+        containerColor = Color(0xFF0E131D),
+        contentColor = Color.White,
+        modifier = Modifier.fillMaxHeight(),
+      ) {
+        Spacer(Modifier.height(12.dp))
+        NAV_DESTINATIONS.forEach { dest ->
+          val selected = state.activeTab == dest.tab
+          NavigationRailItem(
+            selected = selected,
+            onClick = { viewModel.selectTab(dest.tab) },
+            icon = { Icon(dest.icon, contentDescription = dest.label) },
+            label = { Text(dest.label, fontSize = 11.sp) },
+            colors = NavigationRailItemDefaults.colors(
+              selectedIconColor = Color(0xFF042214),
+              selectedTextColor = Color(0xFF34D399),
+              indicatorColor = Color(0xFF34D399),
+              unselectedIconColor = Color(0xFF9CA3AF),
+              unselectedTextColor = Color(0xFF9CA3AF),
+            ),
+          )
+        }
+      }
+      content(Modifier.weight(1f).fillMaxHeight())
+    }
+  } else {
+    Scaffold(
+      containerColor = Color(0xFF0B0E14),
+      bottomBar = {
+        NavigationBar(containerColor = Color(0xFF0E131D)) {
+          NAV_DESTINATIONS.forEach { dest ->
+            val selected = state.activeTab == dest.tab
+            NavigationBarItem(
+              selected = selected,
+              onClick = { viewModel.selectTab(dest.tab) },
+              icon = { Icon(dest.icon, contentDescription = dest.label) },
+              label = { Text(dest.label, fontSize = 11.sp) },
+              colors = NavigationBarItemDefaults.colors(
+                selectedIconColor = Color(0xFF042214),
+                selectedTextColor = Color(0xFF34D399),
+                indicatorColor = Color(0xFF34D399),
+                unselectedIconColor = Color(0xFF9CA3AF),
+                unselectedTextColor = Color(0xFF9CA3AF),
+              ),
+            )
+          }
+        }
+      },
+    ) { innerPadding ->
+      content(Modifier.fillMaxSize().padding(innerPadding))
+    }
+  }
+}
