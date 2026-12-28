@@ -16,6 +16,10 @@ match all 20 lesson filenames in [the learning module](../docs/learning-module.m
 Exit codes are 0 for a pass, 1 for lesson problems, and 2 for command-line or engine failures. The unittest engine
 tests use `STOCKFISH` or PATH and report a skip when neither provides an engine.
 
+Compare pane labels and scale labels allow up to five words. Square labels inside a beat allow up to two.
+Tap `wrong` and `done` feedback allows one or two sentences of up to 25 words total per field. A drill can set
+`view` to `white` or `black`, like a clip or tap step.
+
 ## Engine thresholds
 
 The checker uses Stockfish WDL at the position's ply, with win expectation equal to wins plus half the draws. It
@@ -23,6 +27,13 @@ converts each pawn threshold into an expectation difference between equality and
 ply. A good move, accepted move, or reply fails when its expectation drops by more than the 0.90-pawn equivalent
 against the best move. A mistake must lose at least the 1.50-pawn equivalent. A move that permits a forced mate when
 the best line has no forced mate against the mover also counts as clearly worse, even in an already losing position.
+
+When the best move's win expectation is below 10%, or when both moves' expectations are above 90%, a good or
+accepted move also fails if its line ends at least one material point behind a comparable engine line. The checker
+uses material to distinguish the leading lines when their expectations are close. It follows each line through its
+opening tactics and uses static exchange on the resulting board to account for an available profitable capture and
+its recaptures. A move that forces mate at least as fast as the best move, or finds a mate for the mover that the
+best line did not prove, is exempt from the material comparison.
 
 A drill alternative qualifies within the 0.30-pawn equivalent of the best accepted move, or by giving an equally fast
 or faster mate if the accepted move forces mate. An alternative that forces a win by mate also qualifies against an

@@ -13,12 +13,14 @@ from unittest.mock import patch
 import chess
 
 from check_lessons import (
-    LESSON_IDS, EngineCheck, PositionAnalysis, check_lessons, check_with_engine, claim_holds, main,
+    CONFIRM, FAST, LESSON_IDS, EngineCheck, PositionAnalysis, check_lessons, claim_holds, main,
 )
 
 
 ROOK = "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1"
 MATE = "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1"
+LOSING = "6k1/5ppp/8/2n1b3/8/8/3P1PPP/6K1 w - - 0 1"
+PAYOFF = "6k1/pp3ppp/8/2r1r3/8/2P5/PP1P1PPP/5RK1 w - - 0 1"
 
 
 def clip(fen=ROOK, **beat):
@@ -146,6 +148,20 @@ class LessonTests(unittest.TestCase):
                              "no contains an em dash or en dash",
                              "done contains an em dash or en dash", "at most one exclamation")
 
+    def test_compare_and_scale_labels_have_five_words(self):
+        compare, scale = self.steps[2:4]
+        five = "one two three four five"
+        for side in ("left", "right"):
+            compare[side]["label"] = scale[f"{side}Label"] = five
+        self.beat["labels"] = {"a8": "Two words"}
+        self.assertEqual([], check_lessons([self.write()])[0])
+        for side in ("left", "right"):
+            compare[side]["label"] += " six"
+            scale[f"{side}Label"] += " six"
+        self.assert_problems("left: label must have at most 5 words",
+                             "right: label must have at most 5 words",
+                             "leftLabel must have at most 5 words", "rightLabel must have at most 5 words")
+
     def test_step_layout_and_beats(self):
         self.steps[0], self.steps[1] = self.steps[1], self.steps[0]
         self.steps[2], self.steps[-1] = self.steps[-1], self.steps[2]
@@ -208,12 +224,28 @@ class LessonTests(unittest.TestCase):
         self.assert_problems("beat 1: say names b3", "text names e5", "text names a4")
 
     def test_tap_answers(self):
-        self.tap.update(answer={"reach": "b1", "squares": ["a1"]}, need=0,
-                        done="Good. Keep going.")
+        self.tap.update(answer={"reach": "b1", "squares": ["a1"]}, need=0)
         self.steps[5]["answer"] = {"loose": "white"}
         self.assert_problems("exactly one of reach, squares or loose", "reach square must hold a piece",
-                             "need must be between", "reach and loose answers must not be empty",
-                             "done must be one sentence")
+                             "need must be between", "reach and loose answers must not be empty")
+
+    def test_tap_feedback_limits(self):
+        for key in ("wrong", "done"):
+            with self.subTest(field=key):
+                self.tap[key] = '"Look here." ' + "word " * 22 + "again."
+                self.assertEqual([], check_lessons([self.write()])[0])
+                self.tap[key] += " Again."
+                self.assert_problems(f"{key} must have at most 25 words", f"{key} must be one or two sentences")
+                self.tap[key] = "Look again."
+
+    def test_drill_view(self):
+        for view in ("white", "black"):
+            self.drill["view"] = view
+            self.assertEqual([], check_lessons([self.write()])[0])
+        self.drill["view"] = "south"
+        self.assert_problems("invalid view 'south'")
+        self.drill["view"] = True
+        self.assert_problems("view must be str")
 
     def test_duplicate_drill_ids_and_clip_position(self):
         other = lesson("other")
@@ -305,36 +337,111 @@ class EnginePolicyTests(unittest.TestCase):
         self.assertTrue(analysis.also_good(equally_good, accepted))
         self.assertFalse(analysis.also_good(quiet, accepted))
 
+    def test_material_fallback_extends_short_lines_and_confirms(self):
+        board = chess.Board(LOSING)
+        analysis = PositionAnalysis(None, board)
+        played = chess.Move.from_uci("d2d4")
+        check = EngineCheck("", board, (played,), "good")
+        for centipawns in (-800, 800):
+            with self.subTest(centipawns=centipawns):
+                score = chess.engine.PovScore(chess.engine.Cp(centipawns), board.turn)
+                best = {"score": score, "pv": [chess.Move.from_uci("g2g3")]}
+                actual = {"score": score, "pv": [played]}
+                with patch.object(analysis, "lines", side_effect=[[actual], [actual, best]] * 2), \
+                        patch.object(analysis, "line", return_value=actual) as line:
+                    self.assertEqual(["good move d4 ends 1 material point(s) worse than g3"],
+                                     list(analysis.check(check)))
+                    self.assertEqual([(played, FAST), (played, CONFIRM)],
+                                     [call.args for call in line.call_args_list])
+                with patch.object(analysis, "lines", return_value=[best]), \
+                        patch.object(analysis, "line", side_effect=[actual, best]):
+                    self.assertEqual([], list(analysis.check(check)))
+
+    def test_equally_fast_mate_exempts_material_loss(self):
+        board = chess.Board(LOSING)
+        analysis = PositionAnalysis(None, board)
+        played = chess.Move.from_uci("d2d4")
+        check = EngineCheck("", board, (played,), "good")
+        score = chess.engine.PovScore(chess.engine.Mate(3), board.turn)
+        best = {"score": score, "pv": [chess.Move.from_uci("g2g3")]}
+        actual = {"score": score, "pv": [played]}
+        with patch.object(analysis, "lines", return_value=[best]), patch.object(analysis, "line", return_value=actual):
+            self.assertEqual([], list(analysis.check(check)))
+            actual["score"] = chess.engine.PovScore(chess.engine.Mate(4), board.turn)
+            self.assertIn("ends 1 material point(s) worse", analysis.grade_issue(check, played, CONFIRM))
+
 
 class EngineTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         requested = os.environ.get("STOCKFISH") or "stockfish"
-        cls.engine = shutil.which(requested)
-        if cls.engine is None:
+        cls.command = shutil.which(requested)
+        if cls.command is None:
             raise unittest.SkipTest("Stockfish not found; set STOCKFISH or put stockfish on PATH")
+        cls.engine = chess.engine.SimpleEngine.popen_uci(cls.command, timeout=10)
+        cls.addClassCleanup(cls.engine.close)
+        cls.engine.configure({"Threads": 1})
 
     def test_valid_lesson_with_engine(self):
         with TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
             path = Path(directory) / "sample.json"
             path.write_text(json.dumps(lesson()), encoding="utf-8")
             with redirect_stdout(StringIO()) as out:
-                result = main([str(path), "--engine", self.engine])
+                result = main([str(path), "--engine", self.command])
         self.assertEqual(result, 0, out.getvalue())
 
     def test_real_mistakes(self):
         cases = [
-            ("r3k3/1pp2ppp/8/8/8/8/PP3PPP/3Q2K1 w - - 0 1", "d1a4", "good"),
-            ("4k3/4q3/8/8/8/8/8/3R2K1 w - - 0 1", "d1e1", "good"),
-            ("6k1/5ppp/2n5/1B6/3r4/8/5PPP/3R2K1 w - - 0 1", "b5c6", "good"),
-            ("6k1/5ppp/8/8/6b1/8/3Q1PPP/3R2K1 w - - 0 1", "d1e1", "accept"),
+            ("r3k3/1pp2ppp/8/8/8/8/PP3PPP/3Q2K1 w - - 0 1", "d1a4"),
+            ("4k3/4q3/8/8/8/8/8/3R2K1 w - - 0 1", "d1e1"),
+            ("6k1/5ppp/2n5/1B6/3r4/8/5PPP/3R2K1 w - - 0 1", "b5c6"),
         ]
-        checks = [EngineCheck(str(index), chess.Board(fen), (chess.Move.from_uci(move),), grade)
-                  for index, (fen, move, grade) in enumerate(cases)]
-        problems = check_with_engine(self.engine, checks)
-        for index in range(3):
-            self.assertTrue(any(problem.startswith(f"{index}: good move") for problem in problems), problems)
-        self.assertIn("3: also good: Qd8#", problems)
+        for fen, uci in cases:
+            with self.subTest(move=uci):
+                board = chess.Board(fen)
+                check = EngineCheck("", board, (chess.Move.from_uci(uci),), "good")
+                problems = list(PositionAnalysis(self.engine, board).check(check))
+                self.assertTrue(any(problem.startswith("good move") for problem in problems), problems)
+
+    def test_missing_mate(self):
+        board = chess.Board("6k1/5ppp/8/8/8/8/8/3QR1K1 w - - 0 1")
+        check = EngineCheck("", board, (chess.Move.from_uci("e1e8"),), "accept")
+        self.assertEqual(["also good: Qd8#"], list(PositionAnalysis(self.engine, board).check(check)))
+
+    def test_mate_in_one_qualifies_against_original_accept(self):
+        board = chess.Board("6k1/5ppp/8/8/6b1/8/3Q1PPP/3R2K1 w - - 0 1")
+        analysis = PositionAnalysis(self.engine, board)
+        accepted = analysis.line(chess.Move.from_uci("d1e1"), CONFIRM)
+        mate = analysis.line(chess.Move.from_uci("d2d8"), CONFIRM)
+        self.assertEqual(1, analysis.score(mate).mate())
+        self.assertTrue(analysis.also_good(mate, accepted))
+
+    def test_losing_side_hangs_a_pawn(self):
+        board = chess.Board(LOSING)
+        move = chess.Move.from_uci("d2d4")
+        analysis = PositionAnalysis(self.engine, board)
+        problems = list(analysis.check(EngineCheck("", board, (move,), "good")))
+        self.assertEqual(1, len(problems), problems)
+        self.assertRegex(problems[0], r"^good move d4 ends [1-9][0-9]* material point")
+        accepted = EngineCheck("", board, (move,), "accept")
+        self.assertEqual(problems[0].replace("good move", "accept move"),
+                         analysis.grade_issue(accepted, move, CONFIRM))
+
+    def test_material_payoff_on_later_move(self):
+        data = lesson()
+        data["steps"][1]["clip"] = {"fen": PAYOFF, "beats": [
+            {"say": "Advance the pawn.", "move": "d2d4", "grade": "good"},
+            {"say": "The rook moves away.", "move": "c5b5", "grade": "reply"},
+            {"say": "Take the other rook.", "move": "d4e5", "grade": "good"},
+        ]}
+        with TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
+            path = Path(directory) / "sample.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            problems, checks = check_lessons([path])
+        self.assertEqual([], problems)
+        for check in checks[:3]:
+            with self.subTest(grade=check.grade, move=check.moves[0]):
+                self.assertEqual([], list(PositionAnalysis(self.engine, check.board).check(check)))
 
 
 if __name__ == "__main__":

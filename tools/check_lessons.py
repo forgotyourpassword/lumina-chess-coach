@@ -405,9 +405,9 @@ class Lesson:
     def tap(self, step):
         self.choice(step, "view", VIEWS)
         for key in ("wrong", "done"):
-            feedback = self.prose(step, key, nonempty=True)
-            if re.search(r"[.!?][\"')]*\s+\S", feedback):
-                self.error(f"{key} must be one sentence")
+            feedback = self.prose(step, key, 25, nonempty=True)
+            if len(re.findall(r"[.!?]+[\"')]*(?=\s+\S)", feedback)) > 1:
+                self.error(f"{key} must be one or two sentences")
         board = self.board(step)
         visible = set(chess.scan_forward(board.occupied)) if board is not None else set()
         need = self.typed(step, "need", int)
@@ -445,8 +445,9 @@ class Lesson:
 
     def drill(self, data):
         visible = set()
-        if not self.fields(data, "id fen plies", "mate", "drill"):
+        if not self.fields(data, "id fen plies", "mate view", "drill"):
             return visible
+        self.choice(data, "view", VIEWS)
         identifier = self.typed(data, "id", str)
         if identifier == "":
             self.error("drill id must not be empty")
@@ -569,7 +570,7 @@ class Lesson:
             visible = self.drill(step["drill"])
         elif kind == "scale":
             for side in ("left", "right"):
-                self.prose(step, f"{side}Label", 2)
+                self.prose(step, f"{side}Label", 5)
                 for piece in self.array(step, side):
                     if not isinstance(piece, str) or not re.fullmatch(r"[pnbrqkPNBRQK]", piece):
                         self.error(f"{side} has invalid piece letter {piece!r}")
@@ -578,7 +579,7 @@ class Lesson:
                 self.detail = f" {side}"
                 if side in step and self.fields(step[side], "label good clip", name="pane"):
                     pane = step[side]
-                    self.prose(pane, "label", 2)
+                    self.prose(pane, "label", 5)
                     self.typed(pane, "good", bool)
                     if "clip" in pane:
                         self.clip(pane["clip"])
@@ -692,6 +693,21 @@ class PositionAnalysis:
             board.push(move)
         return material(board, self.board.turn) - material(self.board, self.board.turn)
 
+    def quiet_material(self, line):
+        board = self.board.copy(stack=False)
+        quiet_plies = 0
+        for ply, move in enumerate(line["pv"], 1):
+            noisy = board.is_capture(move) or move.promotion or board.is_check()
+            board.push(move)
+            quiet_plies = 0 if noisy or board.is_check() else quiet_plies + 1
+            # Give the mover a turn to collect a payoff, then stop once play settles.
+            if ply >= 3 and quiet_plies >= 2:
+                break
+        # The engine line may stop before a profitable capture or recapture.
+        extra = max((exchange(board, move) for move in board.generate_legal_captures()), default=0)
+        balance = material(board, self.board.turn)
+        return balance + (1 if board.turn == self.board.turn else -1) * max(0, extra)
+
     def grade_issue(self, check, move, seconds):
         actual = self.line(move, seconds)
         best = self.lines(seconds)[0]
@@ -703,15 +719,35 @@ class PositionAnalysis:
             if check.grade == "mistake":
                 return f"mistake {san} does not lose material" if not loses else None
             return f"{check.grade} move {san} loses material" if loses else None
-        loss = self.expectation(self.score(best)) - self.expectation(self.score(actual))
+        best_expectation = self.expectation(self.score(best))
+        actual_expectation = self.expectation(self.score(actual))
+        loss = best_expectation - actual_expectation
+        best_mate = self.score(best).mate()
         actual_mate = self.score(actual).mate()
-        avoidable_mate = (actual_mate is not None and actual_mate < 0
-                          and self.score(best).mate() is None)
+        avoidable_mate = actual_mate is not None and actual_mate < 0 and best_mate is None
         if check.grade == "mistake":
             if loss < self.threshold(150) and not avoidable_mate:
                 return f"mistake {san} is not clearly worse than {self.board.san(best['pv'][0])}"
         elif loss > self.threshold(90) or avoidable_mate:
             return f"{check.grade} move {san} is clearly worse than {self.board.san(best['pv'][0])}"
+        elif check.grade in ("good", "accept"):
+            saturated = best_expectation < 0.1 or min(best_expectation, actual_expectation) > 0.9
+            fast_mate = (actual_mate is not None and actual_mate > 0
+                         and (best_mate is None or best_mate <= 0 or actual_mate <= best_mate))
+            if saturated and not fast_mate:
+                # Near the ends of the WDL scale, use material to distinguish comparable lines.
+                actual_balance = self.quiet_material(actual)
+                lines = {line["pv"][0]: line for line in (*self.lines(seconds, count=3), best)}
+                balance, reference = max(
+                    ((self.quiet_material(line), line) for root, line in lines.items()
+                     if root != move and best_expectation - self.expectation(self.score(line)) <= self.threshold(90)
+                     and (best_mate is not None or not self.score(line).is_mate())),
+                    key=lambda candidate: candidate[0], default=(actual_balance, actual),
+                )
+                points = balance - actual_balance
+                if points >= 1:
+                    return (f"{check.grade} move {san} ends {points} material point(s) worse than "
+                            f"{self.board.san(reference['pv'][0])}")
         return None
 
     def also_good(self, candidate, accepted):
