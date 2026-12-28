@@ -1,0 +1,472 @@
+{
+  "id": "te_01_fork",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "One move can attack two pieces",
+      "text": "That is a fork. Your opponent gets only one move in reply, so only one of the two pieces can get away. You take the other.",
+      "art": "l17_fork",
+      "alt": "A wooden knight with a silver dinner fork standing behind it, between a dark king and a dark rook."
+    },
+    {
+      "kind": "clip",
+      "title": "The knight forks king and queen",
+      "text": "A check has to be answered first. That is why a fork with check works so well: Black has no time to save the queen.",
+      "clip": {
+        "fen": "6k1/p4ppp/1pq5/3N4/8/8/PP3PPP/3R1RK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Look at the black king and the black queen.",
+            "marks": {
+              "d5": "piece",
+              "g8": "target",
+              "c6": "target"
+            }
+          },
+          {
+            "say": "One jump, and the knight attacks both.",
+            "move": "d5e7",
+            "marks": {
+              "e7": "good",
+              "g8": "target",
+              "c6": "target"
+            },
+            "arrows": [
+              "e7g8:target",
+              "e7c6:target"
+            ],
+            "claims": [
+              "check",
+              "fork:e7:g8,c6"
+            ]
+          },
+          {
+            "say": "The king has to step out of check.",
+            "move": "g8f8",
+            "grade": "reply",
+            "marks": {
+              "c6": "target"
+            }
+          },
+          {
+            "say": "So the knight takes the queen.",
+            "move": "e7c6",
+            "marks": {
+              "c6": "good"
+            },
+            "claims": [
+              "wins:9"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the square that forks",
+      "text": "A knight attacks squares of one colour at a time. The black king and rook both stand on light squares. Tap the dark square where the knight would attack both.",
+      "fen": "8/pp1k3p/2p5/7r/4N3/8/PP3PPP/6K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "f6"
+        ]
+      },
+      "need": 1,
+      "wrong": "From there the knight does not reach both. Try two steps and one step from the king.",
+      "done": "Yes. From f6 the knight attacks the king on d7 and the rook on h5."
+    },
+    {
+      "kind": "clip",
+      "title": "Even a pawn can fork",
+      "text": "A pawn attacks the two squares diagonally in front of it. It is worth one point, so whatever it catches is almost always worth more.",
+      "clip": {
+        "fen": "6k1/pp3ppp/8/2r1r3/8/2P5/PP1P1PPP/5RK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Two rooks, with one empty file between them.",
+            "marks": {
+              "d2": "piece",
+              "c5": "target",
+              "e5": "target"
+            }
+          },
+          {
+            "say": "The pawn steps up and attacks both.",
+            "move": "d2d4",
+            "marks": {
+              "d4": "good"
+            },
+            "arrows": [
+              "d4c5:target",
+              "d4e5:target"
+            ],
+            "claims": [
+              "fork:d4:c5,e5",
+              "guarded:d4"
+            ]
+          },
+          {
+            "say": "Black can save only one of the rooks.",
+            "move": "c5b5",
+            "grade": "reply",
+            "marks": {
+              "e5": "target"
+            }
+          },
+          {
+            "say": "The pawn takes the other.",
+            "move": "d4e5",
+            "marks": {
+              "e5": "good"
+            },
+            "claims": [
+              "wins:5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Check that the square is safe",
+      "text": "The same jump wins a queen on one board and loses a knight on the other. The only difference is the black bishop that guards the fork square.",
+      "left": {
+        "label": "Nothing guards e7",
+        "good": true,
+        "clip": {
+          "fen": "6k1/p4ppp/1pq5/3N4/8/8/PP3PPP/3R1RK1 w - - 0 1",
+          "beats": [
+            {
+              "say": "No black piece can take on e7.",
+              "marks": {
+                "d5": "piece",
+                "e7": "good"
+              },
+              "arrows": [
+                "d5e7:good"
+              ]
+            },
+            {
+              "say": "The fork works.",
+              "move": "d5e7",
+              "arrows": [
+                "e7g8:target",
+                "e7c6:target"
+              ],
+              "claims": [
+                "fork:e7:g8,c6"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "A bishop guards e7",
+        "good": false,
+        "clip": {
+          "fen": "5bk1/p4ppp/1pq5/3N4/8/8/PP3PPP/3R1RK1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The bishop on f8 watches e7.",
+              "marks": {
+                "f8": "danger",
+                "e7": "danger"
+              },
+              "arrows": [
+                "f8e7:danger"
+              ]
+            },
+            {
+              "say": "The knight jumps in anyway.",
+              "move": "d5e7",
+              "grade": "mistake"
+            },
+            {
+              "say": "The bishop takes it, and the queen is safe.",
+              "move": "f8e7",
+              "grade": "reply",
+              "marks": {
+                "e7": "danger"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "The queen forks along two lines",
+      "text": "A queen attacks in eight directions. Look for a check on one line and a piece with no guard on another.",
+      "clip": {
+        "fen": "r7/p4ppk/1p5p/8/8/8/PP2QPPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The rook in the corner has no guard.",
+            "marks": {
+              "a8": "target",
+              "e2": "piece",
+              "h7": "key"
+            }
+          },
+          {
+            "say": "Check on one diagonal, the rook on the other.",
+            "move": "e2e4",
+            "marks": {
+              "e4": "good"
+            },
+            "arrows": [
+              "e4h7:target",
+              "e4a8:target"
+            ],
+            "claims": [
+              "check",
+              "fork:e4:h7,a8",
+              "loose:a8"
+            ]
+          },
+          {
+            "say": "A pawn blocks the check.",
+            "move": "g7g6",
+            "grade": "reply",
+            "marks": {
+              "a8": "target"
+            }
+          },
+          {
+            "say": "The queen takes the rook.",
+            "move": "e4a8",
+            "marks": {
+              "a8": "good"
+            },
+            "claims": [
+              "wins:5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Fork the king and queen",
+      "text": "The black king and queen both stand on dark squares. Find the knight jump that attacks both, then take the queen.",
+      "drill": {
+        "id": "te01_d1",
+        "fen": "8/1p2kppp/pq6/8/5N2/2P5/PP3PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "f4d5"
+            ],
+            "nudge": {
+              "square": "f4",
+              "text": "Which light square is one knight's jump from both the king and the queen?"
+            },
+            "show": {
+              "marks": {
+                "f4": "piece",
+                "d5": "good"
+              },
+              "arrows": [
+                "f4d5:good"
+              ]
+            },
+            "yes": "The king is in check and the queen is attacked.",
+            "no": "That attacks one piece at most. You are looking for a square that hits two.",
+            "noFor": {
+              "f4g6": "That is check, but the pawn on f7 or h7 takes the knight."
+            },
+            "reply": "e7d6"
+          },
+          {
+            "accept": [
+              "d5b6"
+            ],
+            "nudge": {
+              "square": "d5",
+              "text": "The king has moved. What else does the knight attack?"
+            },
+            "show": {
+              "marks": {
+                "d5": "piece",
+                "b6": "good"
+              },
+              "arrows": [
+                "d5b6:good"
+              ]
+            },
+            "yes": "A knight for a queen would be a great trade. This one was free.",
+            "no": "The queen on b6 is still under attack. Take her now."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Fork with a pawn",
+      "text": "One pawn move attacks the knight and the rook together. Play it, then take the piece that is left behind.",
+      "drill": {
+        "id": "te01_d2",
+        "fen": "6k1/pp5p/4n1r1/8/5P2/8/PP4PP/5RK1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "f4f5"
+            ],
+            "nudge": {
+              "square": "f4",
+              "text": "A pawn attacks diagonally. Which step puts it between the knight and the rook?"
+            },
+            "show": {
+              "marks": {
+                "f4": "piece",
+                "f5": "good"
+              },
+              "arrows": [
+                "f4f5:good"
+              ]
+            },
+            "yes": "The pawn attacks both, and the rook on f1 guards it.",
+            "no": "Look at the two black pieces on the sixth rank. A pawn just below them attacks both.",
+            "reply": "g6f6"
+          },
+          {
+            "accept": [
+              "f5e6"
+            ],
+            "nudge": {
+              "square": "f5",
+              "text": "The rook moved and now guards the knight. Is the trade still good for you?"
+            },
+            "show": {
+              "marks": {
+                "f5": "piece",
+                "e6": "good"
+              },
+              "arrows": [
+                "f5e6:good"
+              ]
+            },
+            "yes": "Black can take your pawn back. A knight for a pawn still puts you two points up.",
+            "no": "The knight on e6 is still attacked by your pawn. Take it."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Two forks, but only one is safe",
+      "text": "Your knight has two jumps that give check and attack a rook. Black can take the knight on one of them. Choose the safe one.",
+      "drill": {
+        "id": "te01_d3",
+        "fen": "2r3k1/pp1r1p1p/6p1/3N4/8/8/PP3PPP/5RK1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d5f6"
+            ],
+            "nudge": {
+              "square": "d5",
+              "text": "For each jump, ask which black piece could take the knight there."
+            },
+            "show": {
+              "marks": {
+                "d5": "piece",
+                "f6": "good"
+              },
+              "arrows": [
+                "d5f6:good"
+              ]
+            },
+            "yes": "Nothing can take on f6, and both the king and a rook are attacked.",
+            "no": "Look for a knight jump that gives check.",
+            "noFor": {
+              "d5e7": "That is a fork, but the rook on d7 guards e7 and takes your knight."
+            },
+            "reply": "g8g7"
+          },
+          {
+            "accept": [
+              "f6d7"
+            ],
+            "nudge": {
+              "square": "f6",
+              "text": "The king attacks your knight now. Move it, and win something on the way."
+            },
+            "show": {
+              "marks": {
+                "f6": "piece",
+                "d7": "good"
+              },
+              "arrows": [
+                "f6d7:good"
+              ]
+            },
+            "yes": "You checked the square first, and it won you a whole rook.",
+            "no": "The rook on d7 is still attacked. Take it before the king takes your knight."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "You can fork with any piece",
+      "text": "In your next game, look at every knight jump that gives check. Ask what else the knight attacks from there.",
+      "points": [
+        {
+          "text": "Two targets, one move. Only one can be saved.",
+          "clip": {
+            "fen": "6k1/p4ppp/1pq5/3N4/8/8/PP3PPP/3R1RK1 w - - 0 1",
+            "beats": [
+              {
+                "say": "King and queen at once.",
+                "move": "d5e7",
+                "arrows": [
+                  "e7g8:target",
+                  "e7c6:target"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Make sure nothing can take the piece that forks.",
+          "clip": {
+            "fen": "5bk1/p4ppp/1pq5/3N4/8/8/PP3PPP/3R1RK1 w - - 0 1",
+            "beats": [
+              {
+                "say": "The bishop guards this one.",
+                "marks": {
+                  "e7": "danger",
+                  "f8": "danger"
+                },
+                "arrows": [
+                  "f8e7:danger"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Pieces with no guard are the best targets.",
+          "clip": {
+            "fen": "r7/p4ppk/1p5p/8/8/8/PP2QPPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Nothing guards the rook.",
+                "move": "e2e4",
+                "arrows": [
+                  "e4h7:target",
+                  "e4a8:target"
+                ],
+                "claims": [
+                  "loose:a8"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
