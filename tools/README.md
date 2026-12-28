@@ -29,16 +29,20 @@ against the best move. A mistake must lose at least the 1.50-pawn equivalent. A 
 the best line has no forced mate against the mover also counts as clearly worse, even in an already losing position.
 
 When the best move's win expectation is below 10%, or when both moves' expectations are above 90%, a good or
-accepted move also fails if its line ends at least one material point behind a comparable engine line. The checker
+accepted move also fails if its line ends at least two material points behind a comparable engine line. A one-point
+warning requires an immediate capture that costs the mover net material and wins more for the opponent than any
+immediate capture after the alternative. The checker
 uses material to distinguish the leading lines when their expectations are close. It follows each line through its
 opening tactics and uses static exchange on the resulting board to account for an available profitable capture and
 its recaptures. A move that forces mate at least as fast as the best move, or finds a mate for the mover that the
 best line did not prove, is exempt from the material comparison.
 
-A drill alternative qualifies within the 0.30-pawn equivalent of the best accepted move, or by giving an equally fast
+A drill alternative is screened at the 0.30-pawn equivalent and must confirm within 0.20 pawns of the best accepted
+move, or by giving an equally fast
 or faster mate if the accepted move forces mate. An alternative that forces a win by mate also qualifies against an
 accepted move without a proven mate. When the accepted line has at least 90% win expectation and gains material,
-an alternative must also gain at least as much material over its principal variation, using piece values 1, 3, 3,
+an alternative qualifies with at least 90% win expectation and at least as much material over its principal
+variation, using piece values 1, 3, 3,
 5, and 9. In lessons `gs_01` through `gs_07`, non-capturing, non-promoting, non-checking demonstrations on boards with
 fewer than six pieces are graded on material loss using the engine line and immediate legal captures.
 

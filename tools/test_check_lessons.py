@@ -348,18 +348,26 @@ class LessonTests(unittest.TestCase):
         self.drill["fen"] = "5k2/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"
         self.assert_problems("drill FEN repeats a clip position")
 
-    def test_tally_warns_about_pinned_and_unsafe_recaptures(self):
-        for fen, target, source, tally in [
-            ("7k/8/5n2/3r4/8/8/1B6/3R2K1 w - - 0 1", "d5", "f6", "1:1"),
-            ("8/4k3/3n4/8/8/B7/8/3R2K1 w - - 0 1", "d6", "e7", "2:1"),
+    def test_tally_warns_about_pinned_pieces(self):
+        for fen, target, source, role, tally in [
+            ("7k/8/5n2/3r4/8/8/1B6/3R2K1 w - - 0 1", "d5", "f6", "defender", "1:1"),
+            ("4r2k/8/8/2r5/4N3/8/8/4K3 w - - 0 1", "c5", "e4", "attacker", "1:0"),
         ]:
             with self.subTest(target=target):
                 self.steps[1]["clip"] = clip(fen, claims=[f"guarded:{target}", f"tally:{target}:{tally}"],
                                               tally=target)
                 self.assert_problems(f"claim fails: guarded:{target}",
-                                     f"tally {target} shows defender on {source}, which cannot take there")
+                                     f"tally {target} shows {role} on {source}, which cannot take there")
                 self.steps[1]["clip"] = clip(fen, claims=[f"loose:{target}"])
                 self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_tally_counts_king_without_warning_about_unsafe_recapture(self):
+        fen = "8/4k3/3n4/8/8/B7/8/3R2K1 w - - 0 1"
+        self.steps[1]["clip"] = clip(fen, tally="d6", claims=["tally:d6:2:1", "loose:d6"])
+        self.assertEqual([], check_lessons([self.write()])[0])
+        self.steps[1]["clip"]["beats"][0]["claims"] = ["guarded:d6"]
+        self.assert_problems("claim fails: guarded:d6")
+        self.assertEqual(1, len(check_lessons([self.write()])[0]))
 
     def test_good_clip_move_misses_mate_unless_shown_in_same_step(self):
         fen = "6k1/5ppp/8/3r4/8/8/5PPP/3QR1K1 w - - 0 1"
@@ -420,6 +428,15 @@ class LessonTests(unittest.TestCase):
 
 
 class ClaimTests(unittest.TestCase):
+    def test_king_guards_against_unsupported_enemy_king(self):
+        mate = chess.Board("2k5/2Q5/3K4/8/8/8/8/8 b - - 0 1")
+        self.assertTrue(mate.is_checkmate())
+        self.assertTrue(claim_holds("guarded:c7", mate, mate))
+        self.assertFalse(claim_holds("loose:c7", mate, mate))
+        supported = chess.Board("2k5/2Q4r/3K4/8/8/8/8/8 b - - 0 1")
+        self.assertFalse(claim_holds("guarded:c7", supported, supported))
+        self.assertTrue(claim_holds("loose:c7", supported, supported))
+
     def test_fork_rejects_a_pinned_forker_and_an_even_trade_by_a_target(self):
         pinned = chess.Board("4r2k/8/8/2r3r1/4N3/3P4/8/4K3 w - - 0 1")
         self.assertFalse(claim_holds("fork:e4:c5,g5", pinned, pinned))
@@ -465,6 +482,52 @@ class ClaimTests(unittest.TestCase):
 
 
 class EnginePolicyTests(unittest.TestCase):
+    def test_also_good_confirms_at_twenty_centipawns(self):
+        board = chess.Board(MATE)
+        analysis = PositionAnalysis(None, board)
+        accepted_move = chess.Move.from_uci("d1d2")
+        alternative = chess.Move.from_uci("d1d3")
+        check = EngineCheck("", board, (accepted_move,), "accept",
+                            implicit_moves=frozenset(set(board.legal_moves) - {alternative}))
+        accepted = {"score": chess.engine.PovScore(chess.engine.Cp(0), board.turn), "pv": [accepted_move]}
+        candidate = {"score": chess.engine.PovScore(chess.engine.Cp(-25), board.turn), "pv": [alternative]}
+        with patch.object(analysis, "accepted_line", return_value=accepted) as accepted_line, \
+                patch.object(analysis, "lines", side_effect=[[accepted], [candidate]] * 2), \
+                patch.object(analysis, "line", return_value=candidate) as line:
+            self.assertEqual([], list(analysis.missing_moves(check)))
+            line.assert_called_once_with(alternative, CONFIRM)
+            accepted_line.assert_called_with(check.moves, CONFIRM)
+            candidate["score"] = chess.engine.PovScore(chess.engine.Cp(-20), board.turn)
+            self.assertEqual(["also good: Rd3"], list(analysis.missing_moves(check)))
+
+    def test_long_line_pawn_loss_requires_immediate_capture(self):
+        board = chess.Board("6k1/1n3pp1/7p/4p3/3R4/8/2P2PPP/6K1 w - - 0 1")
+        analysis = PositionAnalysis(None, board)
+        played = chess.Move.from_uci("d4a4")
+        score = chess.engine.PovScore(chess.engine.Cp(800), board.turn)
+        actual = {"score": score, "pv": [played]}
+        best = {"score": score, "pv": [chess.Move.from_uci("d4d1")]}
+        for grade in ("good", "accept"):
+            check = EngineCheck("", board, (played,), grade)
+            with self.subTest(grade=grade), patch.object(analysis, "line", return_value=actual), \
+                    patch.object(analysis, "lines", return_value=[best]), \
+                    patch.object(analysis, "quiet_material", side_effect=[1, 2, 1, 3]):
+                self.assertIsNone(analysis.grade_issue(check, played, CONFIRM))
+                self.assertIn("ends 2 material point(s) worse", analysis.grade_issue(check, played, CONFIRM))
+
+    def test_even_trade_does_not_confirm_long_line_pawn_loss(self):
+        board = chess.Board("3r2k1/p7/8/3q4/8/8/8/3Q2K1 w - - 0 1")
+        analysis = PositionAnalysis(None, board)
+        played = chess.Move.from_uci("d1d5")
+        score = chess.engine.PovScore(chess.engine.Cp(800), board.turn)
+        actual = {"score": score, "pv": [played]}
+        best = {"score": score, "pv": [chess.Move.from_uci("d1e1")]}
+        check = EngineCheck("", board, (played,), "good")
+        with patch.object(analysis, "line", return_value=actual), \
+                patch.object(analysis, "lines", return_value=[best]), \
+                patch.object(analysis, "quiet_material", side_effect=[1, 2]):
+            self.assertIsNone(analysis.grade_issue(check, played, CONFIRM))
+
     def test_winning_material_alternatives(self):
         board = chess.Board("7k/p1p5/8/8/8/8/8/R1R3K1 w - - 0 1")
         analysis = PositionAnalysis(None, board)
@@ -491,8 +554,8 @@ class EnginePolicyTests(unittest.TestCase):
                                      list(analysis.check(check)))
                     self.assertEqual([(played, FAST), (played, CONFIRM)],
                                      [call.args for call in line.call_args_list])
-                with patch.object(analysis, "lines", return_value=[best]), \
-                        patch.object(analysis, "line", side_effect=[actual, best]):
+                with patch.object(analysis, "lines", side_effect=[[best], [best], [actual], [actual]]), \
+                        patch.object(analysis, "line", return_value=actual):
                     self.assertEqual([], list(analysis.check(check)))
 
     def test_equally_fast_mate_exempts_material_loss(self):
@@ -527,6 +590,25 @@ class EngineTests(unittest.TestCase):
             with redirect_stdout(StringIO()) as out:
                 result = main([str(path), "--engine", self.command])
         self.assertEqual(result, 0, out.getvalue())
+
+    def test_fixture_folder_output_repeats(self):
+        with TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
+            folder = Path(directory)
+            valid = lesson()
+            missing = lesson("missing_mate")
+            drill = missing["steps"][6]["drill"]
+            drill.update(fen="6k1/5ppp/8/8/8/8/8/3QR1K1 w - - 0 1", mate=False)
+            for data in (valid, missing):
+                (folder / f"{data['id']}.json").write_text(json.dumps(data), encoding="utf-8")
+            outputs = []
+            with patch("check_lessons.LESSONS", folder):
+                for _ in range(2):
+                    with redirect_stdout(StringIO()) as out:
+                        self.assertEqual(1, main(["--engine", self.command]), out.getvalue())
+                    outputs.append(out.getvalue())
+        self.assertEqual(*outputs)
+        self.assertIn("also good: Re8#", outputs[0])
+        self.assertIn("Checked 2 lesson file(s), 1 problem(s) (engine checked).", outputs[0])
 
     def test_real_mistakes(self):
         cases = [
@@ -572,7 +654,7 @@ class EngineTests(unittest.TestCase):
         weak = chess.Move.from_uci("e7f8")
         sound = chess.Move.from_uci("e7d8")
         self.assertRegex(" ".join(analysis.check(EngineCheck("", board, (weak,), "reply"))),
-                         r"reply move Kf8 .* worse than Kd[78]")
+                         r"reply move Kf8 .* worse than Kd[678]")
         self.assertEqual([], list(analysis.check(EngineCheck("", board, (sound,), "reply"))))
 
     def test_clip_reply_hangs_rook_in_decided_position(self):

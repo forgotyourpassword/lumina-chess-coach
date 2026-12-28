@@ -132,6 +132,15 @@ def capture_lines(board, square):
         position = turn_for(board, piece.color)
         position.set_piece_at(square, chess.Piece(chess.PAWN, not piece.color))
         defenders.update(move.from_square for move in captures_of(position, square))
+        enemy_king = attackers.king(attackers.turn)
+        own_king = board.king(piece.color)
+        if (enemy_king in attackers.attackers(attackers.turn, square)
+                and own_king in board.attackers(piece.color, square)):
+            # The enemy king cannot take a piece protected by our king. Check whether
+            # it has support on the square after vacating its original square.
+            after = after_move(attackers, chess.Move(enemy_king, square))
+            if not after.attackers(attackers.turn, square):
+                defenders.add(own_king)
     return sources, defenders & board.attackers(piece.color, square)
 
 
@@ -409,7 +418,7 @@ class Lesson:
         attackers, defenders = capture_lines(board, square)
         for role, color, usable in (("attacker", not piece.color, attackers),
                                     ("defender", piece.color, defenders)):
-            for source in board.attackers(color, square) - usable:
+            for source in board.attackers(color, square) - usable - board.pieces(chess.KING, color):
                 self.error(f"tally {chess.square_name(square)} shows {role} "
                            f"on {chess.square_name(source)}, which cannot take there")
 
@@ -910,7 +919,10 @@ class PositionAnalysis:
             if saturated and not fast_mate:
                 # Near the ends of the WDL scale, use material to distinguish comparable lines.
                 actual_balance = self.quiet_material(actual)
-                actual_immediate = self.immediate_material(move) if check.grade == "reply" else None
+                start_balance = material(self.board, self.board.turn)
+                after = after_move(self.board, move)
+                actual_capture = best_capture(after)
+                actual_immediate = material(after, self.board.turn) - start_balance - actual_capture
                 lines = {line["pv"][0]: line for line in (*self.lines(seconds, count=3), best)}
                 points, reference = 0, actual
                 for root, line in lines.items():
@@ -918,8 +930,19 @@ class PositionAnalysis:
                             or best_mate is None and self.score(line).is_mate()):
                         continue
                     difference = self.quiet_material(line) - actual_balance
-                    if actual_immediate is not None:
+                    if check.grade == "reply":
                         difference = max(difference, self.immediate_material(root) - actual_immediate)
+                    elif difference < 2:
+                        # A lone pawn in a long line is only evidence if the opponent
+                        # can win net material immediately after the played move.
+                        difference = 0
+                        if actual_immediate < 0 and actual_capture:
+                            alternative = after_move(self.board, root)
+                            alternative_capture = best_capture(alternative)
+                            alternative_immediate = material(alternative, self.board.turn) - start_balance
+                            if (actual_capture > alternative_capture
+                                    and alternative_immediate - alternative_capture > actual_immediate):
+                                difference = 1
                     if difference > points:
                         points, reference = difference, line
                 if points >= (3 if check.grade == "reply" else 1):
@@ -927,7 +950,7 @@ class PositionAnalysis:
                             f"{self.board.san(reference['pv'][0])}")
         return None
 
-    def also_good(self, candidate, accepted):
+    def also_good(self, candidate, accepted, *, confirm=False):
         score = self.score(candidate)
         reference = self.score(accepted)
         mate = score.mate()
@@ -938,11 +961,11 @@ class PositionAnalysis:
             return True
         if mate is not None:
             return accepted_mate is not None and mate <= accepted_mate
-        if self.expectation(reference) - self.expectation(score) > self.threshold(30):
-            return False
         if self.expectation(reference) >= 0.9 and self.gain(accepted) > 0:
-            return self.gain(candidate) >= self.gain(accepted)
-        return True
+            return self.expectation(score) >= 0.9 and self.gain(candidate) >= self.gain(accepted)
+        if confirm and accepted_mate is None:
+            return reference.score() - score.score() <= 20
+        return self.expectation(reference) - self.expectation(score) <= self.threshold(30)
 
     def accepted_line(self, moves, seconds):
         def rank(line):
@@ -965,12 +988,12 @@ class PositionAnalysis:
         candidates = {line["pv"][0]: line for line in self.lines(FAST, roots, len(roots))}
         if best["pv"][0] in candidates:
             candidates[best["pv"][0]] = best
-        suspicious = [move for move, line in candidates.items() if self.also_good(line, accepted)]
+        suspicious = [move for move in roots if move in candidates and self.also_good(candidates[move], accepted)]
         if not suspicious:
             return
         accepted = self.accepted_line(check.moves, CONFIRM)
         for move in suspicious:
-            if self.also_good(self.line(move, CONFIRM), accepted):
+            if self.also_good(self.line(move, CONFIRM), accepted, confirm=True):
                 yield f"also good: {self.board.san(move)}"
 
     def check(self, check):
