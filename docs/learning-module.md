@@ -35,7 +35,7 @@ Every step has `kind`, `title` (7 words or fewer) and `text` (35 words or fewer)
 |---|---|---|
 | `art` | `art` (drawable name), `alt` | Lesson opener. First step only |
 | `clip` | `clip` | A looping board animation |
-| `compare` | `left`, `right`: each `{label, good, clip}` | Right and wrong, or two cases, side by side |
+| `compare` | `left`, `right`: each `{label, good, clip}`, label 5 words or fewer | Right and wrong, or two cases, side by side |
 | `scale` | `left`, `right`: lists of piece letters; `leftLabel`, `rightLabel` | Piece values on a balance |
 | `tap` | `fen`, `answer`, `need`, `wrong`, `done`, optional `view` | Tap the squares |
 | `drill` | `drill` | Play the move |
@@ -76,7 +76,7 @@ except `say` (14 words or fewer):
 
 `answer` is one of `{"reach": "d4"}` (all squares that piece can move to), `{"squares": ["e4"]}` or
 `{"loose": "white"}` (every piece of that colour that is attacked and has no defender). `need` is how many the learner has to find.
-`wrong` and `done` are one sentence each.
+`wrong` and `done` are one or two sentences, 25 words or fewer.
 
 ### drill
 
@@ -99,7 +99,7 @@ except `say` (14 words or fewer):
 }
 ```
 
-One or two learner moves. `reply` is the other side's move after the learner's. The step's `text` is the task. With
+One or two learner moves. `view` is optional, as in a clip. `reply` is the other side's move after the learner's. The step's `text` is the task. With
 `"mate": true` any move that gives checkmate is accepted. A move that is as good as the accepted one must be in `accept`.
 
 ### claims
@@ -190,7 +190,7 @@ to be wrong.
 | 14 | `bs_02_refute_traps` | Scholar's mate as it happens. Then the same moves with the right defence. Then g6 too early losing the rook |
 | 15 | `bs_03_cca_checklist` | One position, four scans in turn: what does their move threaten, my checks, my captures, is my square safe |
 | 16 | `bs_04_winning_strategy` | Ahead, trade pieces: 9 against 4 looks bigger once the queens are gone. A rook on the seventh rank attacks along the pawns |
-| 17 | `te_01_fork` | One piece attacks two. Knight, pawn and queen forks, each with the payoff capture. A fork square that is guarded fails. A royal fork hits king and queen; the Nxc7+ example hits king and rook, so do not call it royal |
+| 17 | `te_01_fork` | One piece attacks two. Knight, pawn and queen forks, each with the payoff capture. A fork square that is guarded fails. A royal fork hits king and queen; the Nxc7+ example hits king and rook, so do not call it royal. **Fix:** the pawn fork d4 could be taken by the bishop on e5 it attacked |
 | 18 | `te_02_pin_skewer` | Same line, opposite order. The pinned piece bumps and returns. Attack it again with a pawn. **Fix:** Re1 against a queen on e7 loses the rook to Qxe1+ unless e1 is guarded |
 | 19 | `te_03_discovered_defender` | One piece steps aside and the one behind it attacks. Taking the only guard. **Fix:** Bxc6 allowed Rxd1 checkmate |
 | 20 | `te_04_endgame_mates` | Two rooks walk the king to the edge, played out move by move. Queen and king shrink the box, with the stalemate trap shown |
@@ -198,5 +198,5 @@ to be wrong.
 ## Art
 
 `app/src/main/res/drawable-nodpi/`, WebP, 1344 pixels wide, about 80 KB each. One for each lesson (`l01_board` to
-`l20_endgame`) and one for each part (`p1_pieces` to `p4_tactics`). Made with Google's Nano Banana through `agy`. The
-image view also plays animated WebP, so a rendered 3D loop can replace a still later without a code change.
+`l20_endgame`) and one for each part (`p1_pieces` to `p4_tactics`). Made with Google's Nano Banana (lessons 2 to 6
+and 9 to 11) and ChatGPT's image tool (the rest). The image view also plays animated WebP, so a rendered 3D loop can replace a still later without a code change.
