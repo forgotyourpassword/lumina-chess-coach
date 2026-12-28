@@ -119,9 +119,14 @@
             "move": "d4e5",
             "marks": {
               "e5": "good"
-            },
+            }
+          },
+          {
+            "say": "The other rook grabs a pawn. You are still four points better off.",
+            "move": "b5b2",
+            "grade": "reply",
             "claims": [
-              "wins:5"
+              "wins:4"
             ]
           }
         ]
