@@ -177,7 +177,7 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     val firstStep = chapter.visualSteps.firstOrNull()
     val welcomeFeedback = CoachFeedback(
       verdict = MoveVerdict.LESSON_TIP,
-      conceptTag = "${chapter.code}: ${chapter.conceptTag}",
+      conceptTag = "Lesson ${chapter.chapterNumber}: ${chapter.conceptTag}",
       moveSan = chapter.title,
       evalLabel = "Ready",
       evalCpWhite = 0,

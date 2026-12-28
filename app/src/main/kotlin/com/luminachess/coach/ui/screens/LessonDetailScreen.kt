@@ -27,11 +27,12 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,7 +42,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -56,24 +56,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luminachess.coach.chess.ChessBoard
+import com.luminachess.coach.chess.GameStatus
 import com.luminachess.coach.chess.Move
 import com.luminachess.coach.chess.PieceColor
-import com.luminachess.coach.chess.PieceType
 import com.luminachess.coach.chess.SquareUtil
-import com.luminachess.coach.coach.AviationNotice
 import com.luminachess.coach.coach.CurriculumLesson
-import com.luminachess.coach.coach.NoticeSeverity
+import com.luminachess.coach.coach.LessonTip
 import com.luminachess.coach.coach.ShadowColor
 import com.luminachess.coach.coach.SquareHighlight
+import com.luminachess.coach.coach.TipKind
 import com.luminachess.coach.ui.board.LuminaChessBoard
 import com.luminachess.coach.ui.foldable.FoldableUiInfo
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.ui.theme.ShadowPalette
 
 private enum class LessonSectionTab(val label: String) {
-  BRIEFING("1. Aviation Briefing"),
-  VISUAL_PROOF("2. Visual Proof"),
-  FLIGHT_DRILLS("3. Hands-On Drills"),
+  GUIDE("1. Guide"),
+  SEE_IT_LIVE("2. See It Live"),
+  TRY_IT("3. Try It!"),
 }
 
 @Composable
@@ -86,7 +86,7 @@ fun LessonDetailScreen(
   onMarkCompleted: (String) -> Unit,
   onStartCoachedGame: (CurriculumLesson, Boolean) -> Unit,
 ) {
-  var activeTab by remember(lesson.id) { mutableStateOf(LessonSectionTab.BRIEFING) }
+  var activeTab by remember(lesson.id) { mutableStateOf(LessonSectionTab.GUIDE) }
 
   Column(
     modifier = Modifier
@@ -109,22 +109,21 @@ fun LessonDetailScreen(
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFF152946)) {
               Text(
-                text = "${lesson.phase.code} · ${lesson.code}",
+                text = "${lesson.phase.label} · Lesson ${lesson.chapterNumber}",
                 fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF93C5FD),
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
               )
             }
             if (isCompleted) {
               Surface(shape = RoundedCornerShape(6.dp), color = Color(0xFF0E3A28)) {
                 Text(
-                  text = "MASTERED ✓",
+                  text = "Done ✓",
                   fontSize = 10.sp,
                   fontWeight = FontWeight.Bold,
                   color = Color(0xFF6EE7B7),
-                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                  modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                 )
               }
             }
@@ -152,7 +151,7 @@ fun LessonDetailScreen(
 
     Spacer(Modifier.height(8.dp))
 
-    // 3-Stage Lesson Mode Selector
+    // Friendly 3-Tab Switcher
     Row(
       modifier = Modifier.fillMaxWidth(),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -160,9 +159,9 @@ fun LessonDetailScreen(
       LessonSectionTab.entries.forEach { tab ->
         val selected = activeTab == tab
         val icon = when (tab) {
-          LessonSectionTab.BRIEFING -> Icons.Rounded.Description
-          LessonSectionTab.VISUAL_PROOF -> Icons.Rounded.AutoAwesome
-          LessonSectionTab.FLIGHT_DRILLS -> Icons.Rounded.FitnessCenter
+          LessonSectionTab.GUIDE -> Icons.AutoMirrored.Rounded.MenuBook
+          LessonSectionTab.SEE_IT_LIVE -> Icons.Rounded.AutoAwesome
+          LessonSectionTab.TRY_IT -> Icons.Rounded.Extension
         }
         Surface(
           shape = RoundedCornerShape(12.dp),
@@ -186,7 +185,7 @@ fun LessonDetailScreen(
             Spacer(Modifier.width(5.dp))
             Text(
               text = tab.label,
-              fontSize = 11.5.sp,
+              fontSize = 12.sp,
               fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
               color = if (selected) Color.White else Color(0xFF9CA3AF),
               maxLines = 1,
@@ -200,16 +199,16 @@ fun LessonDetailScreen(
 
     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
       when (activeTab) {
-        LessonSectionTab.BRIEFING -> AviationBriefingView(
+        LessonSectionTab.GUIDE -> LessonGuideView(
           lesson = lesson,
-          onProceedToVisualProof = { activeTab = LessonSectionTab.VISUAL_PROOF },
+          onSeeItLive = { activeTab = LessonSectionTab.SEE_IT_LIVE },
         )
-        LessonSectionTab.VISUAL_PROOF -> VisualProofWalkthroughView(
+        LessonSectionTab.SEE_IT_LIVE -> VisualWalkthroughView(
           lesson = lesson,
           boardTheme = boardTheme,
-          onProceedToDrills = { activeTab = LessonSectionTab.FLIGHT_DRILLS },
+          onTryIt = { activeTab = LessonSectionTab.TRY_IT },
         )
-        LessonSectionTab.FLIGHT_DRILLS -> InteractiveDrillsView(
+        LessonSectionTab.TRY_IT -> InteractiveDrillsView(
           lesson = lesson,
           boardTheme = boardTheme,
           onAllDrillsPassed = { onMarkCompleted(lesson.id) },
@@ -221,9 +220,9 @@ fun LessonDetailScreen(
 }
 
 @Composable
-private fun AviationBriefingView(
+private fun LessonGuideView(
   lesson: CurriculumLesson,
-  onProceedToVisualProof: () -> Unit,
+  onSeeItLive: () -> Unit,
 ) {
   Column(
     modifier = Modifier
@@ -231,7 +230,7 @@ private fun AviationBriefingView(
       .verticalScroll(rememberScrollState()),
     verticalArrangement = Arrangement.spacedBy(12.dp),
   ) {
-    // 1. OBJECTIVE & COMPLETION STANDARD (FAA / ACS Format)
+    // 1. Goal Card
     Surface(
       shape = RoundedCornerShape(16.dp),
       color = Color(0xFF121A28),
@@ -239,25 +238,22 @@ private fun AviationBriefingView(
         .fillMaxWidth()
         .border(1.dp, Color(0xFF283956), RoundedCornerShape(16.dp)),
     ) {
-      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("OBJECTIVE", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF60A5FA), letterSpacing = 1.sp)
-        Text(lesson.objective, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, color = Color.White, lineHeight = 19.sp)
-        Spacer(Modifier.height(2.dp))
-        Text("COMPLETION STANDARD", fontSize = 10.5.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF34D399), letterSpacing = 1.sp)
-        Text(lesson.completionStandard, fontSize = 12.5.sp, color = Color(0xFFD1D5DB), lineHeight = 18.sp)
+      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text("What You'll Learn", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF60A5FA))
+        Text(lesson.goalSummary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White, lineHeight = 20.sp)
       }
     }
 
-    // 2. PRECEDING SAFETY NOTICES (WARNING / CAUTION / NOTE)
-    if (lesson.notices.isNotEmpty()) {
+    // 2. Crisp Tips & Watch-Outs
+    if (lesson.tips.isNotEmpty()) {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        lesson.notices.forEach { notice ->
-          AviationNoticeBanner(notice)
+        lesson.tips.forEach { tip ->
+          FriendlyTipCard(tip)
         }
       }
     }
 
-    // 3. GROUND SCHOOL DETAILED BRIEFING
+    // 3. Clear, Approachable Explanation
     Surface(
       shape = RoundedCornerShape(16.dp),
       color = Color(0xFF131722),
@@ -265,20 +261,20 @@ private fun AviationBriefingView(
         .fillMaxWidth()
         .border(1.dp, Color(0xFF232C3F), RoundedCornerShape(16.dp)),
     ) {
-      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Text("TECHNICAL BRIEFING & PRINCIPLE", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF93C5FD), letterSpacing = 0.8.sp)
-        lesson.briefingParagraphs.forEach { paragraph ->
+      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("How It Works", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF93C5FD))
+        lesson.explanationParagraphs.forEach { paragraph ->
           Text(
             text = paragraph,
-            fontSize = 13.sp,
-            lineHeight = 20.sp,
+            fontSize = 13.5.sp,
+            lineHeight = 20.5.sp,
             color = Color(0xFFE5E7EB),
           )
         }
       }
     }
 
-    // 4. STEP-BY-STEP OPERATIONAL PROCEDURE (ASD-STE100 Numbered Checklist)
+    // 4. Easy Step-by-Step Playbook
     Surface(
       shape = RoundedCornerShape(16.dp),
       color = Color(0xFF101C19),
@@ -286,9 +282,9 @@ private fun AviationBriefingView(
         .fillMaxWidth()
         .border(1.dp, Color(0xFF1F4B3B), RoundedCornerShape(16.dp)),
     ) {
-      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("OPERATIONAL PROCEDURE (CHECKLIST)", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF34D399), letterSpacing = 0.8.sp)
-        lesson.procedureSteps.forEachIndexed { idx, step ->
+      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        Text("Quick Playbook", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF34D399))
+        lesson.quickSteps.forEachIndexed { idx, step ->
           Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
               modifier = Modifier
@@ -305,8 +301,8 @@ private fun AviationBriefingView(
       }
     }
 
-    // 5. COMMON ERRORS & CORRECTIVE ACTIONS
-    if (lesson.commonErrors.isNotEmpty()) {
+    // 5. Common Traps to Avoid
+    if (lesson.commonMistakes.isNotEmpty()) {
       Surface(
         shape = RoundedCornerShape(16.dp),
         color = Color(0xFF1A1418),
@@ -315,8 +311,8 @@ private fun AviationBriefingView(
           .border(1.dp, Color(0xFF4B232B), RoundedCornerShape(16.dp)),
       ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-          Text("COMMON ERRORS & CORRECTIVE ACTIONS", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFFF87171), letterSpacing = 0.8.sp)
-          lesson.commonErrors.forEach { ce ->
+          Text("Traps to Avoid", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF87171))
+          lesson.commonMistakes.forEach { cm ->
             Column(
               modifier = Modifier
                 .fillMaxWidth()
@@ -325,9 +321,9 @@ private fun AviationBriefingView(
                 .padding(10.dp),
               verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-              Text("Error: ${ce.error}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFFCA5A5))
-              Text("Consequence: ${ce.consequence}", fontSize = 12.sp, color = Color(0xFFD1D5DB))
-              Text("Corrective Action: ${ce.correctiveAction}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF6EE7B7))
+              Text("Avoid: ${cm.mistake}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFFCA5A5))
+              Text("Why: ${cm.whyItHurts}", fontSize = 12.sp, color = Color(0xFFD1D5DB))
+              Text("Do this instead: ${cm.doThisInstead}", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF6EE7B7))
             }
           }
         }
@@ -335,12 +331,12 @@ private fun AviationBriefingView(
     }
 
     Button(
-      onClick = onProceedToVisualProof,
+      onClick = onSeeItLive,
       colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
       shape = RoundedCornerShape(14.dp),
       modifier = Modifier.fillMaxWidth().height(48.dp),
     ) {
-      Text("Watch Visual Proof on Board", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
+      Text("See It Live on the Board", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
       Spacer(Modifier.width(6.dp))
       Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
     }
@@ -350,54 +346,44 @@ private fun AviationBriefingView(
 }
 
 @Composable
-private fun AviationNoticeBanner(notice: AviationNotice) {
-  val (bg, border, textAccent) = when (notice.severity) {
-    NoticeSeverity.WARNING -> Triple(Color(0xFF2B0D12), Color(0xFFEF4444), Color(0xFFFCA5A5))
-    NoticeSeverity.CAUTION -> Triple(Color(0xFF261B08), Color(0xFFF59E0B), Color(0xFFFDE68A))
-    NoticeSeverity.NOTE -> Triple(Color(0xFF0D1B2E), Color(0xFF3B82F6), Color(0xFFBFDBFE))
+private fun FriendlyTipCard(tip: LessonTip) {
+  val (bg, border, textColor, icon) = when (tip.kind) {
+    TipKind.WATCH_OUT -> Quad(Color(0xFF2B0D12), Color(0xFFEF4444), Color(0xFFFCA5A5), Icons.Rounded.Warning)
+    TipKind.PRO_TIP -> Quad(Color(0xFF0E2419), Color(0xFF34D399), Color(0xFFA7F3D0), Icons.Rounded.TipsAndUpdates)
+    TipKind.REMEMBER -> Quad(Color(0xFF0D1B2E), Color(0xFF60A5FA), Color(0xFFBFDBFE), Icons.Rounded.Lightbulb)
   }
   Surface(
     shape = RoundedCornerShape(12.dp),
     color = bg,
     modifier = Modifier
       .fillMaxWidth()
-      .border(1.2.dp, border.copy(alpha = 0.7f), RoundedCornerShape(12.dp)),
+      .border(1.dp, border.copy(alpha = 0.6f), RoundedCornerShape(12.dp)),
   ) {
     Row(
       modifier = Modifier.padding(12.dp),
       horizontalArrangement = Arrangement.spacedBy(10.dp),
       verticalAlignment = Alignment.Top,
     ) {
-      Icon(Icons.Rounded.Warning, contentDescription = null, tint = border, modifier = Modifier.size(18.dp))
+      Icon(icon, contentDescription = null, tint = border, modifier = Modifier.size(18.dp))
       Column {
-        Text(
-          text = notice.severity.prefix,
-          fontSize = 11.sp,
-          fontWeight = FontWeight.ExtraBold,
-          color = border,
-          letterSpacing = 0.8.sp,
-        )
-        Text(
-          text = notice.text,
-          fontSize = 12.5.sp,
-          lineHeight = 18.sp,
-          color = textAccent,
-        )
+        Text(tip.kind.label, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = border)
+        Text(tip.text, fontSize = 12.5.sp, lineHeight = 18.sp, color = textColor)
       }
     }
   }
 }
 
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
 /**
- * Interactive Multi-Step Visual Proof:
- * Maximizes the board on Pixel 11 Pro Fold and argues visually step-by-step,
- * allowing the user to preview the exact recommended move on the board!
+ * Interactive Multi-Step Visual Walkthrough ("See It Live"):
+ * Shows on the board which moves should be made and explains why, with shadow highlights & move animation.
  */
 @Composable
-private fun VisualProofWalkthroughView(
+private fun VisualWalkthroughView(
   lesson: CurriculumLesson,
   boardTheme: BoardTheme,
-  onProceedToDrills: () -> Unit,
+  onTryIt: () -> Unit,
 ) {
   var stepIndex by remember(lesson.id) { mutableIntStateOf(0) }
   var showMovePlayed by remember(lesson.id, stepIndex) { mutableStateOf(false) }
@@ -414,9 +400,8 @@ private fun VisualProofWalkthroughView(
   }
   val flipped = baseBoard.sideToMove == PieceColor.BLACK
 
-  // Auto-maximizing board geometry solver for Pixel 11 Pro Fold inner screen!
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val minConsoleHeight = 200.dp
+    val minConsoleHeight = 195.dp
     val minSideWidth = 280.dp
     val boardIfTopBottom = minOf(maxWidth - 8.dp, (maxHeight - minConsoleHeight - 8.dp).coerceAtLeast(200.dp))
     val boardIfSideBySide = minOf(maxHeight - 8.dp, (maxWidth - minSideWidth - 14.dp).coerceAtLeast(200.dp))
@@ -479,7 +464,6 @@ private fun VisualProofWalkthroughView(
             color = Color(0xFFE5E7EB),
           )
 
-          // Shadow Legend Chips
           val labeled = currentStep.highlights.mapNotNull { hl -> hl.legendLabel?.let { hl.color to it } }
           if (labeled.isNotEmpty()) {
             Row(
@@ -499,7 +483,6 @@ private fun VisualProofWalkthroughView(
             }
           }
 
-          // Interactive Preview Move + Step Navigation
           Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -523,7 +506,7 @@ private fun VisualProofWalkthroughView(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                  text = if (showMovePlayed) "Reset ($san)" else "Animate $san",
+                  text = if (showMovePlayed) "Reset ($san)" else "Show Move $san",
                   fontSize = 12.sp,
                   fontWeight = FontWeight.Bold,
                   color = if (showMovePlayed) Color.White else Color(0xFF042214),
@@ -539,7 +522,7 @@ private fun VisualProofWalkthroughView(
               contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
               shape = RoundedCornerShape(10.dp),
             ) {
-              Text("Prev", fontSize = 12.sp)
+              Text("Back", fontSize = 12.sp)
             }
 
             if (stepIndex < steps.lastIndex) {
@@ -553,12 +536,12 @@ private fun VisualProofWalkthroughView(
               }
             } else {
               Button(
-                onClick = onProceedToDrills,
+                onClick = onTryIt,
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 shape = RoundedCornerShape(10.dp),
               ) {
-                Text("Start Drills →", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF042214))
+                Text("Try It Yourself →", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF042214))
               }
             }
           }
@@ -589,9 +572,8 @@ private fun VisualProofWalkthroughView(
 }
 
 /**
- * Hands-On Playable Flight Drills:
- * User executes the required moves directly on the maximized board with immediate
- * shadow-highlighted pass/fail coaching and optional visual solution hints.
+ * Hands-On Playable Puzzles ("Try It!"):
+ * Learners physically play the right moves on the board with instant friendly feedback & visual hints.
  */
 @Composable
 private fun InteractiveDrillsView(
@@ -623,7 +605,7 @@ private fun InteractiveDrillsView(
     if (solved) return
     val uci = move.toUci()
     val nextBoard = board.makeMove(move)
-    val isMateWin = drill.requireCheckmate && nextBoard.gameStatus() == com.luminachess.coach.chess.GameStatus.CHECKMATE
+    val isMateWin = drill.requireCheckmate && nextBoard.gameStatus() == GameStatus.CHECKMATE
     val isAccepted = uci in drill.acceptedMovesUci || isMateWin
     if (isAccepted) {
       board = nextBoard
@@ -641,24 +623,24 @@ private fun InteractiveDrillsView(
       wrongAttemptSq = move.to
       selectedSq = null
       legalMoves = emptyList()
-      feedbackText = "Not quite (${board.toSan(move)}). ${drill.wrongMoveGuidance}"
+      feedbackText = "Almost! (${board.toSan(move)}) ${drill.wrongMoveGuidance}"
     }
   }
 
   val activeHighlights = buildList {
     if (solved && lastMove != null) {
       add(SquareHighlight(lastMove!!.from, ShadowColor.SAPPHIRE, "${SquareUtil.toAlgebraic(lastMove!!.from)}: Origin"))
-      add(SquareHighlight(lastMove!!.to, ShadowColor.EMERALD, "${SquareUtil.toAlgebraic(lastMove!!.to)}: Correct Move!"))
+      add(SquareHighlight(lastMove!!.to, ShadowColor.EMERALD, "${SquareUtil.toAlgebraic(lastMove!!.to)}: Nailed It!"))
     } else if (showHint) {
       addAll(drill.hintHighlights)
     } else if (wrongAttemptSq != null) {
-      add(SquareHighlight(wrongAttemptSq!!, ShadowColor.CRIMSON, "Try a stronger square"))
+      add(SquareHighlight(wrongAttemptSq!!, ShadowColor.CRIMSON, "Try another move"))
     }
   }
   val activeArrows = if (!solved && showHint) drill.hintArrows else emptyList()
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-    val minConsoleHeight = 190.dp
+    val minConsoleHeight = 185.dp
     val minSideWidth = 280.dp
     val boardIfTopBottom = minOf(maxWidth - 8.dp, (maxHeight - minConsoleHeight - 8.dp).coerceAtLeast(200.dp))
     val boardIfSideBySide = minOf(maxHeight - 8.dp, (maxWidth - minSideWidth - 14.dp).coerceAtLeast(200.dp))
@@ -757,16 +739,15 @@ private fun InteractiveDrillsView(
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF4ADE80), modifier = Modifier.size(18.dp))
               }
               Text(
-                text = if (solved) "Drill Mastered!" else "Flight Drill ${drillIdx + 1} of ${drills.size}",
+                text = if (solved) "You Got It!" else "Challenge ${drillIdx + 1} of ${drills.size}",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (solved) Color(0xFF4ADE80) else Color.White,
               )
             }
             Text(
-              text = if (initialSide == PieceColor.WHITE) "Play as White" else "Play as Black",
+              text = if (initialSide == PieceColor.WHITE) "Your turn (White)" else "Your turn (Black)",
               fontSize = 11.sp,
-              fontFamily = FontFamily.Monospace,
               color = Color(0xFF93C5FD),
             )
           }
@@ -816,7 +797,7 @@ private fun InteractiveDrillsView(
                   colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
                   shape = RoundedCornerShape(10.dp),
                 ) {
-                  Text("Next Drill →", fontWeight = FontWeight.Bold, color = Color(0xFF042214), fontSize = 12.sp)
+                  Text("Next Challenge →", fontWeight = FontWeight.Bold, color = Color(0xFF042214), fontSize = 12.sp)
                 }
               } else {
                 Button(
@@ -826,7 +807,7 @@ private fun InteractiveDrillsView(
                 ) {
                   Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color(0xFF042214), modifier = Modifier.size(16.dp))
                   Spacer(Modifier.width(4.dp))
-                  Text("Apply in Coached Real Game!", fontWeight = FontWeight.Bold, color = Color(0xFF042214), fontSize = 12.sp)
+                  Text("Play a Coached Game!", fontWeight = FontWeight.Bold, color = Color(0xFF042214), fontSize = 12.sp)
                 }
               }
             }

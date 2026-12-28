@@ -4,9 +4,9 @@ An offline, native Android chess learning and playing app designed specifically 
 
 ## Key Features
 
-* **20-Lesson Ground-Up Beginner Flight Academy** (inspired by Lichess Chess Basics & Steps Method, written to **Aviation Technical Writing Standards / ASD-STE100 & FAA Handbook format**):
-  * **4 Progressive Phases:** *Phase I: Ground School (Board & All 6 Pieces)* → *Phase II: Combat Fundamentals (Values, Protection, Check Escapes, Mate-in-1, Castling/En Passant/Stalemate)* → *Phase III: Winning Strategy vs. Beginners (Golden Opening Preflight, Refuting Scholar's Mate, 4-Step LPDO/CCA Checklist, Trading & 7th-Rank Invasions)* → *Phase IV: Decisive Tactics & Endgame Conversion (Forks, Pins, Skewers, Discovered Checks, Removing the Defender, Ladder Mate & Queen+King Box Mate)*.
-  * Every lesson features an **Aviation Briefing** (Objective, Completion Standard, preceding WARNING/CAUTION/NOTE callouts, numbered Operational Procedure, Common Errors & Corrective Actions), **Interactive Multi-Step Visual Proofs** on the board with shadow highlights & move animation, and **40+ Hands-On Interactive Drills**.
+* **20-Lesson Step-by-Step Beginner Curriculum** (inspired by Lichess Chess Basics & Steps Method, written with crisp, active-voice clarity in a fun, approachable tone):
+  * **4 Progressive Parts:** *Part 1: Meet the Board & Pieces* → *Part 2: Smart Captures, Check & Special Moves* → *Part 3: Winning Habits Against Beginners (Golden Opening Blueprint, Crushing Scholar's Mate, 4-Step CCA Blunder Check, Smart Trades & 7th Rank)* → *Part 4: Cool Tactics & Winning Endgames (Forks, Pins & Skewers, Discovered Attacks, Ladder Mate & Queen Box Mate)*.
+  * Every lesson has 3 interactive tabs: **1. Guide** (clear explanations, quick playbook & traps to avoid), **2. See It Live** (multi-step board walkthroughs with shadow highlights, arrows & move animations), and **3. Try It!** (40+ playable interactive challenges with instant visual hints).
 * **Auto-Maximizing Pixel 11 Pro Fold Coach Layout:** Dynamically solves board geometry on the 8.0" near-square inner screen (`2076 × 2152`) to maximize chessboard size (~600dp+) with a wide 2-column Live Coach Console underneath, automatically switching to side-by-side on wide displays or hinge-split in 105° Tabletop posture.
 * **Live Move Explanations with Dimensional Shadow Highlights:**
   * Explains *why* good moves shine and *why* mistakes/blunders are risky in plain English.

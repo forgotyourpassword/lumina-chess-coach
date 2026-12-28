@@ -1,5 +1,6 @@
 package com.luminachess.coach.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,11 +38,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.luminachess.coach.R
 import com.luminachess.coach.ai.DifficultyLevel
 import com.luminachess.coach.ai.DifficultyLevels
 import com.luminachess.coach.chess.PieceColor
@@ -69,27 +74,61 @@ fun FreePlaySetupScreen(
       .padding(horizontal = 16.dp, vertical = 14.dp),
     verticalArrangement = Arrangement.spacedBy(14.dp),
   ) {
-    // Header
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
+    // Hero Banner with Nano Banana Artwork
+    Surface(
+      shape = RoundedCornerShape(18.dp),
+      color = Color(0xFF0E131E),
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(112.dp)
+        .border(1.dp, Color(0xFF26334A), RoundedCornerShape(18.dp)),
     ) {
-      Column {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Icon(Icons.Rounded.Psychology, contentDescription = null, tint = Color(0xFF60A5FA), modifier = Modifier.size(22.dp))
+      Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+          painter = painterResource(id = R.drawable.banner_freeplay_hero),
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          alignment = Alignment.CenterEnd,
+          modifier = Modifier
+            .matchParentSize()
+            .clip(RoundedCornerShape(18.dp)),
+        )
+        Box(
+          modifier = Modifier
+            .matchParentSize()
+            .background(
+              Brush.horizontalGradient(
+                colorStops = arrayOf(
+                  0.0f to Color(0xF50E131E),
+                  0.55f to Color(0xCC0E131E),
+                  1.0f to Color(0x220E131E),
+                ),
+              ),
+            ),
+        )
+        Column(
+          modifier = Modifier
+            .align(Alignment.CenterStart)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .fillMaxWidth(0.68f),
+        ) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Rounded.Psychology, contentDescription = null, tint = Color(0xFF60A5FA), modifier = Modifier.size(20.dp))
+            Text(
+              text = "Free Play — 10 Levels",
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.Bold,
+              color = Color.White,
+            )
+          }
+          Spacer(Modifier.height(4.dp))
           Text(
-            text = "Free Play — 10 Maia-3 Levels",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
+            text = "Human-like Maia-3 sparring from Absolute Beginner (~400) to Grandmaster Core (2200+).",
+            fontSize = 12.sp,
+            color = Color(0xFFD1D5DB),
+            lineHeight = 16.sp,
           )
         }
-        Text(
-          text = "Human-like neural sparring from Absolute Beginner (~400) to Grandmaster Core (2200+).",
-          fontSize = 12.sp,
-          color = Color(0xFF9CA3AF),
-        )
       }
     }
 

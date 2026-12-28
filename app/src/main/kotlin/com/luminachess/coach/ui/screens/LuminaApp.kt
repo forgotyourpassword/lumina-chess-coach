@@ -1,6 +1,8 @@
 package com.luminachess.coach.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Psychology
@@ -27,12 +31,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.luminachess.coach.R
 import com.luminachess.coach.ui.foldable.rememberFoldableUiInfo
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.viewmodel.AppTab
@@ -145,6 +153,16 @@ fun LuminaApp(
           .fillMaxHeight(),
       ) {
         Spacer(Modifier.height(10.dp))
+        Image(
+          painter = painterResource(id = R.drawable.ic_launcher_foreground_art),
+          contentDescription = "Lumina Chess",
+          contentScale = ContentScale.Crop,
+          modifier = Modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .border(1.dp, Color(0xFF34D399).copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
+        )
+        Spacer(Modifier.height(12.dp))
         NAV_DESTINATIONS.forEach { dest ->
           val selected = state.activeTab == dest.tab
           NavigationRailItem(

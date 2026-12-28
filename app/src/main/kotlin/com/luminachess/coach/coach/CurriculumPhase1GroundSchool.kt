@@ -7,52 +7,49 @@ internal object CurriculumPhase1GroundSchool {
   private fun sq(alg: String) = SquareUtil.fromAlgebraic(alg)
 
   val LESSONS: List<CurriculumLesson> = listOf(
-    // -------------------------------------------------------------------------
-    // GS-01: THE BOARD & COORDINATE GRID
-    // -------------------------------------------------------------------------
+    // LESSON 1
     CurriculumLesson(
       id = "gs_01_board",
-      code = "GS-01",
+      code = "1",
       chapterNumber = 1,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The Board & Coordinate Grid",
-      subtitle = "Files (a–h), ranks (1–8), diagonals, center squares, and square orientation.",
-      conceptTag = "Board Geometry",
-      objective = "Identify any square by file letter and rank number, and recognize the four center squares.",
-      completionStandard = "Locate target center squares and execute two opening center moves without coordinate errors.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "Files run vertically from a to h. Ranks run horizontally from 1 to 8."),
-        AviationNotice(NoticeSeverity.NOTE, "Always orient the board with a light square on your near-right corner (h1 for White, a8 for Black)."),
-        AviationNotice(NoticeSeverity.CAUTION, "Do not ignore the four center squares (d4, e4, d5, e5). Pieces placed there control maximum board space."),
+      title = "The Board & Coordinates",
+      subtitle = "Files (a–h), ranks (1–8), diagonals, and why the center matters most.",
+      conceptTag = "Board Basics",
+      goalSummary = "Name any square using its letter and number, and spot the four golden center squares.",
+      tips = listOf(
+        LessonTip(TipKind.REMEMBER, "Files run up and down (a to h). Ranks run side to side (1 to 8)."),
+        LessonTip(TipKind.PRO_TIP, "Always keep a light square in your near-right corner (h1 for White, a8 for Black)."),
+        LessonTip(TipKind.WATCH_OUT, "Don't start by pushing edge pawns (a-file or h-file). Fight for the center squares d4, e4, d5, and e5 first."),
       ),
-      briefingParagraphs = listOf(
-        "The chessboard is an 8x8 coordinate grid containing 64 alternating light and dark squares. Every square has a unique two-character address: file letter first, rank number second (example: e4).",
-        "Three directional highways cross the board: vertical Files (a through h), horizontal Ranks (1 through 8), and slanted Diagonals of matching square color.",
-        "The four squares in the middle—d4, e4, d5, and e5—form the Center. Controlling the Center gives your pieces shorter flight paths to both sides of the board."
+      explanationParagraphs = listOf(
+        "A chessboard has 64 alternating light and dark squares. Every square has a simple two-character name: the letter first, then the number (like e4 or c7).",
+        "Pieces travel along three types of highways: vertical files (a–h), horizontal ranks (1–8), and slanted diagonals of one color.",
+        "The four squares right in the middle—d4, e4, d5, and e5—are the Center. Pieces standing in the center reach both sides of the board quickly and control the most space."
       ),
-      procedureSteps = listOf(
-        "Read the vertical file letter along the bottom frame (a through h).",
-        "Read the horizontal rank number along the left frame (1 through 8).",
-        "Combine file and rank to name the square (example: file e + rank 4 = e4).",
-        "Identify the four Center squares (d4, e4, d5, e5) before making your first move.",
+      quickSteps = listOf(
+        "Find the column letter along the bottom frame (a through h).",
+        "Find the row number along the left frame (1 through 8).",
+        "Put letter + number together to name the square (example: e + 4 = e4).",
+        "Aim your first pawn move straight into the Center (e4 or d4).",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Reading rank number before file letter (saying '4e' instead of 'e4').",
-          consequence = "Causes confusion when reading Coach explanations and notation.",
-          correctiveAction = "Always read left-to-right (file letter) before bottom-to-top (rank number).",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Reading the number before the letter (saying '4e' instead of 'e4').",
+          whyItHurts = "Makes it harder to follow tips and move explanations.",
+          doThisInstead = "Read across first (letter), then up (number).",
         ),
-        CommonErrorEntry(
-          error = "Pushing edge pawns (a-file or h-file) on move 1.",
-          consequence = "Surrenders the Center and leaves your Bishops trapped.",
-          correctiveAction = "Advance a central pawn to e4 or d4 on your first turn.",
+        CommonMistake(
+          mistake = "Pushing side pawns (a3 or h3) on move 1.",
+          whyItHurts = "Hands the center to your opponent and leaves your Bishops boxed in.",
+          doThisInstead = "Push your e-pawn to e4 or d-pawn to d4 on move 1.",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Files, Ranks & The Center",
+          stepTitle = "Step 1: Meet the Golden Center",
           fen = ChessBoard.STARTING_FEN,
-          argumentText = "Observe the four Amber-highlighted Center squares (d4, e4, d5, e5). Pieces operating from the Center reach every sector of the board rapidly.",
+          argumentText = "Look at the four glowing Amber squares (d4, e4, d5, e5). Think of the Center as the high ground—whoever controls it controls the game.",
           highlights = listOf(
             SquareHighlight(sq("d4"), ShadowColor.AMBER, "d4: Center"),
             SquareHighlight(sq("e4"), ShadowColor.AMBER, "e4: Center"),
@@ -62,13 +59,13 @@ internal object CurriculumPhase1GroundSchool {
           arrows = emptyList(),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Claim e4 Immediately",
+          stepTitle = "Step 2: Claim e4 on Move 1",
           fen = ChessBoard.STARTING_FEN,
           recommendedMoveUci = "e2e4",
-          argumentText = "Move the e2 pawn to e4. This single move occupies the e4 Center square, attacks d5, and opens diagonals for your f1 Bishop and d1 Queen.",
+          argumentText = "Move your e2 pawn straight to e4. This single move claims the center, guards d5, and opens clear roads for your f1 Bishop and d1 Queen.",
           highlights = listOf(
-            SquareHighlight(sq("e2"), ShadowColor.SAPPHIRE, "e2: Origin"),
-            SquareHighlight(sq("e4"), ShadowColor.EMERALD, "e4: Center Occupied"),
+            SquareHighlight(sq("e2"), ShadowColor.SAPPHIRE, "e2: Start"),
+            SquareHighlight(sq("e4"), ShadowColor.EMERALD, "e4: Center Claimed"),
             SquareHighlight(sq("d5"), ShadowColor.AMBER, "d5: Controlled"),
           ),
           arrows = listOf(
@@ -77,9 +74,9 @@ internal object CurriculumPhase1GroundSchool {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 3: Resulting Center Control",
+          stepTitle = "Step 3: Roads Wide Open",
           fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
-          argumentText = "With the pawn established on e4, White's Bishop on f1 and Queen on d1 now have clear diagonal launch corridors.",
+          argumentText = "See how clean that looks? Your pawn anchors e4, and both your f1 Bishop and d1 Queen now have open diagonals ready to join the action.",
           highlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.EMERALD, "e4: Strong Pawn"),
             SquareHighlight(sq("f1"), ShadowColor.SAPPHIRE, "f1: Bishop Free"),
@@ -94,7 +91,7 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs01_d1",
-          prompt = "Claim the Center: Advance your e-pawn two squares to e4.",
+          prompt = "Claim the Center! Move your e-pawn two squares forward to e4.",
           fen = ChessBoard.STARTING_FEN,
           acceptedMovesUci = setOf("e2e4"),
           hintText = "Tap the pawn on file e, rank 2 (e2) and move it straight up to e4.",
@@ -103,83 +100,81 @@ internal object CurriculumPhase1GroundSchool {
             SquareHighlight(sq("e4"), ShadowColor.EMERALD, "e4: Target"),
           ),
           hintArrows = listOf(BoardArrow(sq("e2"), sq("e4"), ShadowColor.EMERALD)),
-          successExplanation = "Confirmed! Moving e2 to e4 seizes central territory and opens diagonals for your Bishop and Queen.",
-          wrongMoveGuidance = "Locate file 'e' along the bottom frame and rank '4' along the left frame. Move the e2 pawn to e4.",
+          successExplanation = "Nice! Moving e2 to e4 grabs central space and opens up your Bishop and Queen right away.",
+          wrongMoveGuidance = "Look for letter 'e' along the bottom and number '4' along the left. Move the e2 pawn to e4.",
         ),
         InteractiveDrill(
           id = "gs01_d2",
-          prompt = "Claim the other half of the Center: Advance your d-pawn two squares to d4.",
+          prompt = "Challenge the Center! Move your d-pawn two squares forward to d4.",
           fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
           acceptedMovesUci = setOf("d2d4"),
-          hintText = "Move the pawn on d2 forward two squares to d4 to challenge Black's e5 pawn.",
+          hintText = "Push your d2 pawn straight up to d4 to challenge Black's e5 pawn.",
           hintHighlights = listOf(
             SquareHighlight(sq("d2"), ShadowColor.SAPPHIRE, "d2: Pawn"),
             SquareHighlight(sq("d4"), ShadowColor.EMERALD, "d4: Center Strike"),
           ),
           hintArrows = listOf(BoardArrow(sq("d2"), sq("d4"), ShadowColor.EMERALD)),
-          successExplanation = "Excellent! d2 to d4 strikes directly at Black's e5 pawn and frees your c1 Bishop.",
-          wrongMoveGuidance = "Find file 'd' on the bottom coordinate frame and move the d2 pawn to d4.",
+          successExplanation = "Great move! d2 to d4 strikes directly at Black's e5 pawn and opens the path for your c1 Bishop.",
+          wrongMoveGuidance = "Find letter 'd' along the bottom and push the d2 pawn two squares up to d4.",
         ),
       ),
       realGameFen = ChessBoard.STARTING_FEN,
-      realGameGoal = "Play a coached game focusing on claiming d4 and e4 early.",
+      realGameGoal = "Play a relaxed coached game—try claiming d4 and e4 early!",
       sparringElo = 600f,
       sparringTemp = 1.45f,
     ),
 
-    // -------------------------------------------------------------------------
-    // GS-02: THE ROOK
-    // -------------------------------------------------------------------------
+    // LESSON 2
     CurriculumLesson(
       id = "gs_02_rook",
-      code = "GS-02",
+      code = "2",
       chapterNumber = 2,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The Rook (Heavy Straight-Line Artillery)",
-      subtitle = "Orthogonal travel along files and ranks; dominating open lanes (Value: 5 pts).",
-      conceptTag = "Rook Mechanics",
-      objective = "Maneuver the Rook along unobstructed files and ranks to capture targets and control open lines.",
-      completionStandard = "Execute two straight-line Rook captures and position a Rook onto an open file.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "The Rook moves any number of unobstructed squares horizontally or vertically. Value = 5 points."),
-        AviationNotice(NoticeSeverity.CAUTION, "The Rook cannot jump over friendly or enemy pieces. Blocked pawns trap Rooks."),
+      title = "The Rook",
+      subtitle = "Straight-line powerhouse worth 5 points—loves open files and ranks.",
+      conceptTag = "The Rook",
+      goalSummary = "Slide the Rook along open straight lines to capture targets and control open columns.",
+      tips = listOf(
+        LessonTip(TipKind.REMEMBER, "The Rook moves any distance up, down, left, or right. Value = 5 points."),
+        LessonTip(TipKind.WATCH_OUT, "Rooks cannot jump over pieces. Blocked pawns trap your Rooks in the corners."),
+        LessonTip(TipKind.PRO_TIP, "An 'open file' is a vertical column with no pawns in it—put your Rooks there!"),
       ),
-      briefingParagraphs = listOf(
-        "The Rook is a major piece worth 5 points. It travels in straight lines along any clear File (up/down) or Rank (left/right) and stops immediately upon capturing an enemy piece.",
-        "Rooks start in the corners (a1, h1 for White) where pawns block their movement. During the game, your goal is to castle and slide your Rooks onto Open Files—vertical columns with no pawns in the way.",
-        "An active Rook on an open file controls up to 14 squares at once and threatens to invade the opponent's 7th or 8th rank."
+      explanationParagraphs = listOf(
+        "The Rook is a heavy hitter worth 5 points. It moves in straight lines—up, down, left, or right—as far as the path stays clear, and captures by landing on an enemy piece.",
+        "At the start of a game, your Rooks sit tucked away in the corners (a1 and h1). Don't forget about them!",
+        "Once you castle and some center pawns get traded off, slide your Rooks onto open files so they can fire straight down into your opponent's side of the board."
       ),
-      procedureSteps = listOf(
-        "Verify the file or rank between your Rook and the target square is completely clear.",
-        "Scan the destination square to confirm it is not defended by a lower-value enemy piece.",
-        "Slide the Rook directly onto the target square or open file.",
+      quickSteps = listOf(
+        "Check that the straight line to your target is completely clear.",
+        "Make sure the landing square isn't guarded by a cheaper enemy piece.",
+        "Slide the Rook directly onto the target or onto an open vertical file.",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Leaving Rooks parked on a1 and h1 all game.",
-          consequence = "You fight with 10 points of firepower sitting idle in the hangar.",
-          correctiveAction = "Castle early, then slide Rooks to central open files (d-file or e-file).",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Leaving both Rooks sitting idle on a1 and h1 all game.",
+          whyItHurts = "You leave 10 points of firepower out of the fight.",
+          doThisInstead = "Castle early, then slide your Rooks toward the center open files (d-file or e-file).",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Rook Movement Corridor",
+          stepTitle = "Step 1: Straight-Line Capture",
           fen = "4k3/8/8/3r4/8/8/8/3R2K1 w - - 0 1",
           recommendedMoveUci = "d1d5",
-          argumentText = "The d-file is completely open. White's Rook on d1 travels straight up the d-file to capture Black's undefended Rook on d5.",
+          argumentText = "The d-file is wide open! Your Rook on d1 glides straight up to capture Black's undefended Rook on d5.",
           highlights = listOf(
             SquareHighlight(sq("d1"), ShadowColor.SAPPHIRE, "d1: White Rook"),
-            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Target (+5)"),
+            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Free Rook (+5)"),
           ),
           arrows = listOf(BoardArrow(sq("d1"), sq("d5"), ShadowColor.EMERALD)),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Seizing an Open File",
+          stepTitle = "Step 2: Taking Over an Open File",
           fen = "r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1",
           recommendedMoveUci = "a1d1",
-          argumentText = "Files d and e have zero pawns blocking them. Moving Ra1 to d1 puts the Rook on an Open File, aiming straight into Black's camp.",
+          argumentText = "Notice there are zero pawns on the d-file. Sliding Ra1 to d1 brings your Rook out of the corner and aims it straight into Black's camp.",
           highlights = listOf(
-            SquareHighlight(sq("a1"), ShadowColor.SAPPHIRE, "a1: Inactive Rook"),
+            SquareHighlight(sq("a1"), ShadowColor.SAPPHIRE, "a1: Corner Rook"),
             SquareHighlight(sq("d1"), ShadowColor.EMERALD, "d1: Open d-File"),
             SquareHighlight(sq("d8"), ShadowColor.AMBER, "d8: Back-Rank Pressure"),
           ),
@@ -192,24 +187,24 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs02_d1",
-          prompt = "Capture Black's undefended Bishop straight across the rank using your Rook.",
+          prompt = "Capture Black's undefended Bishop straight across the row with your Rook!",
           fen = "6k1/8/8/1R4b1/8/8/8/6K1 w - - 0 1",
           acceptedMovesUci = setOf("b5g5"),
-          hintText = "Your Rook on b5 shares the 5th rank with Black's Bishop on g5.",
+          hintText = "Your Rook on b5 is on the exact same row (rank 5) as Black's Bishop on g5.",
           hintHighlights = listOf(
             SquareHighlight(sq("b5"), ShadowColor.SAPPHIRE, "b5: Rook"),
             SquareHighlight(sq("g5"), ShadowColor.EMERALD, "g5: Target Bishop"),
           ),
           hintArrows = listOf(BoardArrow(sq("b5"), sq("g5"), ShadowColor.EMERALD)),
-          successExplanation = "Direct hit! Rb5 captures g5 cleanly along the 5th rank (+3 material).",
-          wrongMoveGuidance = "Slide the Rook horizontally along the 5th rank from b5 directly onto g5.",
+          successExplanation = "Boom! Rb5 captures g5 cleanly right across the 5th rank (+3 points).",
+          wrongMoveGuidance = "Slide your Rook straight across rank 5 from b5 onto g5.",
         ),
         InteractiveDrill(
           id = "gs02_d2",
-          prompt = "Place your Rook on the open e-file to deliver check to Black's King on e8.",
+          prompt = "Slide your Rook onto the open e-file to put Black's King on e8 in Check!",
           fen = "4k3/ppp2ppp/8/8/8/8/PPP2PPP/R5K1 w - - 0 1",
           acceptedMovesUci = setOf("a1e1"),
-          hintText = "Move your Rook from a1 horizontally to e1 so it fires straight up the open e-file.",
+          hintText = "Move your Rook from a1 sideways to e1 so it points straight up at Black's King.",
           hintHighlights = listOf(
             SquareHighlight(sq("a1"), ShadowColor.SAPPHIRE, "a1: Rook"),
             SquareHighlight(sq("e1"), ShadowColor.EMERALD, "e1: Open File Check"),
@@ -219,58 +214,56 @@ internal object CurriculumPhase1GroundSchool {
             BoardArrow(sq("a1"), sq("e1"), ShadowColor.EMERALD),
             BoardArrow(sq("e1"), sq("e8"), ShadowColor.CRIMSON, dashed = true),
           ),
-          successExplanation = "Textbook Rook activation! Re1+ seizes the open e-file and forces Black's King to react immediately.",
-          wrongMoveGuidance = "Look at the open e-file. Move Ra1 to e1 to check Black's King on e8.",
+          successExplanation = "Awesome! Re1+ grabs the open e-file and forces Black's King to react right away.",
+          wrongMoveGuidance = "Look at the open e-file. Slide Ra1 to e1 to check the King on e8.",
         ),
       ),
       realGameFen = "r3k2r/pp3ppp/8/3p4/3P4/8/PP3PPP/R3K2R w KQkq - 0 1",
-      realGameGoal = "Play a Rook & Pawn skirmish—dominate the open files!",
+      realGameGoal = "Rook & Pawn mini-game: grab the open files and capture cleanly!",
       sparringElo = 600f,
       sparringTemp = 1.45f,
     ),
 
-    // -------------------------------------------------------------------------
-    // GS-03: THE BISHOP
-    // -------------------------------------------------------------------------
+    // LESSON 3
     CurriculumLesson(
       id = "gs_03_bishop",
-      code = "GS-03",
+      code = "3",
       chapterNumber = 3,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The Bishop (Long-Range Diagonal Sniper)",
-      subtitle = "Diagonal flight paths, color-bound specialization, and opening diagonals (Value: 3 pts).",
-      conceptTag = "Bishop Mechanics",
-      objective = "Operate light-squared and dark-squared Bishops along clear diagonals to control distant targets.",
-      completionStandard = "Complete two diagonal Bishop captures and develop a Bishop targeting f7.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "Each Bishop is permanently bound to its starting square color (one light-squared, one dark-squared). Value = 3 points."),
-        AviationNotice(NoticeSeverity.CAUTION, "Pawns placed on the same square color as your Bishop block its diagonal sightlines."),
+      title = "The Bishop",
+      subtitle = "Long-range diagonal sniper worth 3 points—stays on one square color all game.",
+      conceptTag = "The Bishop",
+      goalSummary = "Aim Bishops down open diagonals to control distant squares and pressure weak targets.",
+      tips = listOf(
+        LessonTip(TipKind.REMEMBER, "Each Bishop stays on its starting color forever—one light-squared, one dark-squared. Value = 3 points."),
+        LessonTip(TipKind.WATCH_OUT, "Pawns on the same square color as your Bishop block its diagonal vision."),
+        LessonTip(TipKind.PRO_TIP, "Developing your f1 Bishop to c4 is a classic beginner superpower—it aims straight at Black's weak f7 square!"),
       ),
-      briefingParagraphs = listOf(
-        "The Bishop moves diagonally any number of unobstructed squares. Because every diagonal consists exclusively of one color, a light-squared Bishop can never reach a dark square.",
-        "Together, your two Bishops (the 'Bishop Pair') cover all 64 squares. Bishops grow strongest in open positions where central pawns have cleared out.",
-        "In the opening, aiming White's light-squared Bishop at c4 points a laser directly at Black's weakest starting square: f7."
+      explanationParagraphs = listOf(
+        "The Bishop glides diagonally any number of open squares. Because diagonals never change color, a light-squared Bishop can only ever land on light squares.",
+        "Together, your two Bishops cover every square on the board. They grow extra strong once center pawns are traded and long diagonals open up.",
+        "In the opening, putting your f1 Bishop on c4 controls the center and points a beam straight at Black's most vulnerable starting pawn on f7."
       ),
-      procedureSteps = listOf(
-        "Advance a central pawn (e4 or d4) to open your Bishop's diagonal corridor.",
-        "Scan the diagonal for unobstructed targets or active central squares (c4, b5, f4, g5).",
-        "Verify the landing square is not attacked by an enemy pawn before deploying.",
+      quickSteps = listOf(
+        "Push a center pawn (e4 or d4) to open a diagonal road for your Bishop.",
+        "Move your Bishop to an active square like c4, b5, f4, or g5.",
+        "Double-check that an enemy pawn cannot immediately kick or capture it.",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Blocking your own Bishop behind passive pawns (e.g., playing e3 while your c1 Bishop is still trapped).",
-          consequence = "Turns a 3-point sniper into a 'tall pawn' with no mobility.",
-          correctiveAction = "Develop Bishops onto open diagonals before locking pawns on their square color.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Trapping your own Bishop behind your pawns (like pushing e3 while your c1 Bishop is still stuck inside).",
+          whyItHurts = "Turns a 3-point long-range piece into a slow, trapped piece.",
+          doThisInstead = "Bring your Bishops outside your pawn chain before closing the center.",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: The Golden c4 Diagonal",
+          stepTitle = "Step 1: The Classic c4 Diagonal",
           fen = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           recommendedMoveUci = "f1c4",
-          argumentText = "Deploy the f1 Bishop to c4. From c4, it controls the center (d5) and aims straight down the a2-g8 diagonal at Black's vulnerable f7 pawn.",
+          argumentText = "Slide your f1 Bishop to c4. From c4, it fights for d5, clears the way to castle, and aims straight at Black's weak f7 pawn.",
           highlights = listOf(
-            SquareHighlight(sq("f1"), ShadowColor.SAPPHIRE, "f1: Starting Square"),
+            SquareHighlight(sq("f1"), ShadowColor.SAPPHIRE, "f1: Start"),
             SquareHighlight(sq("c4"), ShadowColor.EMERALD, "c4: Active Post"),
             SquareHighlight(sq("f7"), ShadowColor.CRIMSON, "f7: Weak Target"),
           ),
@@ -280,10 +273,10 @@ internal object CurriculumPhase1GroundSchool {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Long-Range Diagonal Sniping",
+          stepTitle = "Step 2: Long-Diagonal Sniping",
           fen = "r5k1/5ppp/8/8/8/8/1B3PPP/6K1 w - - 0 1",
           recommendedMoveUci = "b2g7",
-          argumentText = "A Bishop placed on the long a1-h8 diagonal reaches across the entire board. Moving Bb2 to g7 destroys Black's kingside pawn shield and threatens immediate checkmate!",
+          argumentText = "Even from the far corner, a Bishop on a long diagonal is dangerous! Moving Bb2 to g7 slices right through Black's kingside pawns.",
           highlights = listOf(
             SquareHighlight(sq("b2"), ShadowColor.SAPPHIRE, "b2: Long-Diagonal Sniper"),
             SquareHighlight(sq("g7"), ShadowColor.EMERALD, "g7: Target on Diagonal"),
@@ -294,79 +287,77 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs03_d1",
-          prompt = "Capture Black's undefended Rook along the diagonal with your Bishop.",
+          prompt = "Snipe Black's undefended Rook diagonally across the board with your Bishop!",
           fen = "6k1/5p1r/8/8/4B3/8/8/6K1 w - - 0 1",
           acceptedMovesUci = setOf("e4h7"),
-          hintText = "Follow the light diagonal up-right from e4: f5 → g6 → h7.",
+          hintText = "Follow the light diagonal up and right from e4: f5 → g6 → h7.",
           hintHighlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: Bishop"),
             SquareHighlight(sq("h7"), ShadowColor.EMERALD, "h7: Free Rook (+5)"),
           ),
           hintArrows = listOf(BoardArrow(sq("e4"), sq("h7"), ShadowColor.EMERALD)),
-          successExplanation = "Bullseye! Bxh7 captures Black's 5-point Rook from across the board along the b1-h7 diagonal.",
-          wrongMoveGuidance = "Follow the diagonal from e4 up and right to capture the Rook on h7.",
+          successExplanation = "Bullseye! Bxh7 captures Black's 5-point Rook from across the board.",
+          wrongMoveGuidance = "Follow the light diagonal up and right from e4 straight to the Rook on h7.",
         ),
         InteractiveDrill(
           id = "gs03_d2",
-          prompt = "Develop your f1 Bishop to c4 so it targets Black's weak f7 square.",
+          prompt = "Develop your f1 Bishop to c4 so it points right at Black's weak f7 pawn.",
           fen = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
           acceptedMovesUci = setOf("f1c4"),
-          hintText = "Slide the f1 Bishop diagonally up-left to c4.",
+          hintText = "Slide your f1 Bishop diagonally up and left to c4.",
           hintHighlights = listOf(
             SquareHighlight(sq("f1"), ShadowColor.SAPPHIRE, "f1: Bishop"),
-            SquareHighlight(sq("c4"), ShadowColor.EMERALD, "c4: Italian Bishop"),
+            SquareHighlight(sq("c4"), ShadowColor.EMERALD, "c4: Strong Square"),
           ),
           hintArrows = listOf(BoardArrow(sq("f1"), sq("c4"), ShadowColor.EMERALD)),
-          successExplanation = "Strong development! Bc4 is one of chess's strongest beginner moves—it fights for d5, aims at f7, and clears the way to castle.",
-          wrongMoveGuidance = "Move the light-squared Bishop from f1 diagonally to c4.",
+          successExplanation = "Great development! Bc4 fights for the center, pressures f7, and gets you ready to castle.",
+          wrongMoveGuidance = "Move the f1 Bishop diagonally to c4.",
         ),
       ),
       realGameFen = "2b1k1b1/pp3ppp/8/8/8/8/PP3PPP/2B1K1B1 w - - 0 1",
-      realGameGoal = "Practice diagonal control in a Bishop-focused mini-game!",
+      realGameGoal = "Bishop mini-game: control long diagonals and win safe captures!",
       sparringElo = 600f,
       sparringTemp = 1.45f,
     ),
 
-    // -------------------------------------------------------------------------
-    // GS-04: THE QUEEN
-    // -------------------------------------------------------------------------
+    // LESSON 4
     CurriculumLesson(
       id = "gs_04_queen",
-      code = "GS-04",
+      code = "4",
       chapterNumber = 4,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The Queen (Combined Command Power)",
-      subtitle = "Rook + Bishop mobility (Value: 9 pts) and why early Queen sorties backfire.",
-      conceptTag = "Queen Mastery",
-      objective = "Command the Queen's 8-direction mobility while keeping her safe from lower-value attackers.",
-      completionStandard = "Execute a safe Queen double-attack and avoid exposing the Queen to minor-piece harassment.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.WARNING, "Losing your Queen (9 pts) for a lesser piece usually decides the game immediately. Verify destination safety on every move."),
-        AviationNotice(NoticeSeverity.CAUTION, "Do not launch your Queen into the center during moves 1–5. Enemy Knights and Bishops will chase her while developing for free."),
+      title = "The Queen",
+      subtitle = "The strongest piece on the board (9 points)—combines Rook + Bishop power.",
+      conceptTag = "The Queen",
+      goalSummary = "Use the Queen's 8-direction reach to win material while keeping her safe from smaller attackers.",
+      tips = listOf(
+        LessonTip(TipKind.REMEMBER, "The Queen moves like a Rook AND a Bishop combined—straight or diagonally in all 8 directions. Value = 9 points."),
+        LessonTip(TipKind.WATCH_OUT, "Losing your 9-point Queen usually loses the game. Always check that her landing square is safe!"),
+        LessonTip(TipKind.PRO_TIP, "Don't rush your Queen out on moves 2–4. Develop your Knights and Bishops first so enemy pieces can't chase her around."),
       ),
-      briefingParagraphs = listOf(
-        "The Queen combines the full movement of a Rook and a Bishop. She slides any unobstructed distance vertically, horizontally, or diagonally—controlling up to 27 squares from the center.",
-        "Because the Queen is worth 9 points, she is your premier tactical finisher—capable of attacking two undefended targets simultaneously (a Queen Fork) or delivering rapid checkmates.",
-        "Paradoxically, her high value is also her vulnerability: even a 1-point Pawn or 3-point Knight forces the 9-point Queen to retreat."
+      explanationParagraphs = listOf(
+        "The Queen is your superstar worth 9 points. She slides any open distance vertically, horizontally, or diagonally—able to attack two separate targets at the exact same time.",
+        "Because she is worth so much, she is also a giant target. Even a 1-point Pawn or 3-point Knight can force your 9-point Queen to run away.",
+        "Keep her safe behind your front line during the opening, then unleash her once the board opens up to win pieces and deliver checkmate."
       ),
-      procedureSteps = listOf(
-        "Develop your Knights and Bishops first before committing the Queen.",
-        "Before moving the Queen, scan all enemy pawns, Knights, Bishops, and Rooks that could attack her landing square.",
-        "Deploy the Queen on open lines where she attacks two targets or supports a checkmate net.",
+      quickSteps = listOf(
+        "Bring out your Knights and Bishops first before sending the Queen forward.",
+        "Before moving your Queen, check that no enemy pawn, Knight, Bishop, or Rook attacks her target square.",
+        "Look for squares where the Queen attacks two enemy pieces at once (a Queen Fork!).",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Bringing the Queen out on move 2 (e.g., 2. Qh5) hoping for a cheap trap.",
-          consequence = "A disciplined opponent defends cleanly and attacks your Queen repeatedly, developing 3 pieces while you waste moves retreating.",
-          correctiveAction = "Keep the Queen safely behind your front line until minor pieces are developed.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Bringing the Queen out on move 2 (like 2. Qh5) hoping for a quick trick.",
+          whyItHurts = "A calm opponent blocks the trick and chases your Queen while developing 3 pieces for free.",
+          doThisInstead = "Develop Knights and Bishops first, then bring your Queen in with backup.",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Eight-Direction Dominance",
+          stepTitle = "Step 1: Attacking Two Targets at Once",
           fen = "r3k3/1pp2ppp/8/8/8/8/PP3PPP/3Q2K1 w - - 0 1",
           recommendedMoveUci = "d1a4",
-          argumentText = "Moving Qd1 to a4 delivers Check along the a4-e8 diagonal AND attacks Black's undefended Rook on a8 straight up the a-file!",
+          argumentText = "Watch the Queen's superpower! Moving Qd1 to a4 checks Black's King diagonally AND attacks Black's undefended Rook on a8 straight up the a-file!",
           highlights = listOf(
             SquareHighlight(sq("d1"), ShadowColor.SAPPHIRE, "d1: Queen"),
             SquareHighlight(sq("a4"), ShadowColor.EMERALD, "a4: Queen Fork!"),
@@ -380,10 +371,10 @@ internal object CurriculumPhase1GroundSchool {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Converting the Material Win",
+          stepTitle = "Step 2: Collecting the Free Rook",
           fen = "r7/1pp1kppp/8/8/Q7/8/PP3PPP/6K1 w - - 1 2",
           recommendedMoveUci = "a4a8",
-          argumentText = "Black had to rescue the King on e7. White's Queen now flies straight up the a-file to capture the free Rook on a8 (+5 points).",
+          argumentText = "Black had to move the King out of check. Now your Queen zooms straight up the a-file to scoop up the free 5-point Rook on a8!",
           highlights = listOf(
             SquareHighlight(sq("a4"), ShadowColor.SAPPHIRE, "a4: Queen"),
             SquareHighlight(sq("a8"), ShadowColor.EMERALD, "a8: Free Rook (+5)"),
@@ -394,10 +385,10 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs04_d1",
-          prompt = "Find the Queen Fork: Check Black's King on e8 and attack the undefended Rook on h4 simultaneously!",
+          prompt = "Find the Queen Fork! Check Black's King on e8 AND attack the undefended Rook on h4 at the same time.",
           fen = "4k3/ppp2ppp/8/8/7r/8/PPP2PPP/3Q2K1 w - - 0 1",
           acceptedMovesUci = setOf("d1e1"),
-          hintText = "Slide Qd1 one square right to e1. From e1, your Queen checks Black's King straight up the e-file AND strikes the h4 Rook along the e1-h4 diagonal!",
+          hintText = "Slide Qd1 one square right to e1. From e1, she checks e8 straight up AND hits h4 along the diagonal!",
           hintHighlights = listOf(
             SquareHighlight(sq("d1"), ShadowColor.SAPPHIRE, "d1: Queen"),
             SquareHighlight(sq("e1"), ShadowColor.EMERALD, "e1: Diagonal + File Fork"),
@@ -409,56 +400,53 @@ internal object CurriculumPhase1GroundSchool {
             BoardArrow(sq("e1"), sq("e8"), ShadowColor.CRIMSON, dashed = true),
             BoardArrow(sq("e1"), sq("h4"), ShadowColor.CRIMSON, dashed = true),
           ),
-          successExplanation = "Sharp Queen geometry! Qe1+ checks Black's King straight up the e-file AND strikes the h4 Rook along the e1-h4 diagonal!",
+          successExplanation = "Sharp eye! Qe1+ checks Black's King up the e-file and wins the h4 Rook along the diagonal next turn!",
           wrongMoveGuidance = "Look for a square on the e-file that also shares a diagonal with h4: move Qd1 to e1!",
         ),
       ),
       realGameFen = "4k3/8/8/8/8/3Q4/8/4K3 w - - 0 1",
-      realGameGoal = "Practice coordinating your Queen and King to checkmate Black's lone King.",
+      realGameGoal = "Team up your Queen and King to checkmate Black's lone King!",
       sparringElo = 600f,
       sparringTemp = 1.40f,
     ),
 
-    // -------------------------------------------------------------------------
-    // GS-05: THE KING
-    // -------------------------------------------------------------------------
+    // LESSON 5
     CurriculumLesson(
       id = "gs_05_king",
-      code = "GS-05",
+      code = "5",
       chapterNumber = 5,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The King (Protect Early, Activate Late)",
-      subtitle = "One-square movement, illegal check squares, and endgame King strength.",
-      conceptTag = "King Operations",
-      objective = "Keep the King safe from checks in the opening/middlegame, then deploy it aggressively in the endgame.",
-      completionStandard = "Identify safe King squares under enemy fire and activate the King to escort a passed pawn.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.WARNING, "The King may NEVER move onto a square attacked by any enemy piece. Two Kings may never stand on adjacent squares."),
-        AviationNotice(NoticeSeverity.NOTE, "In the opening and middlegame, hide the King behind castled pawns. Once Queens are traded, march the King toward the center."),
+      title = "The King",
+      subtitle = "Hide your King early, then bring it out as a strong fighter in the endgame.",
+      conceptTag = "The King",
+      goalSummary = "Move the King safely away from enemy attacks early, and walk it into the center in the endgame.",
+      tips = listOf(
+        LessonTip(TipKind.WATCH_OUT, "The King can NEVER step onto an attacked square, and the two Kings can never stand right next to each other."),
+        LessonTip(TipKind.PRO_TIP, "Early in the game, tuck your King safely behind pawns by castling. Late in the game (once Queens are gone), walk your King to the center to help your pawns!"),
       ),
-      briefingParagraphs = listOf(
-        "The King steps exactly one square in any direction (horizontally, vertically, or diagonally). Although slow, the King is priceless—if your King is checkmated, the game ends instantly regardless of your material lead.",
-        "Because the King cannot move into check, enemy sliders (Rooks, Bishops, Queens) create invisible 'laser fences' that cut off King squares.",
-        "In the endgame—when Queens and most heavy pieces are gone—the King transforms into a powerful fighting piece worth roughly 4 points, leading your pawns to promotion."
+      explanationParagraphs = listOf(
+        "The King steps one square in any direction. Even though it moves slowly, it is the most important piece—if your King gets checkmated, the game ends on the spot.",
+        "Because the King cannot step into check, enemy Rooks, Bishops, and Queens act like invisible fences that block off squares around your King.",
+        "Something cool happens late in the game: once Queens leave the board, the danger fades and your King becomes a brave leader that escorts your pawns to promotion."
       ),
-      procedureSteps = listOf(
-        "In the opening, castle early to shield the King behind three pawns.",
-        "When moving the King, scan every adjacent square for enemy attack rays first.",
-        "Once Queens leave the board, march your King toward the center to support pawns and attack enemy pawns.",
+      quickSteps = listOf(
+        "In the opening, castle early to keep three pawns shielding your King.",
+        "Whenever you move your King, scan nearby squares for enemy attack rays first.",
+        "Once Queens are traded off, march your King toward the center to gobble up enemy pawns.",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Keeping the King passive on g1 during a King-and-Pawn endgame.",
-          consequence = "The opponent's active King marches into the center and wins your pawns.",
-          correctiveAction = "Activate your King immediately as soon as Queens are traded off.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Hiding the King on g1 during a King-and-Pawn endgame.",
+          whyItHurts = "Your opponent's active King walks into the middle and captures your pawns.",
+          doThisInstead = "Activate your King immediately as soon as Queens leave the board.",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Reading Enemy Laser Fences",
+          stepTitle = "Step 1: Stepping Clear of a Check",
           fen = "4k3/8/8/4r3/8/8/8/4K3 w - - 0 1",
           recommendedMoveUci = "e1f2",
-          argumentText = "Black's Rook on e5 cuts off the entire e-file (including e2). White's King must step off the e-file to safety (d1, d2, f1, or f2).",
+          argumentText = "Black's Rook on e5 controls the whole e-file (including e2). Your King steps off the e-file to safety on f2.",
           highlights = listOf(
             SquareHighlight(sq("e5"), ShadowColor.SAPPHIRE, "e5: Checking Rook"),
             SquareHighlight(sq("e1"), ShadowColor.CRIMSON, "e1: In Check"),
@@ -471,13 +459,13 @@ internal object CurriculumPhase1GroundSchool {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Endgame King Leadership",
+          stepTitle = "Step 2: Endgame King in Action",
           fen = "8/5pk1/8/4P3/4K3/8/8/8 w - - 0 1",
           recommendedMoveUci = "e4d5",
-          argumentText = "With no Queens on the board, White's King advances to d5—protecting the passed e5 pawn and clearing the path toward e8 promotion.",
+          argumentText = "With no Queens left, your King marches forward to d5—protecting your passed e5 pawn and clearing the road to promotion!",
           highlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: King"),
-            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Active Advance"),
+            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Active Step"),
             SquareHighlight(sq("e5"), ShadowColor.AMBER, "e5: Passed Pawn"),
           ),
           arrows = listOf(BoardArrow(sq("e4"), sq("d5"), ShadowColor.EMERALD)),
@@ -486,21 +474,21 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs05_d1",
-          prompt = "Capture Black's undefended pawn on d5 safely with your King.",
+          prompt = "Capture Black's undefended pawn on d5 safely with your King!",
           fen = "7k/8/8/3p4/4K3/8/8/8 w - - 0 1",
           acceptedMovesUci = setOf("e4d5"),
           hintText = "Step your King one square diagonally up-left from e4 to d5.",
           hintHighlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: King"),
-            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Undefended Pawn"),
+            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Free Pawn"),
           ),
           hintArrows = listOf(BoardArrow(sq("e4"), sq("d5"), ShadowColor.EMERALD)),
-          successExplanation = "Clean capture! In the endgame, an active King hunts down loose pawns effortlessly.",
+          successExplanation = "Clean capture! In the endgame, an active King cleans up loose pawns effortlessly.",
           wrongMoveGuidance = "Move your King one square diagonally from e4 onto d5.",
         ),
         InteractiveDrill(
           id = "gs05_d2",
-          prompt = "Escape check! Your King on e1 is attacked by Black's Rook on e5—step off the e-file toward the center (d2 or f2).",
+          prompt = "Escape Check! Black's Rook on e5 attacks your King on e1—step off the e-file to safety.",
           fen = "7k/8/8/4r3/8/8/8/4K3 w - - 0 1",
           acceptedMovesUci = setOf("e1d2", "e1f2", "e1d1", "e1f1"),
           hintText = "Step sideways or diagonally off the e-file to d2 or f2.",
@@ -510,7 +498,7 @@ internal object CurriculumPhase1GroundSchool {
             SquareHighlight(sq("d2"), ShadowColor.EMERALD, "d2: Safe Square"),
           ),
           hintArrows = listOf(BoardArrow(sq("e1"), sq("f2"), ShadowColor.EMERALD)),
-          successExplanation = "Safe exit! Stepping off the attacked e-file immediately cancels the Rook's check.",
+          successExplanation = "Safe! Stepping off the attacked e-file immediately ends the Rook's check.",
           wrongMoveGuidance = "You cannot stay on the e-file. Move your King to d1, d2, f1, or f2.",
         ),
       ),
@@ -520,46 +508,43 @@ internal object CurriculumPhase1GroundSchool {
       sparringTemp = 1.25f,
     ),
 
-    // -------------------------------------------------------------------------
-    // GS-06: THE KNIGHT
-    // -------------------------------------------------------------------------
+    // LESSON 6
     CurriculumLesson(
       id = "gs_06_knight",
-      code = "GS-06",
+      code = "6",
       chapterNumber = 6,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The Knight (L-Shape Leaper & Fork Machine)",
-      subtitle = "Jumping obstacles, square-color alternation, and center power (Value: 3 pts).",
-      conceptTag = "Knight Mechanics",
-      objective = "Plot 2+1 L-shape Knight leaps and deploy Knights to central outposts (f3, c3, d5).",
-      completionStandard = "Execute an obstacle-jumping capture and a central Knight development move.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "The Knight is the ONLY piece that jumps over other pieces. Value = 3 points."),
-        AviationNotice(NoticeSeverity.NOTE, "Every Knight jump switches square color: light square to dark square, or dark square to light square."),
-        AviationNotice(NoticeSeverity.CAUTION, "A Knight on the rim is dim: a corner Knight controls only 2 squares, while a central Knight controls 8 squares."),
+      title = "The Knight",
+      subtitle = "The L-shape jumper (3 points)—leaps over pieces and loves the center.",
+      conceptTag = "The Knight",
+      goalSummary = "Spot L-shape Knight jumps easily and develop Knights to central squares like f3 and c3.",
+      tips = listOf(
+        LessonTip(TipKind.REMEMBER, "The Knight is the ONLY piece that can jump over other pieces. Value = 3 points."),
+        LessonTip(TipKind.PRO_TIP, "Every Knight jump switches square color: light to dark, or dark to light!"),
+        LessonTip(TipKind.WATCH_OUT, "Remember the rhyme: 'A Knight on the rim is dim!' A corner Knight only reaches 2 squares, while a center Knight reaches 8."),
       ),
-      briefingParagraphs = listOf(
-        "The Knight moves in a strict L-shape: two squares in one straight direction, then one square perpendicular (or one square then two). It leaps directly over friendly and enemy pieces in between.",
-        "Because Knights jump over pawn walls, they are the only pieces besides pawns that can legally move on move 1 of a chess game.",
-        "Knights thrive in the center of the board (like f3, c3, d5, e5) where they control 8 squares simultaneously and cannot be blocked when giving check—making them deadly fork weapons."
+      explanationParagraphs = listOf(
+        "The Knight moves in an L-shape: two squares in one straight direction, then one square sideways. It hops right over any pieces sitting in between.",
+        "Because Knights jump over pawns, they are the only pieces besides pawns that can move on turn 1.",
+        "Knights are sneaky and fun to play! Put them near the center (f3, c3, d5, e5) where they control up to 8 squares and set up unstoppable Knight Forks."
       ),
-      procedureSteps = listOf(
-        "Count two squares straight (up, down, left, or right), then turn one square left or right.",
-        "Confirm the landing square is the OPPOSITE color of your starting square.",
-        "Develop Knights toward the center (Nf3, Nc3)—never to the edge (Nh3, Na3) without a concrete tactic.",
+      quickSteps = listOf(
+        "Count two squares straight (up, down, left, or right), then turn one square sideways.",
+        "Double-check that your landing square is the OPPOSITE color from where you started.",
+        "Develop Knights toward the center (Nf3, Nc3) instead of the edges (Nh3, Na3).",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Developing Knights to the rim (Nh3 or Na3).",
-          consequence = "Cuts the Knight's reach in half (from 8 squares to 4 squares).",
-          correctiveAction = "Deploy Knights to f3 and c3 where they fight directly for the Center.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Moving Knights to the edge squares (Nh3 or Na3).",
+          whyItHurts = "Cuts your Knight's power in half (from 8 squares down to 4).",
+          doThisInstead = "Jump your Knights toward the center: f3 and c3!",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Center Knight = 8-Square Web",
+          stepTitle = "Step 1: Center Knight = 8-Square Reach",
           fen = "4k3/8/8/8/4N3/8/8/4K3 w - - 0 1",
-          argumentText = "Observe the Knight on e4 (light square). All 8 legal destinations (d6, f6, g5, g3, f2, d2, c3, c5) are dark squares forming a full ring.",
+          argumentText = "Look at the Knight on e4 (a light square). All 8 of its legal landing squares are dark squares forming a full circle around the center!",
           highlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: Central Knight"),
             SquareHighlight(sq("d6"), ShadowColor.EMERALD, "d6"),
@@ -576,10 +561,10 @@ internal object CurriculumPhase1GroundSchool {
           stepTitle = "Step 2: Jumping Over Pawns on Move 2",
           fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
           recommendedMoveUci = "g1f3",
-          argumentText = "Play Ng1 to f3. The Knight leaps straight over White's pawns, attacks Black's undefended e5 pawn, controls d4, and clears g1 for castling.",
+          argumentText = "Jump Ng1 to f3! Your Knight hops right over your pawns, attacks Black's undefended e5 pawn, guards d4, and opens the way to castle.",
           highlights = listOf(
             SquareHighlight(sq("g1"), ShadowColor.SAPPHIRE, "g1: Start"),
-            SquareHighlight(sq("f3"), ShadowColor.EMERALD, "f3: Ideal Post"),
+            SquareHighlight(sq("f3"), ShadowColor.EMERALD, "f3: Ideal Square"),
             SquareHighlight(sq("e5"), ShadowColor.AMBER, "e5: Attacked!"),
             SquareHighlight(sq("d4"), ShadowColor.AMBER, "d4: Controlled"),
           ),
@@ -592,80 +577,77 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs06_d1",
-          prompt = "Leap over the pawns! Capture Black's undefended Queen on d5 with your Knight.",
+          prompt = "Leap right over the pawns and capture Black's undefended Queen on d5!",
           fen = "6k1/8/8/3q4/3PP3/2N5/8/6K1 w - - 0 1",
           acceptedMovesUci = setOf("c3d5"),
-          hintText = "From c3, move two squares up (c5) and one right (d5)—jumping right over the pawns!",
+          hintText = "From c3, jump 2 squares up and 1 square right to land on d5!",
           hintHighlights = listOf(
             SquareHighlight(sq("c3"), ShadowColor.SAPPHIRE, "c3: Knight"),
             SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Free Queen (+9)"),
           ),
           hintArrows = listOf(BoardArrow(sq("c3"), sq("d5"), ShadowColor.EMERALD)),
-          successExplanation = "Clean leap! Nxd5 jumps straight over the central pawns to capture Black's 9-point Queen!",
-          wrongMoveGuidance = "Move the Knight on c3 in an L-shape (2 up, 1 right) to capture on d5.",
+          successExplanation = "Awesome leap! Nxd5 hops straight over the pawns to win Black's 9-point Queen!",
+          wrongMoveGuidance = "Jump your c3 Knight in an L-shape (2 up, 1 right) onto d5.",
         ),
         InteractiveDrill(
           id = "gs06_d2",
-          prompt = "Develop your kingside Knight to its best central square (f3), attacking Black's e5 pawn.",
+          prompt = "Develop your g1 Knight to its best central square (f3), attacking Black's e5 pawn.",
           fen = "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
           acceptedMovesUci = setOf("g1f3"),
-          hintText = "Jump the Knight from g1 to f3.",
+          hintText = "Jump your Knight from g1 to f3.",
           hintHighlights = listOf(
             SquareHighlight(sq("g1"), ShadowColor.SAPPHIRE, "g1: Knight"),
-            SquareHighlight(sq("f3"), ShadowColor.EMERALD, "f3: Active Center Square"),
+            SquareHighlight(sq("f3"), ShadowColor.EMERALD, "f3: Center Power"),
           ),
           hintArrows = listOf(BoardArrow(sq("g1"), sq("f3"), ShadowColor.EMERALD)),
-          successExplanation = "Textbook! Nf3 develops a piece, attacks e5, controls d4, and prepares kingside castling.",
-          wrongMoveGuidance = "Avoid the rim (h3). Jump your g1 Knight toward the center to f3.",
+          successExplanation = "Textbook! Nf3 develops toward the center, attacks e5, controls d4, and clears g1 for castling.",
+          wrongMoveGuidance = "Stay off the edge (h3). Jump your g1 Knight toward the center to f3.",
         ),
       ),
       realGameFen = ChessBoard.STARTING_FEN,
-      realGameGoal = "Play a coached game—deploy BOTH Knights to f3 and c3 early!",
+      realGameGoal = "Play a coached game—bring BOTH Knights out to f3 and c3 early!",
       sparringElo = 600f,
       sparringTemp = 1.40f,
     ),
 
-    // -------------------------------------------------------------------------
-    // GS-07: THE PAWN
-    // -------------------------------------------------------------------------
+    // LESSON 7
     CurriculumLesson(
       id = "gs_07_pawn",
-      code = "GS-07",
+      code = "7",
       chapterNumber = 7,
       phase = CurriculumPhase.GROUND_SCHOOL,
-      title = "The Pawn (Advance, Diagonal Capture & Promotion)",
-      subtitle = "Forward movement, diagonal attacks, pawn chains, and promoting to a Queen (Value: 1 pt).",
-      conceptTag = "Pawn Operations",
-      objective = "Move pawns forward, capture diagonally, and promote a pawn on the 8th rank into a Queen.",
-      completionStandard = "Execute a diagonal pawn capture and promote a pawn to a Queen cleanly.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.WARNING, "Pawns can NEVER move backward. Every pawn push permanently changes the structure of the board."),
-        AviationNotice(NoticeSeverity.NOTE, "Pawns move straight ahead (1 square, or 2 squares on their very first move) but capture 1 square diagonally forward."),
-        AviationNotice(NoticeSeverity.NOTE, "When a pawn reaches the far rank (rank 8 for White, rank 1 for Black), it immediately promotes—almost always choose a Queen!"),
+      title = "The Pawn",
+      subtitle = "Moves straight, captures diagonally, and turns into a Queen on the last rank!",
+      conceptTag = "The Pawn",
+      goalSummary = "Move pawns forward, capture diagonally, and promote a pawn into a brand-new Queen.",
+      tips = listOf(
+        LessonTip(TipKind.WATCH_OUT, "Pawns can NEVER move backward! Think for a second before pushing a pawn near your King."),
+        LessonTip(TipKind.REMEMBER, "Pawns step straight ahead (1 square, or 2 on their very first move) and capture 1 square diagonally forward."),
+        LessonTip(TipKind.PRO_TIP, "When a pawn reaches the far side (rank 8 for White), it promotes—almost always pick a Queen (+9 points)!"),
       ),
-      briefingParagraphs = listOf(
-        "Pawns are worth 1 point each, yet they are the backbone of chess strategy. A pawn blocked directly in front by another piece cannot advance.",
-        "Because pawns capture diagonally forward, pawns placed diagonally behind each other form a 'Pawn Chain' that defends the lead pawn cheaply.",
-        "Any pawn that reaches the opposite end of the board transforms into a Queen (9 points), Rook, Bishop, or Knight. Promoting a single passed pawn usually wins the entire game."
+      explanationParagraphs = listOf(
+        "Pawns are only worth 1 point each, yet they shape the whole game. A pawn gets stuck if any piece stands directly in front of it.",
+        "Because pawns attack diagonally forward, pawns lined up diagonally behind each other form a sturdy 'Pawn Chain' that protects your pieces cheaply.",
+        "Best of all: any pawn that makes it all the way across the board transforms into a brand-new Queen! Promoting even one pawn usually wins the game."
       ),
-      procedureSteps = listOf(
-        "Push central pawns (e-pawn and d-pawn) first to claim space.",
-        "Check both forward diagonals before advancing—can you capture a higher-value enemy piece?",
-        "In the endgame, push unobstructed ('passed') pawns straight to the 8th rank to promote to a Queen.",
+      quickSteps = listOf(
+        "Push 1 or 2 center pawns (e-pawn and d-pawn) early to grab space.",
+        "Check both forward diagonals—can your 1-point pawn capture a bigger enemy piece?",
+        "Late in the game, push unblocked pawns all the way to rank 8 to crown a new Queen.",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Pushing too many pawns in the opening instead of developing Knights and Bishops.",
-          consequence = "Leaves permanent holes around your King and falls behind in development.",
-          correctiveAction = "Push only 1–2 central pawns early, then develop your pieces.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Pushing lots of pawns in the opening instead of bringing out Knights and Bishops.",
+          whyItHurts = "Creates holes around your King and leaves your big pieces stuck behind.",
+          doThisInstead = "Push just 1 or 2 center pawns early, then bring out your Knights and Bishops.",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Diagonal Capture Over Straight Block",
+          stepTitle = "Step 1: David vs. Goliath Diagonal Capture",
           fen = "6k1/8/8/3n4/4P3/8/8/6K1 w - - 0 1",
           recommendedMoveUci = "e4d5",
-          argumentText = "White's 1-point pawn on e4 attacks d5 diagonally. Capturing Black's 3-point Knight on d5 gains a huge material advantage!",
+          argumentText = "Your 1-point pawn on e4 attacks d5 diagonally. Capturing Black's 3-point Knight on d5 is a huge bargain!",
           highlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: Pawn (1 pt)"),
             SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Knight (+3 pts)"),
@@ -673,10 +655,10 @@ internal object CurriculumPhase1GroundSchool {
           arrows = listOf(BoardArrow(sq("e4"), sq("d5"), ShadowColor.EMERALD)),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Pawn Promotion to Queen",
+          stepTitle = "Step 2: Crowning a New Queen!",
           fen = "6k1/3P4/8/8/8/8/8/6K1 w - - 0 1",
           recommendedMoveUci = "d7d8q",
-          argumentText = "White's pawn on d7 is one step from the 8th rank. Pushing d7 to d8 promotes it into a brand-new 9-point Queen!",
+          argumentText = "Your pawn on d7 is one step away from the 8th rank. Push d7 to d8 and promote it into a mighty 9-point Queen!",
           highlights = listOf(
             SquareHighlight(sq("d7"), ShadowColor.SAPPHIRE, "d7: Ready to Promote"),
             SquareHighlight(sq("d8"), ShadowColor.EMERALD, "d8: New Queen (+9)!"),
@@ -687,35 +669,35 @@ internal object CurriculumPhase1GroundSchool {
       drills = listOf(
         InteractiveDrill(
           id = "gs07_d1",
-          prompt = "Capture Black's Rook diagonally with your 1-point pawn!",
+          prompt = "Capture Black's 5-point Rook diagonally with your 1-point pawn!",
           fen = "6k1/8/8/4p3/3r4/4P3/8/6K1 w - - 0 1",
           acceptedMovesUci = setOf("e3d4"),
-          hintText = "Your pawn on e3 captures diagonally up-left onto d4.",
+          hintText = "Your pawn on e3 captures one square diagonally up-left onto d4.",
           hintHighlights = listOf(
             SquareHighlight(sq("e3"), ShadowColor.SAPPHIRE, "e3: Pawn"),
             SquareHighlight(sq("d4"), ShadowColor.EMERALD, "d4: Free Rook (+5)"),
           ),
           hintArrows = listOf(BoardArrow(sq("e3"), sq("d4"), ShadowColor.EMERALD)),
-          successExplanation = "Massive trade! A 1-point pawn just captured a 5-point Rook diagonally.",
+          successExplanation = "Huge trade! A 1-point pawn just knocked out a 5-point Rook diagonally.",
           wrongMoveGuidance = "Pawns capture one square diagonally forward. Move e3 to d4.",
         ),
         InteractiveDrill(
           id = "gs07_d2",
-          prompt = "Promote your pawn on e7 to a Queen on e8!",
+          prompt = "Promote your e7 pawn into a brand-new Queen on e8!",
           fen = "7k/4P3/8/8/8/8/8/6K1 w - - 0 1",
           acceptedMovesUci = setOf("e7e8q"),
-          hintText = "Advance the e7 pawn to e8 and select Queen in the promotion menu.",
+          hintText = "Push e7 straight to e8 and tap Queen in the popup menu.",
           hintHighlights = listOf(
             SquareHighlight(sq("e7"), ShadowColor.SAPPHIRE, "e7: Pawn"),
-            SquareHighlight(sq("e8"), ShadowColor.EMERALD, "e8: Promote to Queen"),
+            SquareHighlight(sq("e8"), ShadowColor.EMERALD, "e8: New Queen!"),
           ),
           hintArrows = listOf(BoardArrow(sq("e7"), sq("e8"), ShadowColor.EMERALD)),
-          successExplanation = "Promoted! Your new Queen on e8 dominates the board and sets up an easy checkmate.",
-          wrongMoveGuidance = "Push the pawn on e7 straight to e8 and pick the Queen.",
+          successExplanation = "Queen crowned! Now you have overwhelming power to finish the game.",
+          wrongMoveGuidance = "Push the pawn on e7 straight up to e8 and choose Queen.",
         ),
       ),
       realGameFen = "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1",
-      realGameGoal = "Pawn Race Mini-Game: Break through and promote a pawn first!",
+      realGameGoal = "Pawn Race mini-game: break through and promote a pawn first!",
       sparringElo = 600f,
       sparringTemp = 1.40f,
     ),

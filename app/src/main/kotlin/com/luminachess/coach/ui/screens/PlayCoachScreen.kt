@@ -297,7 +297,7 @@ private fun BoardWithCompactStrips(
   val opponentTitle = when (state.playMode) {
     PlayMode.GUIDED_LESSON -> {
       val ch = state.activeChapter
-      if (ch != null) "Maia-3 · ${ch.code} ${ch.title} (~${ch.sparringElo.toInt()})" else "Maia-3 Sparring"
+      if (ch != null) "Maia-3 · Lesson ${ch.chapterNumber}: ${ch.title} (~${ch.sparringElo.toInt()})" else "Maia-3 Sparring"
     }
     PlayMode.FREE_PLAY -> "Lv ${state.selectedLevel.level}: ${state.selectedLevel.name} (${state.selectedLevel.eloLabel})"
     PlayMode.LOCAL_PVP -> "Black"

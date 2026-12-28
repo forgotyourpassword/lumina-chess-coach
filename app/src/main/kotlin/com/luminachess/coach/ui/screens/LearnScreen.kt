@@ -1,5 +1,6 @@
 package com.luminachess.coach.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -41,11 +41,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.luminachess.coach.R
 import com.luminachess.coach.coach.BeginnerCurriculum
 import com.luminachess.coach.coach.CurriculumLesson
 import com.luminachess.coach.coach.CurriculumPhase
@@ -61,7 +65,6 @@ fun LearnScreen(
   onMarkLessonCompleted: (String) -> Unit,
   onStartChapter: (CurriculumLesson, Boolean) -> Unit,
 ) {
-  // If user selected a lesson, launch the full interactive Lesson Studio!
   val openLesson = state.activeLessonDetail
   if (openLesson != null) {
     LessonDetailScreen(
@@ -76,7 +79,7 @@ fun LearnScreen(
     return
   }
 
-  var selectedPhase by remember { mutableStateOf<CurriculumPhase?>(null) } // null = Show All 4 Phases
+  var selectedPhase by remember { mutableStateOf<CurriculumPhase?>(null) }
 
   val completedCount = state.completedChapterIds.size
   val totalLessons = BeginnerCurriculum.CHAPTERS.size
@@ -87,15 +90,38 @@ fun LearnScreen(
       .fillMaxSize()
       .padding(horizontal = 14.dp, vertical = 10.dp),
   ) {
-    // Flight Academy Header Banner
+    // Friendly Progress Header with Nano Banana OLED Hero Artwork
     Surface(
       shape = RoundedCornerShape(18.dp),
-      color = Color(0xFF131A26),
+      color = Color(0xFF0B0E14),
       modifier = Modifier
         .fillMaxWidth()
         .border(1.dp, Color(0xFF26334A), RoundedCornerShape(18.dp)),
     ) {
-      Column(modifier = Modifier.padding(14.dp)) {
+      Box(modifier = Modifier.fillMaxWidth()) {
+        Image(
+          painter = painterResource(id = R.drawable.banner_learn_hero),
+          contentDescription = null,
+          contentScale = ContentScale.Crop,
+          alignment = Alignment.CenterEnd,
+          modifier = Modifier
+            .matchParentSize()
+            .clip(RoundedCornerShape(18.dp)),
+        )
+        Box(
+          modifier = Modifier
+            .matchParentSize()
+            .background(
+              Brush.horizontalGradient(
+                colorStops = arrayOf(
+                  0.0f to Color(0xF50B0E14),
+                  0.58f to Color(0xCC0B0E14),
+                  1.0f to Color(0x330B0E14),
+                ),
+              ),
+            ),
+        )
+        Column(modifier = Modifier.padding(14.dp)) {
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -105,7 +131,7 @@ fun LearnScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               Icon(Icons.Rounded.School, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(20.dp))
               Text(
-                text = "Lumina Chess Flight Academy",
+                text = "Learn Chess Step by Step",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -113,7 +139,7 @@ fun LearnScreen(
             }
             Spacer(Modifier.height(3.dp))
             Text(
-              text = "20 ground-up lessons · Aviation-standard briefings, visual board proofs, interactive drills & beginner winning strategy.",
+              text = "20 friendly lessons from absolute zero to winning real games—clear explanations, live board demos & fun puzzles.",
               fontSize = 12.sp,
               color = Color(0xFF9CA3AF),
               lineHeight = 16.sp,
@@ -126,7 +152,7 @@ fun LearnScreen(
             modifier = Modifier.border(1.dp, Color(0xFF34D399).copy(alpha = 0.4f), RoundedCornerShape(20.dp)),
           ) {
             Text(
-              text = "$completedCount / $totalLessons Mastered",
+              text = "$completedCount / $totalLessons Done",
               fontSize = 11.sp,
               color = Color(0xFF6EE7B7),
               fontWeight = FontWeight.Bold,
@@ -148,16 +174,16 @@ fun LearnScreen(
 
         Spacer(Modifier.height(10.dp))
 
-        // Phase Filter Strip
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          PhaseFilterChip("All (20)", selectedPhase == null, Modifier.weight(0.8f)) { selectedPhase = null }
+          PhaseFilterChip("All (20)", selectedPhase == null, Modifier.weight(0.9f)) { selectedPhase = null }
           CurriculumPhase.entries.forEach { ph ->
-            PhaseFilterChip("P${ph.phaseNumber}", selectedPhase == ph, Modifier.weight(1f)) { selectedPhase = ph }
+            PhaseFilterChip(ph.label, selectedPhase == ph, Modifier.weight(1f)) { selectedPhase = ph }
           }
         }
+      }
       }
     }
 
@@ -184,7 +210,7 @@ fun LearnScreen(
           ) {
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "${phase.code} · ${phase.title}",
+                text = "${phase.label} · ${phase.title}",
                 fontSize = 13.5.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color(0xFF93C5FD),
@@ -301,13 +327,13 @@ private fun LessonCatalogCard(
             if (isCompleted) {
               Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF042214), modifier = Modifier.size(18.dp))
             } else {
-              Text(lesson.code, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.ExtraBold, color = Color(0xFF60A5FA))
+              Text("${lesson.chapterNumber}", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF60A5FA))
             }
           }
           Column {
             Text(lesson.title, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = Color.White, maxLines = 1)
             Text(
-              text = "${lesson.visualSteps.size} Visual Proofs · ${lesson.drills.size} Drills · Maia ~${lesson.sparringElo.toInt()}",
+              text = "${lesson.visualSteps.size} Live Demos · ${lesson.drills.size} Challenges · Maia ~${lesson.sparringElo.toInt()}",
               fontSize = 10.5.sp,
               color = Color(0xFF60A5FA),
             )
@@ -335,7 +361,7 @@ private fun LessonCatalogCard(
         ) {
           Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(13.dp), tint = Color(0xFFFDE68A))
           Spacer(Modifier.width(4.dp))
-          Text("Briefing & Drills", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+          Text("Start Lesson", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
         }
         OutlinedButton(
           onClick = onPlayCoached,

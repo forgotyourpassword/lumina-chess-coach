@@ -7,39 +7,36 @@ internal object CurriculumPhase4TacticsEndgames {
   private fun sq(alg: String) = SquareUtil.fromAlgebraic(alg)
 
   val LESSONS: List<CurriculumLesson> = listOf(
-    // -------------------------------------------------------------------------
-    // TE-01: THE FORK (DOUBLE ATTACK)
-    // -------------------------------------------------------------------------
+    // LESSON 17
     CurriculumLesson(
       id = "te_01_fork",
-      code = "TE-01",
+      code = "17",
       chapterNumber = 17,
       phase = CurriculumPhase.TACTICS_AND_ENDGAMES,
       title = "The Fork (Double Attack)",
-      subtitle = "Attack two high-value enemy targets simultaneously—especially lethal with Knights & Pawns.",
+      subtitle = "Attack two enemy pieces at once—your opponent can only save one!",
       conceptTag = "Fork Tactic",
-      objective = "Spot and execute Knight Forks (c7/f7) and Pawn Forks to win guaranteed material.",
-      completionStandard = "Execute a Royal Knight Fork and a Center Pawn Fork accurately.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "A Fork attacks two targets at once. The opponent can only rescue one piece per turn—guaranteeing you win the other!"),
-        AviationNotice(NoticeSeverity.NOTE, "A 'Royal Fork' includes the enemy King as one of the targets, forcing an immediate King move and guaranteeing the second piece."),
+      goalSummary = "Spot and play Knight Forks (like c7) and Pawn Forks to win guaranteed pieces.",
+      tips = listOf(
+        LessonTip(TipKind.PRO_TIP, "A Fork hits two pieces at the same time. Your opponent only gets one move, so you're guaranteed to win the other piece!"),
+        LessonTip(TipKind.REMEMBER, "A 'Royal Fork' hits the enemy King plus another big piece—forcing a King move so you win the other piece for sure!"),
       ),
-      briefingParagraphs = listOf(
-        "The Fork is the single most lucrative tactic at the beginner and club levels. Any piece—even a humble 1-point Pawn—can fork two enemy pieces.",
-        "Knights are the deadliest fork machines in chess because their L-shape attack cannot be blocked, and enemy Queens/Rooks cannot attack back along a Knight's jump.",
-        "Always check whether an enemy King and Queen (or King and Rook) stand on the SAME SQUARE COLOR—if they do, look immediately for a Knight square that hits both!"
+      explanationParagraphs = listOf(
+        "The Fork is the most fun—and most winning—tactic in chess! Even a tiny 1-point pawn can fork two big enemy pieces at once.",
+        "Knights are the ultimate fork masters because their L-shape jump cannot be blocked, and enemy Queens or Rooks can't strike back along a Knight's path.",
+        "Cool shortcut: whenever an enemy King and Queen (or King and Rook) sit on the SAME COLOR square, immediately look for a Knight square that hits both!"
       ),
-      procedureSteps = listOf(
-        "Scan for any two valuable enemy pieces (King, Queen, Rook) sitting on the same square color.",
-        "Look for a safe Knight square two-and-one away from BOTH targets.",
-        "Verify the forking square is not guarded by an enemy pawn or defender.",
-        "Execute the Fork and capture the stranded piece on the next turn.",
+      quickSteps = listOf(
+        "Spot any two big enemy pieces (King, Queen, Rook) sitting on the same square color.",
+        "Look for a safe Knight square that reaches both targets in an L-shape.",
+        "Check that no enemy pawn or piece guards your landing square.",
+        "Jump in, fork both pieces, and collect the winner next turn!",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Jumping into a fork square that is guarded by an enemy pawn or Queen.",
-          consequence = "The opponent simply captures your forking Knight for free.",
-          correctiveAction = "Check ALL enemy defenders on the forking square before jumping.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Jumping into a fork square that an enemy pawn or Queen already guards.",
+          whyItHurts = "Your opponent just captures your Knight for free.",
+          doThisInstead = "Make sure the fork square is safe before jumping in.",
         ),
       ),
       visualSteps = listOf(
@@ -47,7 +44,7 @@ internal object CurriculumPhase4TacticsEndgames {
           stepTitle = "Step 1: The Classic c7 Royal Knight Fork",
           fen = "r1b1kb1r/ppp2ppp/3p1n2/1N2p3/2B1P2q/3P4/PPP2PPP/R1BQK2R w KQkq - 0 7",
           recommendedMoveUci = "b5c7",
-          argumentText = "Black's King on e8 and Rook on a8 share the 8th rank—and c7 is undefended! Jumping Nb5xc7+ checks the King AND traps the a8 Rook simultaneously!",
+          argumentText = "Black's King on e8 and Rook on a8 are ripe for a fork—and c7 is undefended! Jumping Nb5xc7+ checks the King AND traps the a8 Rook at once!",
           highlights = listOf(
             SquareHighlight(sq("b5"), ShadowColor.SAPPHIRE, "b5: Knight"),
             SquareHighlight(sq("c7"), ShadowColor.EMERALD, "c7: Royal Fork!"),
@@ -81,7 +78,7 @@ internal object CurriculumPhase4TacticsEndgames {
       drills = listOf(
         InteractiveDrill(
           id = "te01_d1",
-          prompt = "Execute the Royal Fork! Jump your Knight to attack Black's King on e8 and Rook on a8 at the same time.",
+          prompt = "Land the Royal Fork! Jump your Knight to attack Black's King on e8 and Rook on a8 at the same time.",
           fen = "r1b1kb1r/ppp2ppp/3p1n2/1N2p3/2B1P2q/3P4/PPP2PPP/R1BQK2R w KQkq - 0 7",
           acceptedMovesUci = setOf("b5c7"),
           hintText = "Capture the c7 pawn with your b5 Knight (Nb5xc7+).",
@@ -90,74 +87,71 @@ internal object CurriculumPhase4TacticsEndgames {
             SquareHighlight(sq("c7"), ShadowColor.EMERALD, "c7: Fork Square"),
           ),
           hintArrows = listOf(BoardArrow(sq("b5"), sq("c7"), ShadowColor.EMERALD)),
-          successExplanation = "Royal Fork landed! Nxc7+ forces Black's King to move, winning the a8 Rook cleanly (+5 material).",
+          successExplanation = "Royal Fork! Nxc7+ forces Black's King to move so you scoop up the a8 Rook next turn (+5 points).",
           wrongMoveGuidance = "Look at c7—it forks both Black's King on e8 and Rook on a8! Move Nb5 to c7.",
         ),
         InteractiveDrill(
           id = "te01_d2",
-          prompt = "Execute the Pawn Fork! Advance one pawn to attack BOTH Black's Knight on c5 and Bishop on e5.",
+          prompt = "Play the Pawn Fork! Push one pawn to attack BOTH Black's Knight on c5 and Bishop on e5.",
           fen = "6k1/5ppp/8/2n1b3/8/8/3P1PPP/6K1 w - - 0 1",
           acceptedMovesUci = setOf("d2d4"),
-          hintText = "Push your d2 pawn two squares straight to d4!",
+          hintText = "Push your d2 pawn two squares straight up to d4!",
           hintHighlights = listOf(
             SquareHighlight(sq("d2"), ShadowColor.SAPPHIRE, "d2: Pawn"),
             SquareHighlight(sq("d4"), ShadowColor.EMERALD, "d4: Fork Both Pieces!"),
           ),
           hintArrows = listOf(BoardArrow(sq("d2"), sq("d4"), ShadowColor.EMERALD)),
-          successExplanation = "Crisp Pawn Fork! d4 attacks both c5 and e5 simultaneously—Black must lose a full 3-point minor piece!",
+          successExplanation = "Awesome Pawn Fork! d4 hits both c5 and e5 at once—Black has to lose a 3-point piece!",
           wrongMoveGuidance = "Push your d2 pawn two squares to d4 so it attacks c5 and e5 diagonally at once.",
         ),
       ),
       realGameFen = "r1b1kb1r/ppp2ppp/3p1n2/1N2p3/2B1P2q/3P4/PPP2PPP/R1BQK2R w KQkq - 0 7",
-      realGameGoal = "Execute Nxc7+ and convert your extra Rook into a victory against Maia (~950)!",
+      realGameGoal = "Play Nxc7+ and convert your extra Rook into a win against Maia (~950)!",
       sparringElo = 950f,
       sparringTemp = 0.85f,
     ),
 
-    // -------------------------------------------------------------------------
-    // TE-02: THE PIN & THE SKEWER
-    // -------------------------------------------------------------------------
+    // LESSON 18
     CurriculumLesson(
       id = "te_02_pin_skewer",
-      code = "TE-02",
+      code = "18",
       chapterNumber = 18,
       phase = CurriculumPhase.TACTICS_AND_ENDGAMES,
-      title = "The Pin & The Skewer (Line Tactics)",
-      subtitle = "Freeze pieces in front of the King/Queen (Pin) or X-ray through a valuable piece (Skewer).",
+      title = "The Pin & The Skewer",
+      subtitle = "Freeze pieces stuck in front of the King (Pin) or X-ray right through the King (Skewer).",
       conceptTag = "Pins & Skewers",
-      objective = "Immobilize enemy pieces using Absolute Pins and win high-value targets behind Kings using Skewers.",
-      completionStandard = "Deliver a winning Absolute Pin and a Back-Rank Skewer cleanly.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "Only long-range sliding pieces (Bishops, Rooks, Queens) can create Pins and Skewers."),
-        AviationNotice(NoticeSeverity.NOTE, "PIN = Less valuable piece in FRONT, more valuable piece BEHIND. SKEWER = More valuable piece (like King) in FRONT, target BEHIND."),
-        AviationNotice(NoticeSeverity.NOTE, "PP on the PP = 'Put Pressure on the Pinned Piece!' Once an enemy piece is frozen, pile a pawn or second attacker onto it to win it for free."),
+      goalSummary = "Freeze enemy pieces with Pins and win hidden targets behind enemy Kings with Skewers.",
+      tips = listOf(
+        LessonTip(TipKind.REMEMBER, "Only sliding pieces (Bishops, Rooks, and Queens) can create Pins and Skewers."),
+        LessonTip(TipKind.PRO_TIP, "PIN = smaller piece in front, bigger piece behind. SKEWER = bigger piece (like the King!) in front, prize behind."),
+        LessonTip(TipKind.PRO_TIP, "Remember 'PP on the PP' — Put Pressure on the Pinned Piece! Attack a frozen piece again with a pawn to win it for free."),
       ),
-      briefingParagraphs = listOf(
-        "A Pin freezes an enemy piece in place because moving it exposes an even more valuable piece behind it. If the piece behind is the King, it is an 'Absolute Pin'—moving the front piece is literally ILLEGAL!",
-        "Once you freeze a piece with a Pin, don't immediately trade if it's defended—instead, attack it AGAIN with a cheaper piece (like a Pawn!). Because the pinned piece cannot run away, you win it effortlessly.",
-        "A Skewer is a reverse Pin: you check the opponent's King (or attack their Queen) along a file/rank/diagonal, forcing the King to step aside so you capture the Rook or Queen standing directly behind it!"
+      explanationParagraphs = listOf(
+        "A Pin freezes an enemy piece in place because moving it would expose a more valuable piece behind it. If the King is behind it, moving the front piece is literally illegal!",
+        "Once a piece is pinned, pile another attacker (like a cheap pawn!) onto it. Since it can't run away, you win it cleanly.",
+        "A Skewer is an inside-out Pin: you check the King (or attack the Queen) along a straight line or diagonal, forcing it to step out of the way so you capture the Rook or Queen standing right behind it!"
       ),
-      procedureSteps = listOf(
-        "Scan for enemy pieces aligned on the same file, rank, or diagonal as their King or Queen.",
-        "Slide your Rook, Bishop, or Queen onto that line to establish the Pin or Skewer.",
-        "Against a Pin, add a second attacker (especially a pawn) to win the frozen piece.",
+      quickSteps = listOf(
+        "Look for two enemy pieces lined up on the same file, rank, or diagonal.",
+        "Slide your Rook, Bishop, or Queen onto that line to pin or skewer them.",
+        "Against a Pin, bring a second attacker (especially a pawn) to win the frozen piece.",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Pinning a piece to the Queen without noticing the pinning square is undefended.",
-          consequence = "The opponent captures your pinning Bishop/Rook instead.",
-          correctiveAction = "Ensure your pinning piece is protected or outside enemy counter-capture range.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Setting up a Pin on a square where the opponent can just capture your pinning piece.",
+          whyItHurts = "Loses your Bishop or Rook instead of winning theirs.",
+          doThisInstead = "Make sure your pinning piece stands on a safe or defended square.",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: Absolute Pin Freezing Black's Queen!",
+          stepTitle = "Step 1: Freezing Black's Queen Against the King!",
           fen = "4k3/4q3/8/8/8/8/8/3R2K1 w - - 0 1",
           recommendedMoveUci = "d1e1",
-          argumentText = "Black's Queen on e7 stands directly in front of Black's King on e8! Sliding Rd1 to e1 pins the Queen to the King—Black's Queen CANNOT move off the e-file and is lost for a Rook (+4 net profit)!",
+          argumentText = "Black's Queen on e7 sits right in front of Black's King on e8! Sliding Rd1 to e1 pins the Queen to the King—she CANNOT step off the e-file, winning you a Queen for a Rook (+4 net profit)!",
           highlights = listOf(
             SquareHighlight(sq("d1"), ShadowColor.SAPPHIRE, "d1: Rook"),
-            SquareHighlight(sq("e1"), ShadowColor.EMERALD, "e1: Absolute Pin!"),
+            SquareHighlight(sq("e1"), ShadowColor.EMERALD, "e1: Winning Pin!"),
             SquareHighlight(sq("e7"), ShadowColor.CRIMSON, "e7: Frozen Queen"),
             SquareHighlight(sq("e8"), ShadowColor.AMBER, "e8: King Behind"),
           ),
@@ -167,14 +161,14 @@ internal object CurriculumPhase4TacticsEndgames {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: The Skewer (Reverse Pin Winning a Rook!)",
+          stepTitle = "Step 2: The Skewer (X-Ray Through the King!)",
           fen = "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1",
           recommendedMoveUci = "a1a8",
-          argumentText = "Black's King on e8 sits in FRONT of Black's Rook on h8 along the 8th rank! Sliding Ra1 to a8+ checks the King—forcing the King off the 8th rank so White captures the free Rook on h8!",
+          argumentText = "Black's King on e8 sits in FRONT of Black's Rook on h8! Slide Ra1 to a8+ to check the King—once the King steps away, you scoop up the free Rook on h8!",
           highlights = listOf(
             SquareHighlight(sq("a1"), ShadowColor.SAPPHIRE, "a1: White Rook"),
             SquareHighlight(sq("a8"), ShadowColor.EMERALD, "a8: Skewer Check!"),
-            SquareHighlight(sq("e8"), ShadowColor.AMBER, "e8: King Forced Aside"),
+            SquareHighlight(sq("e8"), ShadowColor.AMBER, "e8: King Must Move"),
             SquareHighlight(sq("h8"), ShadowColor.CRIMSON, "h8: Free Rook Behind!"),
           ),
           arrows = listOf(
@@ -186,7 +180,7 @@ internal object CurriculumPhase4TacticsEndgames {
       drills = listOf(
         InteractiveDrill(
           id = "te02_d1",
-          prompt = "Pin Black's Queen to the King! Slide your Rook onto the e-file to freeze the Queen permanently.",
+          prompt = "Pin Black's Queen to the King! Slide your Rook onto the e-file to freeze the Queen in place.",
           fen = "4k3/4q3/8/8/8/8/8/3R2K1 w - - 0 1",
           acceptedMovesUci = setOf("d1e1"),
           hintText = "Move Rd1 one square right to e1 to pin Black's e7 Queen against the e8 King!",
@@ -195,12 +189,12 @@ internal object CurriculumPhase4TacticsEndgames {
             SquareHighlight(sq("e1"), ShadowColor.EMERALD, "e1: Winning Pin!"),
           ),
           hintArrows = listOf(BoardArrow(sq("d1"), sq("e1"), ShadowColor.EMERALD)),
-          successExplanation = "Absolute Pin locked! Black's 9-point Queen is frozen against the King and must trade for your 5-point Rook (+4 net win).",
-          wrongMoveGuidance = "Align your Rook on the same vertical file as Black's Queen (e7) and King (e8): play Rd1 to e1!",
+          successExplanation = "Pinned! Black's 9-point Queen is stuck in front of the King and has to trade for your 5-point Rook.",
+          wrongMoveGuidance = "Line up your Rook on the same file as Black's Queen (e7) and King (e8): move Rd1 to e1!",
         ),
         InteractiveDrill(
           id = "te02_d2",
-          prompt = "Execute the Skewer! Check Black's King on the 8th rank so you win the undefended Rook hiding on h8.",
+          prompt = "Play the Skewer! Check Black's King on the 8th rank to win the undefended Rook hiding on h8.",
           fen = "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1",
           acceptedMovesUci = setOf("a1a8"),
           hintText = "Slide your Rook straight up to a8 to skewer Black's King and h8 Rook!",
@@ -209,8 +203,8 @@ internal object CurriculumPhase4TacticsEndgames {
             SquareHighlight(sq("a8"), ShadowColor.EMERALD, "a8: Skewer Check!"),
           ),
           hintArrows = listOf(BoardArrow(sq("a1"), sq("a8"), ShadowColor.EMERALD)),
-          successExplanation = "Clean Skewer! Black's King must move off the 8th rank, handing you the h8 Rook for free!",
-          wrongMoveGuidance = "Slide your Rook from a1 to a8 to check Black's King through to the h8 Rook!",
+          successExplanation = "Clean Skewer! Black's King must move off rank 8, handing you the h8 Rook for free!",
+          wrongMoveGuidance = "Slide your Rook from a1 to a8 to check Black's King right through to the h8 Rook!",
         ),
       ),
       realGameFen = ChessBoard.STARTING_FEN,
@@ -219,38 +213,35 @@ internal object CurriculumPhase4TacticsEndgames {
       sparringTemp = 0.85f,
     ),
 
-    // -------------------------------------------------------------------------
-    // TE-03: DISCOVERED ATTACKS & REMOVING THE DEFENDER
-    // -------------------------------------------------------------------------
+    // LESSON 19
     CurriculumLesson(
       id = "te_03_discovered_defender",
-      code = "TE-03",
+      code = "19",
       chapterNumber = 19,
       phase = CurriculumPhase.TACTICS_AND_ENDGAMES,
-      title = "Discovered Attacks & Removing the Defender",
-      subtitle = "Unleash hidden check/attack batteries and eliminate the single piece holding enemy defenses together.",
-      conceptTag = "Advanced Tactics",
-      objective = "Execute a Discovered Check that wins an enemy Queen and eliminate key enemy defenders cleanly.",
-      completionStandard = "Complete both a Discovered Check tactic and a Removing-the-Defender drill.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.NOTE, "A Discovered Check is devastating because the front piece gets a 'FREE MOVE' to capture anything while the hidden slider forces the enemy King to respond!"),
-        AviationNotice(NoticeSeverity.NOTE, "Before accepting that an enemy piece is 'protected,' check how many pieces protect it—if only ONE piece guards it, capture or chase that guard!"),
+      title = "Discovered Attacks & Removing the Guard",
+      subtitle = "Unleash sneaky hidden checks and knock out the single defender holding your opponent together.",
+      conceptTag = "Sneaky Tactics",
+      goalSummary = "Win big pieces with Discovered Checks and spot when taking out a sole guard wins a free piece.",
+      tips = listOf(
+        LessonTip(TipKind.PRO_TIP, "In a Discovered Check, the piece stepping out of the way gets a 'FREE MOVE' to capture anything while the hidden Rook or Bishop forces the enemy King to react!"),
+        LessonTip(TipKind.PRO_TIP, "Whenever an enemy piece only has ONE guard, check if you can capture or chase away that single guard first!"),
       ),
-      briefingParagraphs = listOf(
-        "A Discovered Attack happens when you move one piece out of the way to uncover a hidden attack from a Rook, Bishop, or Queen waiting directly behind it.",
-        "When the uncovered attack is a CHECK (Discovered Check), your opponent MUST save their King—allowing the piece that stepped out of the way to capture an enemy Queen or Rook with total impunity!",
-        "Removing the Defender is equally practical against beginners: spot an enemy piece defended by only ONE guard, capture that guard first, and then sweep up the newly undefended prize!"
+      explanationParagraphs = listOf(
+        "A Discovered Attack is like a magic trick: you move one piece out of the way, and suddenly a Rook, Bishop, or Queen waiting right behind it fires at your opponent!",
+        "When the hidden attack is a CHECK (a Discovered Check), your opponent MUST save their King—letting the piece that stepped aside grab a Queen or Rook with zero comeback!",
+        "Removing the Guard is another beginner favorite: spot a big enemy piece protected by just ONE defender, capture that defender first, and sweep up the unprotected prize!"
       ),
-      procedureSteps = listOf(
-        "Look for a friendly Rook, Bishop, or Queen aimed toward the enemy King with one friendly piece in between.",
-        "Move the middle piece to a square that captures or attacks a high-value enemy piece—unleashing the hidden Check!",
-        "Alternatively, when an enemy piece has only 1 defender, check if you can capture or deflect that sole defender first.",
+      quickSteps = listOf(
+        "Look for your Rook, Bishop, or Queen aimed toward the enemy King with one friendly piece in between.",
+        "Move the middle piece to capture or attack something big—unleashing the hidden Check!",
+        "Also check enemy pieces with just ONE guard—can you capture that guard first?",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Moving the front piece of a discovered battery to a passive square instead of a winning capture.",
-          consequence = "Wastes a free tempo when you could have won a Queen or Rook.",
-          correctiveAction = "Check every capture and attack available to the front piece before stepping aside.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Stepping the front piece aside to a random square instead of grabbing a big target.",
+          whyItHurts = "Wastes your free move when you could have won a Queen or Rook.",
+          doThisInstead = "Scan every big capture your front piece can make before stepping out of the way.",
         ),
       ),
       visualSteps = listOf(
@@ -258,7 +249,7 @@ internal object CurriculumPhase4TacticsEndgames {
           stepTitle = "Step 1: Discovered Check Wins the Queen!",
           fen = "4k3/8/8/3q4/4B3/8/8/4R1K1 w - - 0 1",
           recommendedMoveUci = "e4d5",
-          argumentText = "White's Rook on e1 lines up with Black's King on e8 behind White's Bishop on e4! Moving Be4xd5 captures Black's Queen AND unleashes a Discovered Check from Re1—Black can't even recapture!",
+          argumentText = "Your Rook on e1 lines up with Black's King behind your e4 Bishop! Moving Be4xd5 captures Black's Queen AND uncovers check from Re1—Black can't even recapture your Bishop!",
           highlights = listOf(
             SquareHighlight(sq("e1"), ShadowColor.SAPPHIRE, "e1: Hidden Rook"),
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: Stepping Bishop"),
@@ -271,14 +262,14 @@ internal object CurriculumPhase4TacticsEndgames {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Removing the Sole Defender",
+          stepTitle = "Step 2: Knocking Out the Sole Guard",
           fen = "6k1/5ppp/2n5/1B6/3r4/8/5PPP/3R2K1 w - - 0 1",
           recommendedMoveUci = "b5c6",
-          argumentText = "Black's Knight on c6 is the ONLY piece protecting Black's Rook on d4. Capturing Bxc6 removes the sole defender—so Rxd4 wins the Rook cleanly on the next move!",
+          argumentText = "Black's Knight on c6 is the ONLY guard protecting Black's Rook on d4. Taking Bxc6 removes that lone guard—so Rxd4 wins the Rook cleanly next turn!",
           highlights = listOf(
             SquareHighlight(sq("b5"), ShadowColor.SAPPHIRE, "b5: White Bishop"),
             SquareHighlight(sq("c6"), ShadowColor.EMERALD, "c6: Remove Sole Guard!"),
-            SquareHighlight(sq("d4"), ShadowColor.CRIMSON, "d4: Newly Undefended Rook"),
+            SquareHighlight(sq("d4"), ShadowColor.CRIMSON, "d4: Newly Free Rook"),
           ),
           arrows = listOf(
             BoardArrow(sq("b5"), sq("c6"), ShadowColor.EMERALD),
@@ -289,90 +280,87 @@ internal object CurriculumPhase4TacticsEndgames {
       drills = listOf(
         InteractiveDrill(
           id = "te03_d1",
-          prompt = "Unleash the Discovered Check! Move your e4 Bishop to capture Black's Queen on d5 while uncovering check from your e1 Rook!",
+          prompt = "Unleash the Discovered Check! Move your e4 Bishop to capture Black's Queen on d5 while uncovering check from Re1!",
           fen = "4k3/8/8/3q4/4B3/8/8/4R1K1 w - - 0 1",
           acceptedMovesUci = setOf("e4d5"),
-          hintText = "Capture Black's Queen on d5 with your e4 Bishop—your e1 Rook simultaneously checks e8!",
+          hintText = "Capture Black's Queen on d5 with your e4 Bishop—your e1 Rook checks e8 at the exact same moment!",
           hintHighlights = listOf(
             SquareHighlight(sq("e4"), ShadowColor.SAPPHIRE, "e4: Bishop"),
-            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Capture Queen + Check!"),
-            SquareHighlight(sq("e1"), ShadowColor.SAPPHIRE, "e1: Uncovered Rook"),
+            SquareHighlight(sq("d5"), ShadowColor.EMERALD, "d5: Take Queen + Check!"),
+            SquareHighlight(sq("e1"), ShadowColor.SAPPHIRE, "e1: Hidden Rook"),
           ),
           hintArrows = listOf(
             BoardArrow(sq("e4"), sq("d5"), ShadowColor.EMERALD),
             BoardArrow(sq("e1"), sq("e8"), ShadowColor.CRIMSON, dashed = true),
           ),
-          successExplanation = "Lethal Discovered Check! Bxd5+ wins the Queen while Black's King must immediately dodge the e1 Rook!",
+          successExplanation = "Boom! Bxd5+ wins the Queen while Black's King must immediately dodge your e1 Rook!",
           wrongMoveGuidance = "Move your e4 Bishop onto d5 to capture the Queen and uncover check from Re1!",
         ),
         InteractiveDrill(
           id = "te03_d2",
-          prompt = "Remove the Defender! Black's Knight on c6 is the ONLY piece guarding Black's Rook on d4. Capture the c6 Knight with your Bishop first!",
+          prompt = "Remove the Guard! Black's c6 Knight is the ONLY piece protecting Black's d4 Rook. Capture the c6 Knight first!",
           fen = "6k1/5ppp/2n5/1B6/3r4/8/5PPP/3R2K1 w - - 0 1",
           acceptedMovesUci = setOf("b5c6"),
-          hintText = "Take Black's Knight on c6 with your b5 Bishop (Bb5xc6)—Black's Rook on d4 is now completely undefended!",
+          hintText = "Capture Black's c6 Knight with your b5 Bishop—now Black's Rook on d4 is completely unguarded!",
           hintHighlights = listOf(
             SquareHighlight(sq("b5"), ShadowColor.SAPPHIRE, "b5: Bishop"),
-            SquareHighlight(sq("c6"), ShadowColor.EMERALD, "c6: Remove Sole Guard!"),
+            SquareHighlight(sq("c6"), ShadowColor.EMERALD, "c6: Remove Guard!"),
             SquareHighlight(sq("d4"), ShadowColor.CRIMSON, "d4: Next Free Rook!"),
           ),
           hintArrows = listOf(
             BoardArrow(sq("b5"), sq("c6"), ShadowColor.EMERALD),
             BoardArrow(sq("d1"), sq("d4"), ShadowColor.CRIMSON, dashed = true),
           ),
-          successExplanation = "Brilliant removal! Bxc6 eliminates the sole guard of d4—now Rxd4 wins a whole Rook cleanly!",
+          successExplanation = "Awesome tactic! Bxc6 knocks out the sole defender of d4—now Rxd4 wins a free Rook!",
           wrongMoveGuidance = "Black's c6 Knight guards the d4 Rook. Capture the c6 Knight first with Bb5xc6!",
         ),
       ),
       realGameFen = ChessBoard.STARTING_FEN,
-      realGameGoal = "Play a coached game against Maia (~1100)—look for hidden batteries and overloaded defenders!",
+      realGameGoal = "Play a coached game against Maia (~1100)—look for hidden checks and lone defenders!",
       sparringElo = 1100f,
       sparringTemp = 0.80f,
     ),
 
-    // -------------------------------------------------------------------------
-    // TE-04: MECHANICAL CHECKMATE PROCEDURES (LADDER MATE & QUEEN BOX MATE)
-    // -------------------------------------------------------------------------
+    // LESSON 20
     CurriculumLesson(
       id = "te_04_endgame_mates",
-      code = "TE-04",
+      code = "20",
       chapterNumber = 20,
       phase = CurriculumPhase.TACTICS_AND_ENDGAMES,
-      title = "Checkmate Procedures: Ladder & Queen Box",
-      subtitle = "Mechanical, zero-guesswork endgame techniques to finish every won game without stalemate.",
-      conceptTag = "Endgame Checkmates",
-      objective = "Execute the Two-Rook Ladder Mate and Queen+King Box Mate mechanically with zero stalemate risk.",
-      completionStandard = "Complete a Two-Rook Ladder Mate and a Queen+King Box Mate finish cleanly.",
-      notices = listOf(
-        AviationNotice(NoticeSeverity.WARNING, "In Queen+King vs. King endgames, NEVER trap the King on the edge with your Queen alone while your own King is far away—that causes Stalemate!"),
-        AviationNotice(NoticeSeverity.NOTE, "Two-Rook Ladder Mate ('Lawnmower'): One Rook acts as a wall; the second Rook jumps one rank past it to give Check, driving the King straight off the edge!"),
+      title = "Easy Endgames: Ladder & Queen Box Mate",
+      subtitle = "Two foolproof ways to checkmate a lone King every single time without stalemate!",
+      conceptTag = "Winning Endgames",
+      goalSummary = "Close out won games cleanly using the Two-Rook Ladder Mate and the Queen + King Box Mate.",
+      tips = listOf(
+        LessonTip(TipKind.PRO_TIP, "Two-Rook Ladder ('Lawnmower'): One Rook acts as a wall, the other hops one row past it to give Check—pushing the King straight off the edge!"),
+        LessonTip(TipKind.WATCH_OUT, "In Queen + King vs. King, leave the enemy King 2 edge squares while walking your own King over—never trap it alone or you'll cause Stalemate!"),
       ),
-      briefingParagraphs = listOf(
-        "Winning material means nothing if you cannot deliver checkmate at the end. Master these two mechanical procedures and you will convert 100% of your winning beginner endgames:",
-        "1. THE TWO-ROOK LADDER MATE: Keep your Rooks on neighboring files (like a-file and b-file). One Rook holds the 7th rank as an invisible fence while the other slides to the 8th rank for instant Checkmate—no King needed!",
-        "2. THE QUEEN + KING BOX MATE: First, use your Queen at a Knight's distance from the enemy King to shrink its cage until it touches the edge of the board. STOP moving your Queen (leaving the King 2 edge squares so it's NOT stalemate!), march your own King directly opposite the enemy King, and then land your Queen right in front of the enemy King for Checkmate!"
+      explanationParagraphs = listOf(
+        "Winning pieces feels great, and closing out the checkmate cleanly seals the deal! Master these two simple patterns and you'll win every endgame:",
+        "1. TWO-ROOK LADDER MATE: Keep your two Rooks on neighboring files (like a-file and b-file). One Rook blocks a whole row like a fence while the other slides one row past it to check—rolling the enemy King straight to the edge!",
+        "2. QUEEN + KING BOX MATE: Shrink the enemy King's cage to the edge (leaving it 2 squares to pace back and forth so it's NOT stalemate!), walk your own King right across from it, and deliver Checkmate with your Queen!"
       ),
-      procedureSteps = listOf(
-        "LADDER MATE: Place Rook #1 one rank below the enemy King as a barrier fence.",
-        "LADDER MATE: Slide Rook #2 one rank past Rook #1 to check the King and push it to the edge.",
-        "QUEEN + KING MATE: Shrink the enemy King to the edge leaving it 2 safe squares (no stalemate!).",
-        "QUEEN + KING MATE: March your King directly facing the enemy King, then deliver Queen checkmate adjacent to it.",
+      quickSteps = listOf(
+        "Ladder Mate: Hold one row with Rook #1 like a fence.",
+        "Ladder Mate: Slide Rook #2 one row past Rook #1 to check and push the King back.",
+        "Queen Box Mate: Push the King to the edge leaving it 2 safe squares (no stalemate!).",
+        "Queen Box Mate: Walk your King directly across from theirs, then checkmate with your Queen.",
       ),
-      commonErrors = listOf(
-        CommonErrorEntry(
-          error = "Chasing the lone King with endless random Queen checks instead of bringing your own King to help.",
-          consequence = "Burns moves toward the 50-move draw rule and risks accidental Stalemate.",
-          correctiveAction = "Hold the enemy King on the edge, march your King in, then finish cleanly.",
+      commonMistakes = listOf(
+        CommonMistake(
+          mistake = "Chasing the lone King with endless Queen checks without bringing your King over.",
+          whyItHurts = "Wastes moves and makes it easy to blunder into Stalemate.",
+          doThisInstead = "Hold the King on the edge, walk your own King over to help, then finish cleanly!",
         ),
       ),
       visualSteps = listOf(
         VisualArgumentStep(
-          stepTitle = "Step 1: The Two-Rook Ladder Mate ('Lawnmower')",
+          stepTitle = "Step 1: The Two-Rook Ladder ('Lawnmower')",
           fen = "4k3/1R6/8/8/8/8/R7/6K1 w - - 0 1",
           recommendedMoveUci = "a2a8",
-          argumentText = "Rook #1 on b7 seals off the ENTIRE 7th rank like a laser wall. Sliding Rook #2 from a2 straight to a8 delivers instant Ladder Checkmate!",
+          argumentText = "Your b7 Rook blocks the ENTIRE 7th rank like a wall. Sliding your a2 Rook straight up to a8 delivers instant Ladder Checkmate—your King doesn't even need to move!",
           highlights = listOf(
-            SquareHighlight(sq("b7"), ShadowColor.SAPPHIRE, "b7: Barrier Wall (Rank 7)"),
+            SquareHighlight(sq("b7"), ShadowColor.SAPPHIRE, "b7: Wall on Rank 7"),
             SquareHighlight(sq("a2"), ShadowColor.SAPPHIRE, "a2: Jumping Rook"),
             SquareHighlight(sq("a8"), ShadowColor.EMERALD, "a8: Ladder Checkmate!"),
             SquareHighlight(sq("e8"), ShadowColor.CRIMSON, "e8: Trapped King"),
@@ -383,12 +371,12 @@ internal object CurriculumPhase4TacticsEndgames {
           ),
         ),
         VisualArgumentStep(
-          stepTitle = "Step 2: Queen + King Final Delivery",
+          stepTitle = "Step 2: Queen + King Final Blow",
           fen = "4k3/8/4K3/8/8/8/1Q6/8 w - - 0 1",
           recommendedMoveUci = "b2b8",
-          argumentText = "White's King on e6 stands directly opposite Black's King on e8—sealing off d7, e7, and f7. Sliding Qb2 straight to b8 delivers clean Checkmate along the 8th rank!",
+          argumentText = "Your King on e6 stands face-to-face with Black's King on e8—blocking d7, e7, and f7. Slide Qb2 straight up to b8 for clean Checkmate along the 8th rank!",
           highlights = listOf(
-            SquareHighlight(sq("e6"), ShadowColor.SAPPHIRE, "e6: King Seals d7/e7/f7"),
+            SquareHighlight(sq("e6"), ShadowColor.SAPPHIRE, "e6: King Blocks d7/e7/f7"),
             SquareHighlight(sq("b2"), ShadowColor.SAPPHIRE, "b2: Queen"),
             SquareHighlight(sq("b8"), ShadowColor.EMERALD, "b8: Checkmate!"),
             SquareHighlight(sq("e8"), ShadowColor.CRIMSON, "e8: Trapped King"),
@@ -402,7 +390,7 @@ internal object CurriculumPhase4TacticsEndgames {
       drills = listOf(
         InteractiveDrill(
           id = "te04_d1",
-          prompt = "Finish the Two-Rook Ladder Mate! Your b7 Rook already seals the 7th rank—deliver Checkmate on the 8th rank with your a2 Rook!",
+          prompt = "Finish the Two-Rook Ladder Mate! Your b7 Rook holds rank 7—deliver Checkmate on rank 8 with your a2 Rook!",
           fen = "4k3/1R6/8/8/8/8/R7/6K1 w - - 0 1",
           acceptedMovesUci = setOf("a2a8"),
           hintText = "Slide Ra2 straight up the a-file to a8 for instant Ladder Checkmate!",
@@ -411,29 +399,29 @@ internal object CurriculumPhase4TacticsEndgames {
             SquareHighlight(sq("a8"), ShadowColor.EMERALD, "a8: Ladder Mate!"),
           ),
           hintArrows = listOf(BoardArrow(sq("a2"), sq("a8"), ShadowColor.EMERALD)),
-          successExplanation = "Checkmate! The Two-Rook Ladder works on every board—barrier wall + jumping rook = 100% guaranteed win.",
-          wrongMoveGuidance = "Slide your a2 Rook straight up to a8 while your b7 Rook seals off the 7th rank!",
+          successExplanation = "Checkmate! Wall + jumping Rook = 100% foolproof Ladder Mate every single time.",
+          wrongMoveGuidance = "Slide your a2 Rook straight up to a8 while your b7 Rook blocks rank 7!",
           requireCheckmate = true,
         ),
         InteractiveDrill(
           id = "te04_d2",
-          prompt = "Finish the Queen + King Box Mate! Your King on e6 already blocks d7, e7, and f7—deliver Checkmate in 1 with your Queen!",
+          prompt = "Finish the Queen + King Box Mate! Your e6 King blocks d7, e7, and f7—deliver Checkmate in 1 with your Queen!",
           fen = "4k3/8/4K3/8/8/8/1Q6/8 w - - 0 1",
           acceptedMovesUci = setOf("b2b8", "b2h8"),
-          hintText = "Slide your Queen from b2 to b8 (or h8)—your e6 King takes away every escape square on the 7th rank!",
+          hintText = "Slide your Queen from b2 to b8 (or h8)—your e6 King takes away every escape square on rank 7!",
           hintHighlights = listOf(
             SquareHighlight(sq("b2"), ShadowColor.SAPPHIRE, "b2: Queen"),
             SquareHighlight(sq("b8"), ShadowColor.EMERALD, "b8: Checkmate!"),
-            SquareHighlight(sq("e6"), ShadowColor.SAPPHIRE, "e6: Guarding King"),
+            SquareHighlight(sq("e6"), ShadowColor.SAPPHIRE, "e6: Helping King"),
           ),
           hintArrows = listOf(BoardArrow(sq("b2"), sq("b8"), ShadowColor.EMERALD)),
-          successExplanation = "Clean Box Checkmate! Your King on e6 and Queen on the 8th rank leave zero escape squares.",
-          wrongMoveGuidance = "Send your Queen to the 8th rank (Qb2 to b8) while your King seals d7, e7, and f7!",
+          successExplanation = "Clean Checkmate! Your King and Queen worked together like clockwork.",
+          wrongMoveGuidance = "Send your Queen to the 8th rank (Qb2 to b8) while your King guards d7, e7, and f7!",
           requireCheckmate = true,
         ),
       ),
       realGameFen = "4k3/8/8/8/8/8/R6R/4K3 w - - 0 1",
-      realGameGoal = "Execute the full Two-Rook Ladder Mate from scratch against Maia!",
+      realGameGoal = "Try rolling Black's King to the edge with the Two-Rook Ladder Mate!",
       sparringElo = 1000f,
       sparringTemp = 0.80f,
     ),

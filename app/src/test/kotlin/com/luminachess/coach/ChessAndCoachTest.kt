@@ -104,7 +104,7 @@ class ChessAndCoachTest {
   }
 
   @Test
-  fun all20AviationCurriculumLessonsAndDrillsAre100PercentLegal() {
+  fun all20CurriculumLessonsAndDrillsAre100PercentLegal() {
     assertEquals(20, BeginnerCurriculum.CHAPTERS.size)
     CurriculumPhase.entries.forEach { phase ->
       assertTrue("Phase $phase must have lessons", BeginnerCurriculum.byPhase(phase).isNotEmpty())
@@ -112,10 +112,10 @@ class ChessAndCoachTest {
 
     val failures = mutableListOf<String>()
     for (lesson in BeginnerCurriculum.CHAPTERS) {
-      if (lesson.objective.isBlank()) failures.add("${lesson.code} missing objective")
-      if (lesson.procedureSteps.isEmpty()) failures.add("${lesson.code} missing procedureSteps")
-      if (lesson.visualSteps.isEmpty()) failures.add("${lesson.code} missing visualSteps")
-      if (lesson.drills.isEmpty()) failures.add("${lesson.code} missing drills")
+      if (lesson.goalSummary.isBlank()) failures.add("Lesson ${lesson.chapterNumber} missing goalSummary")
+      if (lesson.quickSteps.isEmpty()) failures.add("Lesson ${lesson.chapterNumber} missing quickSteps")
+      if (lesson.visualSteps.isEmpty()) failures.add("Lesson ${lesson.chapterNumber} missing visualSteps")
+      if (lesson.drills.isEmpty()) failures.add("Lesson ${lesson.chapterNumber} missing drills")
 
       val realBoard = ChessBoard.fromFen(lesson.realGameFen)
       if (realBoard.generateLegalMoves().isEmpty()) failures.add("${lesson.code} realGameFen has no legal moves")
