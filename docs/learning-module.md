@@ -121,9 +121,12 @@ One or two learner moves. `view` is optional, as in a clip. `reply` is the other
 1. `tools/check_lessons.py` (Python, python-chess, Stockfish). Format and word limits; legal positions and moves; bumps
    that really are illegal; claims; square names in the text that match the board. Stockfish then judges every move:
    a `good` or accepted move may not throw away more than 0.9 pawns, a `mistake` has to lose at least 1.5, and no
-   unlisted drill move may be as good as the accepted one.
+   unlisted drill move may be as good as the accepted one, unless its own `noFor` text explains it.
 2. `LessonContentTest.kt` (runs with the app's tests). Every file parses and every move and claim holds under the app's
    own rules engine.
+
+3. A person or a second model reads every sentence against the board. The tools prove the moves, not the words: the first
+   full read (2026-12-28, 218 steps) changed about 100 sentences that had passed both checks.
 
 ## Screen
 
@@ -164,7 +167,13 @@ min", and progress. The whole card opens the lesson. A small Play button starts 
 - Short, warm and direct, as a good coach would talk. At most one exclamation mark in a lesson. No "Boom", "superpower",
   "crush" or "100% foolproof". No em dashes.
 - Use a chess word the first time together with what it means.
-- Name squares only when they are marked on the board at that moment.
+- In a clip, name squares only when they are marked on the board at that moment. After lesson 1, a `tap` or `drill` may
+  name a square, because finding it is good practice.
+- `yes` stays on screen after the other side has replied, so write it to be true then too: "That was check, so the king had
+  to move."
+- `no` is shown for every wrong move without its own `noFor`, so it has to be true for all of them.
+- Say what was gained, not who is ahead, unless the points on the board say so.
+- American spelling.
 - The caption (`say`) tells what is happening now. The `text` tells why it matters. They never repeat each other.
 
 ## The 20 lessons
