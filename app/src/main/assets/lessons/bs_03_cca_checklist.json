@@ -1,0 +1,338 @@
+{
+  "id": "bs_03_cca_checklist",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Ask four questions before every move",
+      "text": "A blunder is a move that throws something away. Four quick questions catch most of them. We will ask all four about the same position.",
+      "art": "l15_scan",
+      "alt": "A brass magnifying glass stands in front of a pale pawn and makes it look large."
+    },
+    {
+      "kind": "clip",
+      "title": "First, ask what their move attacks",
+      "text": "Start with their move, not your plan. See what the piece that moved can reach now, and whether anything of yours guards the target.",
+      "clip": {
+        "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 b - - 0 6",
+        "beats": [
+          {
+            "say": "Their knight moves to the edge of the board.",
+            "move": "c6a5",
+            "grade": "reply",
+            "marks": {
+              "a5": "key"
+            }
+          },
+          {
+            "say": "See where it can jump from here.",
+            "reach": "a5",
+            "claims": [
+              "reach:a5:3"
+            ]
+          },
+          {
+            "say": "One of those squares holds your bishop.",
+            "marks": {
+              "c4": "target"
+            },
+            "arrows": [
+              "a5c4:danger"
+            ]
+          },
+          {
+            "say": "Nothing of yours guards it. That is a real threat.",
+            "tally": "c4",
+            "claims": [
+              "loose:c4",
+              "tally:c4:1:0"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Second, find every check you have",
+      "text": "A check forces an answer, so look at every one, even the silly ones. Tap the square where one of your pieces can give check.",
+      "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+      "answer": {
+        "squares": [
+          "f7"
+        ]
+      },
+      "need": 1,
+      "wrong": "No check from there. Follow your bishop's line toward their king.",
+      "done": "Your bishop can take that pawn with check. Seeing a check does not mean you should play it."
+    },
+    {
+      "kind": "tap",
+      "title": "Third, find every capture you have",
+      "text": "List everything you can take before you judge any of it. Tap the two black pawns that your pieces can take.",
+      "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+      "answer": {
+        "squares": [
+          "f7",
+          "e5"
+        ]
+      },
+      "need": 2,
+      "wrong": "None of your pieces can take that. Check where your knights and bishop can reach.",
+      "done": "Your knight can take on e5 and your bishop can take on f7."
+    },
+    {
+      "kind": "compare",
+      "title": "Fourth, ask whether the square is safe",
+      "text": "Before you let go of a piece, count who can take it where it lands. You had two captures. Only one passes this question.",
+      "left": {
+        "label": "Bishop takes",
+        "good": false,
+        "clip": {
+          "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+          "beats": [
+            {
+              "say": "Your bishop takes the pawn with check.",
+              "move": "c4f7",
+              "grade": "mistake",
+              "claims": [
+                "check"
+              ]
+            },
+            {
+              "say": "Their rook and king can both take it back.",
+              "tally": "f7",
+              "claims": [
+                "tally:f7:2:0"
+              ]
+            },
+            {
+              "say": "The rook takes. You gave a bishop for a pawn.",
+              "move": "f8f7",
+              "grade": "reply",
+              "marks": {
+                "f7": "danger"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Knight takes",
+        "good": true,
+        "clip": {
+          "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+          "beats": [
+            {
+              "say": "Their knight left, so the e5 pawn has no guard.",
+              "marks": {
+                "e5": "target",
+                "f3": "piece"
+              },
+              "tally": "e5",
+              "claims": [
+                "loose:e5"
+              ]
+            },
+            {
+              "say": "Your knight takes it.",
+              "move": "f3e5"
+            },
+            {
+              "say": "No black piece can take your knight.",
+              "marks": {
+                "e5": "good"
+              },
+              "tally": "e5",
+              "claims": [
+                "tally:e5:0:0",
+                "wins:1"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "The safe capture also guards your bishop",
+      "text": "Now their threat is answered too. From e5 your knight guards the bishop. If they take it, you take back and stay a pawn ahead.",
+      "clip": {
+        "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+        "beats": [
+          {
+            "say": "Your knight takes the free pawn.",
+            "move": "f3e5",
+            "marks": {
+              "e5": "good"
+            }
+          },
+          {
+            "say": "From there it also guards your bishop.",
+            "arrows": [
+              "e5c4:good"
+            ],
+            "claims": [
+              "guarded:c4"
+            ]
+          },
+          {
+            "say": "Their knight takes the bishop.",
+            "move": "a5c4",
+            "grade": "reply",
+            "marks": {
+              "c4": "target"
+            }
+          },
+          {
+            "say": "Your knight takes back. You are a pawn up.",
+            "move": "e5c4",
+            "marks": {
+              "c4": "good"
+            },
+            "claims": [
+              "wins:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Choose the capture that is safe",
+      "text": "Their knight has jumped to h4. Ask what it attacks, find your checks and captures, then pick the one with a safe landing square.",
+      "drill": {
+        "id": "bs03_d1",
+        "fen": "r4rk1/pppq1ppp/1bnp4/4p3/2B1P2n/2NP1N2/PPP2PPP/R2Q1RK1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "f3h4"
+            ],
+            "nudge": {
+              "square": "f3",
+              "text": "Your knight has two captures. Count the guards on each square."
+            },
+            "show": {
+              "marks": {
+                "f3": "piece",
+                "h4": "good"
+              },
+              "arrows": [
+                "f3h4:good"
+              ]
+            },
+            "yes": "Nothing could take back, so you won a whole knight.",
+            "no": "List your captures again. One of those black pieces has no guard.",
+            "noFor": {
+              "f3e5": "The d6 pawn guards e5. You would give a knight to win one pawn.",
+              "c4f7": "That is check, but your bishop can simply be taken. Ask question four.",
+              "g2g3": "That attacks the knight, but you could have taken it at once."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Practise question one on a new board",
+      "text": "Black has just moved. Tap each of your pieces or pawns that is attacked and has no guard.",
+      "fen": "r4rk1/ppp2ppp/1q1p1n2/n3p3/2B1P1b1/2N2N2/PPP2PPP/R2Q1RK1 w - - 0 1",
+      "answer": {
+        "loose": "white"
+      },
+      "need": 2,
+      "wrong": "That one is safe or has a guard. Follow each black piece to what it attacks.",
+      "done": "Your bishop and your b2 pawn. If Black takes either one, nothing can take back."
+    },
+    {
+      "kind": "drill",
+      "title": "Stop their threat before you grab",
+      "text": "You can take a knight on b5. But their queen has just arrived on h4, so ask question one first.",
+      "drill": {
+        "id": "bs03_d2",
+        "fen": "r4rk1/pp3ppp/2pb4/1n6/7q/2PB4/PP1N1PPP/R2Q1RK1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d2f3",
+              "g2g3",
+              "h2h3"
+            ],
+            "nudge": {
+              "square": "d2",
+              "text": "Their queen and bishop both aim at one of your pawns."
+            },
+            "show": {
+              "marks": {
+                "d2": "piece",
+                "f3": "good",
+                "h2": "danger"
+              },
+              "arrows": [
+                "h4h2:danger",
+                "d6h2:danger",
+                "d2f3:good"
+              ]
+            },
+            "yes": "The mate is gone. Grabbing the knight would have lost the game on the spot.",
+            "no": "Ask question one again. Their queen wants h2, so stop that first.",
+            "noFor": {
+              "d3b5": "That takes a knight, but their queen takes on h2 and it is checkmate."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Ask the four questions every time",
+      "text": "In your next game, ask all four before every move. Go slowly at first. After a few games it takes only seconds.",
+      "points": [
+        {
+          "text": "What does their move attack?",
+          "clip": {
+            "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 b - - 0 6",
+            "beats": [
+              {
+                "say": "The knight now attacks the bishop.",
+                "move": "c6a5",
+                "grade": "reply",
+                "arrows": [
+                  "a5c4:danger"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "What checks and captures do I have?",
+          "clip": {
+            "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+            "beats": [
+              {
+                "say": "Two captures to look at.",
+                "arrows": [
+                  "c4f7",
+                  "f3e5"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Is the square I land on safe?",
+          "clip": {
+            "fen": "r1bq1rk1/pppp1ppp/5n2/n1b1p3/2B1P3/2N2N1P/PPPP1PP1/R1BQ1RK1 w - - 1 7",
+            "beats": [
+              {
+                "say": "Nothing can take the knight here.",
+                "move": "f3e5",
+                "tally": "e5"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

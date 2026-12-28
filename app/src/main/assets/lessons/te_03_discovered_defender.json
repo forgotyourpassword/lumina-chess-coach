@@ -1,0 +1,464 @@
+{
+  "id": "te_03_discovered_defender",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "One move can open two attacks",
+      "text": "An attack can hide behind your own piece. Move the one in front, and two of your pieces get to work at once.",
+      "art": "l19_discovered",
+      "alt": "A pale bishop holds a curtain aside to show a rook standing in a spotlight."
+    },
+    {
+      "kind": "clip",
+      "title": "The piece behind was aiming all along",
+      "text": "This is a discovered attack: one piece moves and uncovers another's attack. The bishop leaves with check, so Black has no time to save the queen.",
+      "clip": {
+        "fen": "r1b2rk1/pp3ppp/1bn5/3q4/8/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Your bishop stands between your queen and theirs.",
+            "ray": "d1d5",
+            "marks": {
+              "d3": "key",
+              "d5": "target"
+            }
+          },
+          {
+            "say": "The bishop steps aside and takes a pawn with check.",
+            "move": "d3h7",
+            "marks": {
+              "g8": "target"
+            },
+            "arrows": [
+              "d1d5:target"
+            ],
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "Their king has to answer the check first.",
+            "move": "g8h7",
+            "grade": "reply",
+            "marks": {
+              "d5": "target"
+            }
+          },
+          {
+            "say": "Your queen takes theirs. A bishop bought a queen.",
+            "move": "d1d5",
+            "marks": {
+              "d5": "good"
+            },
+            "claims": [
+              "wins:7"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the piece in the way",
+      "text": "Your bishop on b2 points toward their rook, but one of your own pieces blocks it. Tap the piece that hides the attack.",
+      "fen": "r5k1/pp2bppp/5r2/8/3N4/8/PB3PPP/3R2K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "d4"
+        ]
+      },
+      "need": 1,
+      "wrong": "That piece is not between your bishop and their rook. Follow the diagonal.",
+      "done": "Move that knight and your bishop attacks the rook. The knight can pick a target of its own."
+    },
+    {
+      "kind": "clip",
+      "title": "A discovered check cannot be ignored",
+      "text": "When the uncovered piece gives check, it is a discovered check. Black must answer it first, so your moving piece can grab much more.",
+      "clip": {
+        "fen": "r3k2r/p4ppp/1p6/2q5/4N3/8/PPPQ1PPP/4R1K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Your rook hides behind your knight.",
+            "ray": "e1e8",
+            "marks": {
+              "e4": "key",
+              "e8": "target"
+            }
+          },
+          {
+            "say": "The knight leaves and takes the queen.",
+            "move": "e4c5",
+            "arrows": [
+              "e1e8:target"
+            ],
+            "claims": [
+              "check",
+              "wins:9"
+            ]
+          },
+          {
+            "say": "A pawn guards your knight's new square, but must wait.",
+            "marks": {
+              "c5": "good"
+            },
+            "arrows": [
+              "b6c5:danger"
+            ]
+          },
+          {
+            "say": "Their king has to step out of check.",
+            "move": "e8f8",
+            "grade": "reply"
+          },
+          {
+            "say": "Your turn again, and the knight leaves with check.",
+            "move": "c5d7",
+            "marks": {
+              "d7": "good"
+            },
+            "claims": [
+              "wins:9"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Uncover a check and grab",
+      "text": "Your rook on d1 hides behind your bishop. Move the bishop so that it takes the most valuable thing it can.",
+      "drill": {
+        "id": "te03_d1",
+        "fen": "r2k3r/p1p2ppp/1p6/3B4/8/8/PPP2PPP/3R2K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d5a8"
+            ],
+            "nudge": {
+              "square": "d5",
+              "text": "Every bishop move uncovers the check. Which one also takes something big?"
+            },
+            "show": {
+              "marks": {
+                "d5": "piece",
+                "a8": "good",
+                "d8": "target"
+              },
+              "arrows": [
+                "d5a8:good"
+              ]
+            },
+            "yes": "Their king must deal with your rook, so the bishop got a whole rook for free.",
+            "no": "Look along both diagonals of your bishop for the biggest black piece.",
+            "noFor": {
+              "d5f7": "That is check too, but it wins only a pawn."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the only guard",
+      "text": "Your rook on d1 attacks their rook on d5, but the rook is guarded. Tap the one black piece that could take back.",
+      "fen": "r5k1/pp3ppp/1n6/3r4/8/4B3/PPP2PPP/3R1RK1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "b6"
+        ]
+      },
+      "need": 1,
+      "wrong": "That piece cannot take on d5. Which one could?",
+      "done": "Only the knight. Taking it away is called removing the guard."
+    },
+    {
+      "kind": "clip",
+      "title": "Remove the guard, then take",
+      "text": "When one guard holds a piece up, capture the guard first. Here that capture is check, so the bishop gets no time to run.",
+      "clip": {
+        "fen": "1k5r/ppp2ppp/2n5/4N3/3b4/8/PPP2PPP/3R1RK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "One attacker, one guard. Taking now gives rook for bishop.",
+            "tally": "d4",
+            "claims": [
+              "tally:d4:1:1"
+            ]
+          },
+          {
+            "say": "So take the guard first, with check.",
+            "move": "e5c6",
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "A pawn takes your knight.",
+            "move": "b7c6",
+            "grade": "reply"
+          },
+          {
+            "say": "Count again. The guard is gone.",
+            "tally": "d4",
+            "claims": [
+              "tally:d4:1:0",
+              "loose:d4"
+            ]
+          },
+          {
+            "say": "Now the bishop is yours.",
+            "move": "d1d4",
+            "marks": {
+              "d4": "good"
+            },
+            "claims": [
+              "wins:3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Check what they do with that turn",
+      "text": "Taking the guard still leaves them a move. If your capture is not check, they can use it however they like.",
+      "left": {
+        "label": "No check",
+        "good": false,
+        "clip": {
+          "fen": "7k/pp3ppp/5n2/3r4/4N3/8/PP3PPP/3R2K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Their knight guards their rook.",
+              "marks": {
+                "d5": "target",
+                "f6": "key"
+              },
+              "arrows": [
+                "f6d5"
+              ]
+            },
+            {
+              "say": "You take the guard. It is not check.",
+              "move": "e4f6",
+              "grade": "mistake"
+            },
+            {
+              "say": "Their rook takes yours, and it is checkmate.",
+              "move": "d5d1",
+              "grade": "reply",
+              "claims": [
+                "mate"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "With check",
+        "good": true,
+        "clip": {
+          "fen": "6k1/pp3ppp/5n2/3r4/4N3/8/PP3PPP/3R2K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "One change: their king is one square over.",
+              "marks": {
+                "g8": "key"
+              }
+            },
+            {
+              "say": "Now the same capture is check.",
+              "move": "e4f6",
+              "claims": [
+                "check"
+              ]
+            },
+            {
+              "say": "They have to take the knight or move.",
+              "move": "g7f6",
+              "grade": "reply"
+            },
+            {
+              "say": "Then you take the rook.",
+              "move": "d1d5",
+              "marks": {
+                "d5": "good"
+              },
+              "claims": [
+                "wins:5"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Take the guard, then the knight",
+      "text": "You are a bishop down. Your rook attacks their knight on c5, which only a bishop guards. Win a piece back.",
+      "drill": {
+        "id": "te03_d2",
+        "fen": "r3r1k1/pp2bppp/8/2nN4/8/8/PP3PPP/2R2RK1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d5e7"
+            ],
+            "nudge": {
+              "square": "d5",
+              "text": "Which piece guards c5, and can your knight take it?"
+            },
+            "show": {
+              "marks": {
+                "d5": "piece",
+                "e7": "good",
+                "c5": "target"
+              },
+              "arrows": [
+                "d5e7:good",
+                "e7c5:key"
+              ]
+            },
+            "yes": "Check, and the guard is gone.",
+            "no": "Deal with the piece that guards c5 first.",
+            "noFor": {
+              "c1c5": "The bishop takes back, and you lose a rook for a knight."
+            },
+            "reply": "e8e7"
+          },
+          {
+            "accept": [
+              "c1c5"
+            ],
+            "nudge": {
+              "square": "c1",
+              "text": "Count the guards on c5 again."
+            },
+            "show": {
+              "marks": {
+                "c1": "piece",
+                "c5": "good"
+              },
+              "arrows": [
+                "c1c5:good"
+              ]
+            },
+            "yes": "A whole knight, and nothing can take back.",
+            "no": "The knight on c5 has lost its guard. Take it now."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Uncover check and hit the queen",
+      "text": "You have no queen, but your rook is hiding behind your knight. One knight jump wins their queen.",
+      "drill": {
+        "id": "te03_d3",
+        "fen": "r1bqkb1r/pppp1ppp/8/4N3/8/8/PPPP1PPP/RNB1R1K1 w kq - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "e5c6"
+            ],
+            "nudge": {
+              "square": "e5",
+              "text": "Where can the knight land so that it also attacks their queen?"
+            },
+            "show": {
+              "marks": {
+                "e5": "piece",
+                "c6": "good",
+                "d8": "target"
+              },
+              "arrows": [
+                "e5c6:good"
+              ]
+            },
+            "yes": "The rook gives check and the knight attacks the queen.",
+            "no": "Look for a knight jump that attacks the queen on d8.",
+            "noFor": {
+              "e5g6": "That is check, but it goes after much less than a queen."
+            },
+            "reply": "f8e7"
+          },
+          {
+            "accept": [
+              "c6d8"
+            ],
+            "nudge": {
+              "square": "c6",
+              "text": "They blocked the check. Is the queen still under attack?"
+            },
+            "show": {
+              "marks": {
+                "c6": "piece",
+                "d8": "good"
+              },
+              "arrows": [
+                "c6d8:good"
+              ]
+            },
+            "yes": "Their king can take your knight, but a queen for a knight is a great trade.",
+            "no": "Your knight still attacks the queen. Take her now."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Look for attacks hiding behind your pieces",
+      "text": "In your next game, look along your rooks, bishops and queen. Is one of your own pieces hiding an attack?",
+      "points": [
+        {
+          "text": "Move the piece in front, uncover the one behind.",
+          "clip": {
+            "fen": "r1b2rk1/pp3ppp/1bn5/3q4/8/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Two attacks from one move.",
+                "move": "d3h7",
+                "arrows": [
+                  "d1d5:target"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "With a discovered check, the moving piece can grab.",
+          "clip": {
+            "fen": "r3k2r/p4ppp/1p6/2q5/4N3/8/PPPQ1PPP/4R1K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Check behind, queen in front.",
+                "move": "e4c5",
+                "arrows": [
+                  "e1e8:target"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Take the only guard, with check if you can.",
+          "clip": {
+            "fen": "1k5r/ppp2ppp/2n5/4N3/3b4/8/PPP2PPP/3R1RK1 w - - 0 1",
+            "beats": [
+              {
+                "say": "The guard goes first.",
+                "move": "e5c6",
+                "arrows": [
+                  "d1d4:target"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
