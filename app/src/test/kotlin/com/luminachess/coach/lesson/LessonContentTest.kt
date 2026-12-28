@@ -3,6 +3,7 @@ package com.luminachess.coach.lesson
 import com.luminachess.coach.chess.ChessBoard
 import com.luminachess.coach.chess.GameStatus
 import com.luminachess.coach.coach.ArtStep
+import com.luminachess.coach.coach.Beat
 import com.luminachess.coach.coach.BeginnerCurriculum
 import com.luminachess.coach.coach.Clip
 import com.luminachess.coach.coach.ClipStep
@@ -21,6 +22,7 @@ import com.luminachess.coach.coach.TapStep
 import com.luminachess.coach.ui.board.scriptFor
 import com.luminachess.coach.ui.lesson.LessonArt
 import java.io.File
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -165,18 +167,50 @@ class LessonContentTest {
     }
   }
 
-  @Test
-  fun claimsHold() = eachStep { at, step, failures ->
-    for ((where, clip) in clips(step)) {
-      var board = ChessBoard.fromFen(clip.fen)
-      for ((i, beat) in clip.beats.withIndex()) {
-        beat.move?.let { board = board.makeUciMove(it) ?: board }
-        for (claim in beat.claims) {
-          if (claim.startsWith("wins:")) continue
-          if (!LessonClaims.holds(board, claim)) failures.add("$at $where beat ${i + 1}: '$claim' is false")
+  /** The claims of [clip] that are false, each as "beat N: claim". */
+  private fun falseClaims(clip: Clip): List<String> {
+    val start = ChessBoard.fromFen(clip.fen)
+    val learner = LessonClaims.learner(clip)
+    var board = start
+    val failures = mutableListOf<String>()
+    for ((i, beat) in clip.beats.withIndex()) {
+      beat.move?.let { board = board.makeUciMove(it) ?: board }
+      for (claim in beat.claims) {
+        if (claim.startsWith("wins:")) {
+          val claimed = claim.substringAfter(':').toIntOrNull()
+          val gain = LessonClaims.materialGain(board, start, learner)
+          if (claimed == null || gain < claimed) failures.add("beat ${i + 1}: '$claim' is false, the gain is $gain")
+        } else if (!LessonClaims.holds(board, claim)) {
+          failures.add("beat ${i + 1}: '$claim' is false")
         }
       }
     }
+    return failures
+  }
+
+  @Test
+  fun claimsHold() = eachStep { at, step, failures ->
+    for ((where, clip) in clips(step)) falseClaims(clip).forEach { failures.add("$at $where $it") }
+  }
+
+  @Test
+  fun aClaimOfPointsNotWonFails() {
+    // The queen takes a pawn that another pawn guards: one point up for a moment, then eight down.
+    fun queenTakes(claim: String) = Clip(
+      fen = "4k3/8/2p5/3p4/8/8/8/3QK3 w - - 0 1",
+      beats = listOf(Beat("The queen takes.", move = "d1d5", claims = listOf(claim))),
+    )
+    assertFalse(falseClaims(queenTakes("wins:1")).isEmpty())
+    assertFalse(falseClaims(queenTakes("wins:100")).isEmpty())
+
+    // The same capture with no guard wins the pawn, and no more than the pawn.
+    fun free(claim: String) = Clip(
+      fen = "4k3/8/8/3p4/8/8/8/3QK3 w - - 0 1",
+      beats = listOf(Beat("The queen takes.", move = "d1d5", claims = listOf(claim))),
+    )
+    assertEquals(emptyList<String>(), falseClaims(free("wins:1")))
+    assertFalse(falseClaims(free("wins:2")).isEmpty())
+    assertFalse(falseClaims(free("wins:100")).isEmpty())
   }
 
   @Test

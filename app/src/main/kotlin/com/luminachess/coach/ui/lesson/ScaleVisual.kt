@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -59,22 +60,28 @@ fun ScaleVisual(step: ScaleStep) {
   val leftDrops = remember(step, run) { List(left.size) { Animatable(0f) } }
   val rightDrops = remember(step, run) { List(right.size) { Animatable(0f) } }
   val tilt = remember(step, run) { Animatable(0f) }
-  var leftPoints by remember(step, run) { mutableIntStateOf(0) }
-  var rightPoints by remember(step, run) { mutableIntStateOf(0) }
+  // Counted from the pieces on the pans, so a total can never run ahead of them or be added twice.
+  val leftPoints by remember(step, run) {
+    derivedStateOf { ScaleMath.landedPoints(left, leftDrops.map { it.value }) }
+  }
+  val rightPoints by remember(step, run) {
+    derivedStateOf { ScaleMath.landedPoints(right, rightDrops.map { it.value }) }
+  }
 
+  // Starts over whenever it restarts, also when the system's animation setting changes while it is open.
   LaunchedEffect(step, run, reducedMotion) {
     if (reducedMotion) {
       leftDrops.forEach { it.snapTo(1f) }
       rightDrops.forEach { it.snapTo(1f) }
-      leftPoints = left.sumOf { it.type.points }
-      rightPoints = right.sumOf { it.type.points }
       tilt.snapTo(ScaleMath.tilt(leftPoints, rightPoints))
       return@LaunchedEffect
     }
+    leftDrops.forEach { it.snapTo(0f) }
+    rightDrops.forEach { it.snapTo(0f) }
+    tilt.snapTo(0f)
     for ((isLeft, index) in ScaleMath.dropOrder(left.size, right.size)) {
       val drop = if (isLeft) leftDrops[index] else rightDrops[index]
       drop.animateTo(1f, tween(durationMillis = 360, easing = FastOutLinearInEasing))
-      if (isLeft) leftPoints += left[index].type.points else rightPoints += right[index].type.points
       tilt.animateTo(
         ScaleMath.tilt(leftPoints, rightPoints),
         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),

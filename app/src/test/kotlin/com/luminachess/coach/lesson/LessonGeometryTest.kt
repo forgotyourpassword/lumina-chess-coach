@@ -26,6 +26,9 @@ class LessonGeometryTest {
     buttonColumn = 300,
     sidePanel = 340,
     sideGain = 16,
+    shortBelow = 480,
+    minPanel = (120 * font).toInt(),
+    smallBoard = 140,
   )
 
   private class Placed(val arrangement: LessonArrangement, val frames: LessonFrames)
@@ -51,12 +54,12 @@ class LessonGeometryTest {
     )
   }
 
-  private fun assertInside(frames: LessonFrames, width: Int, height: Int) {
+  private fun assertInside(frames: LessonFrames, width: Int, height: Int, stacked: Boolean = true) {
     listOf(frames.topBar, frames.visual, frames.panel, frames.text, frames.buttons).forEach {
       assertTrue("$it", it.left >= 0 && it.top >= 0 && it.right <= width && it.bottom <= height)
       assertTrue("$it", it.width > 0 && it.height > 0)
     }
-    assertTrue(frames.visual.bottom <= frames.panel.top)
+    if (stacked) assertTrue(frames.visual.bottom <= frames.panel.top)
   }
 
   @Test
@@ -93,6 +96,35 @@ class LessonGeometryTest {
   }
 
   @Test
+  fun aLowWideWindowPutsTheBoardBesideTheCaptionAndControls() {
+    val placed = place(568, 300, null, buttons = 64, panel = 140)
+    val frames = placed.frames
+    assertEquals(LessonArrangement.SHORT, placed.arrangement)
+    assertInside(frames, 568, 300, stacked = false)
+    assertTrue("panel ${frames.panel}", frames.panel.height >= 120)
+    assertTrue("board ${frames.visual}", frames.visual.height >= 200)
+    assertTrue(frames.visual.right <= frames.panel.left)
+    assertTrue(frames.panel.bottom <= frames.text.top)
+    assertTrue(frames.text.bottom <= frames.buttons.top)
+    // The cover screen on its side is the same case.
+    assertEquals(LessonArrangement.SHORT, place(900, 411, null, buttons = 64).arrangement)
+  }
+
+  @Test
+  fun aSmallWindowStillHasRoomForTheCaptionAndControls() {
+    // Half of a split screen, upright: too little for everything, so the panel is served first.
+    val half = place(411, 420, null, buttons = 64, panel = 140)
+    assertEquals(LessonArrangement.COVER, half.arrangement)
+    assertInside(half.frames, 411, 420)
+    assertTrue("panel ${half.frames.panel}", half.frames.panel.height >= 120)
+    assertTrue("board ${half.frames.visual}", half.frames.visual.height >= 140)
+    // Drill buttons and large text in a low window: the panel is small, and scrolls, but it is there.
+    val large = place(568, 300, null, buttons = 130, font = 1.5f, panel = 200)
+    assertTrue("panel ${large.frames.panel}", large.frames.panel.height >= 100)
+    assertTrue(large.frames.buttons.bottom <= 300)
+  }
+
+  @Test
   fun inTabletopOnlyTheTopBarAndTheBoardAreAboveTheHinge() {
     val fold = Fold(0, 420, 840, 420, horizontal = true)
     val placed = place(840, 840, fold, buttons = 76, panel = 190)
@@ -116,6 +148,16 @@ class LessonGeometryTest {
     val right: List<Frame> = listOf(frames.text, frames.buttons)
     assertTrue(left.all { it.right <= 420 - 12 })
     assertTrue(right.all { it.left >= 420 + 12 })
+  }
+
+  @Test
+  fun theBalanceCountsOnlyThePiecesThatHaveLanded() {
+    val queen = listOf(ScaleMath.piece("Q")!!, ScaleMath.piece("P")!!)
+    assertEquals(0, ScaleMath.landedPoints(queen, listOf(0f, 0.9f)))
+    assertEquals(9, ScaleMath.landedPoints(queen, listOf(1f, 0.9f)))
+    // Asking again, as after the effect restarts, gives the same total and not twice it.
+    assertEquals(10, ScaleMath.landedPoints(queen, listOf(1f, 1f)))
+    assertEquals(10, ScaleMath.landedPoints(queen, listOf(1f, 1f)))
   }
 
   @Test

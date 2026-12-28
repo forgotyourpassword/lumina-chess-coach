@@ -13,6 +13,10 @@ object ScaleMath {
 
   fun points(letters: List<String>): Int = letters.sumOf { piece(it)?.type?.points ?: 0 }
 
+  /** The points of the pieces that have landed. [drops] says how far each has fallen, 1 being on the pan. */
+  fun landedPoints(pieces: List<Piece>, drops: List<Float>): Int =
+    pieces.indices.sumOf { if (drops.getOrElse(it) { 0f } >= 1f) pieces[it].type.points else 0 }
+
   /** Positive tips the right pan down, negative the left pan. Level when the sides are worth the same. */
   fun tilt(leftPoints: Int, rightPoints: Int): Float {
     val diff = rightPoints - leftPoints

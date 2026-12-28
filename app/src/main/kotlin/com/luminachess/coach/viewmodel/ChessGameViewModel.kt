@@ -18,6 +18,7 @@ import com.luminachess.coach.coach.BoardArrow
 import com.luminachess.coach.coach.CoachFeedback
 import com.luminachess.coach.coach.CoachingIntensity
 import com.luminachess.coach.coach.CurriculumLesson
+import com.luminachess.coach.coach.LessonProgress
 import com.luminachess.coach.coach.MoveExplainer
 import com.luminachess.coach.coach.MoveVerdict
 import com.luminachess.coach.coach.ShadowColor
@@ -97,7 +98,7 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
   private val _uiState = MutableStateFlow(
     LuminaUiState(
       boardTheme = BoardTheme.byId(prefs.getString("board_theme", BoardTheme.WALNUT.id)),
-      completedChapterIds = prefs.getStringSet("completed_chapters", emptySet())?.toSet() ?: emptySet(),
+      completedChapterIds = prefs.getStringSet(LessonProgress.COMPLETED_KEY, emptySet())?.toSet() ?: emptySet(),
     ),
   )
   val uiState: StateFlow<LuminaUiState> = _uiState.asStateFlow()
@@ -129,7 +130,7 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     _uiState.update { it.copy(activeLessonDetail = null) }
   }
 
-  /** The learner reached the last step of a lesson. */
+  /** The learner reached the last step of a lesson. It is saved already; this brings the screen up to date. */
   fun completeLesson(chapterId: String) {
     if (chapterId !in _uiState.value.completedChapterIds) markChapterCompleted(chapterId)
   }
@@ -645,8 +646,10 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
   private fun markChapterCompleted(chapterId: String) {
-    val nextSet = _uiState.value.completedChapterIds + chapterId
-    prefs.edit().putStringSet("completed_chapters", nextSet).apply()
+    // The lesson screens write this set too, so what is stored is added to, never replaced.
+    val stored = prefs.getStringSet(LessonProgress.COMPLETED_KEY, null).orEmpty()
+    val nextSet = stored + _uiState.value.completedChapterIds + chapterId
+    prefs.edit().putStringSet(LessonProgress.COMPLETED_KEY, nextSet).apply()
     _uiState.update { it.copy(completedChapterIds = nextSet) }
   }
 

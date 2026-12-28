@@ -24,6 +24,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +43,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luminachess.coach.chess.Piece
@@ -54,7 +57,8 @@ import kotlin.math.roundToInt
 
 /**
  * The square board frame with its coordinate rails. [content] fills the 8x8 playing area.
- * [activeFiles] and [activeRanks] light up rail letters and numbers.
+ * [activeFiles] and [activeRanks] light up rail letters and numbers. Every board of the app is drawn in one, and
+ * it and its content are laid out left to right whatever the system language.
  */
 @Composable
 internal fun BoardFrame(
@@ -76,6 +80,32 @@ internal fun BoardFrame(
   val railSemantics = if (speakCoordinates) Modifier else Modifier.clearAndSetSemantics {}
   val shape = RoundedCornerShape(cornerRadius)
 
+  // A chessboard reads left to right in every language. Without this, a right-to-left system language mirrors
+  // the rails and the squares TalkBack focuses, but not the board drawn under them.
+  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    FramedBoard(
+      theme, filesOrder, ranksOrder, modifier, framePadding, coordThickness, showCoordinates, railSemantics,
+      activeFiles, activeRanks, shape, elevation, content,
+    )
+  }
+}
+
+@Composable
+private fun FramedBoard(
+  theme: BoardTheme,
+  filesOrder: List<Int>,
+  ranksOrder: List<Int>,
+  modifier: Modifier,
+  framePadding: Dp,
+  coordThickness: Dp,
+  showCoordinates: Boolean,
+  railSemantics: Modifier,
+  activeFiles: Map<Int, ShadowColor>,
+  activeRanks: Map<Int, ShadowColor>,
+  shape: RoundedCornerShape,
+  elevation: Dp,
+  content: @Composable BoxScope.() -> Unit,
+) {
   Box(
     modifier = modifier
       .aspectRatio(1f)

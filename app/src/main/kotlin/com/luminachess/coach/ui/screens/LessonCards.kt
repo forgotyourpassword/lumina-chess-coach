@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -25,8 +27,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -59,10 +63,12 @@ fun ContinueCard(
     nothingDoneYet -> "Start here"
     else -> "Up next"
   }
+  // Until the deck is read the step is all that is known.
   val detail = when {
-    deck == null -> ""
-    savedStep != null -> "Step ${savedStep + 1} of ${deck.steps.size}"
-    else -> stepsAndMinutes(deck)
+    savedStep != null && deck != null -> "Step ${savedStep + 1} of ${deck.steps.size}"
+    savedStep != null -> "Step ${savedStep + 1}"
+    deck != null -> stepsAndMinutes(deck)
+    else -> ""
   }
   Surface(onClick = onClick, shape = CARD_SHAPE, color = LessonColors.card, modifier = Modifier.fillMaxWidth()) {
     BoxWithConstraints {
@@ -99,7 +105,11 @@ fun ContinueCard(
             lineHeight = 30.sp,
             fontWeight = FontWeight.Bold,
           )
-          Text(detail, color = LessonColors.text, fontSize = 15.sp)
+          Box {
+            // Holds the room of the longest this line gets, so the card keeps its height when the deck arrives.
+            Text("00 steps, about 00 min", fontSize = 15.sp, modifier = Modifier.alpha(0f).clearAndSetSemantics {})
+            Text(detail, color = LessonColors.text, fontSize = 15.sp)
+          }
         }
       }
     }
@@ -122,7 +132,7 @@ fun PartHeader(phase: CurriculumPhase, done: Int, total: Int) {
         name = phase.art,
         contentDescription = null,
         modifier = Modifier.matchParentSize(),
-        focusY = LessonArt.headerFocus(phase.art),
+        focusY = LessonArt.upwardFocus(phase.art),
       )
       Box(
         Modifier
@@ -159,9 +169,10 @@ fun LessonCard(
   savedStep: Int?,
   onOpen: () -> Unit,
   onPlay: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   val deck = (load as? LessonLoad.Ready)?.deck
-  Surface(onClick = onOpen, shape = CARD_SHAPE, color = LessonColors.card, modifier = Modifier.fillMaxWidth()) {
+  Surface(onClick = onOpen, shape = CARD_SHAPE, color = LessonColors.card, modifier = modifier.fillMaxWidth()) {
     Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
       if (thumbnail != null) {
         ClipThumbnail(clip = thumbnail, theme = theme, modifier = Modifier.size(104.dp))
@@ -179,7 +190,7 @@ fun LessonCard(
         }
       }
 
-      Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+      Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
           text = lesson.title,
           color = LessonColors.text,
@@ -199,6 +210,8 @@ fun LessonCard(
           color = LessonColors.textMuted,
           fontSize = 14.sp,
         )
+        // In a card made taller by its neighbor, this keeps Play at the bottom.
+        Spacer(Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           Box(Modifier.weight(1f)) {
             when {

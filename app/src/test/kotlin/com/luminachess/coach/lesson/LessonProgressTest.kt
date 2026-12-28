@@ -1,5 +1,6 @@
 package com.luminachess.coach.lesson
 
+import com.luminachess.coach.coach.LessonLoad
 import com.luminachess.coach.coach.LessonProgress
 import com.luminachess.coach.coach.ProgressStore
 import org.junit.Assert.assertEquals
@@ -15,6 +16,14 @@ private class MapStore : ProgressStore {
   override fun getString(key: String): String? = values[key] as String?
   override fun putString(key: String, value: String) { values[key] = value }
   override fun remove(key: String) { values.remove(key) }
+  /** How many times a lesson was recorded in one write. */
+  var combined = 0
+  override fun removeAndAdd(removeKey: String, setKey: String, value: String) {
+    combined++
+    values.remove(removeKey)
+    @Suppress("UNCHECKED_CAST")
+    values[setKey] = (values[setKey] as Set<String>?).orEmpty() + value
+  }
 }
 
 class LessonProgressTest {
@@ -54,10 +63,24 @@ class LessonProgressTest {
   }
 
   @Test
-  fun progressNeverTouchesTheCompletedSet() {
+  fun finishingRecordsTheLessonInTheSameWriteThatClearsThePosition() {
+    store.values["completed_chapters"] = setOf("z", "from_an_older_version")
     progress.markOpened("a")
+    progress.onStepShown("a", 4, 10)
+    assertEquals(0, store.combined)
+    assertEquals(setOf("z", "from_an_older_version"), store.values["completed_chapters"])
     progress.onStepShown("a", 9, 10)
-    assertFalse("completed_chapters" in store.values)
+    assertEquals(1, store.combined)
+    assertNull(progress.savedStep("a"))
+    assertEquals(setOf("z", "from_an_older_version", "a"), store.values["completed_chapters"])
+  }
+
+  @Test
+  fun theContinueCardIsOfferedBeforeAnyDeckIsRead() {
+    val ids = listOf("a", "b", "c")
+    assertEquals(ids, LessonProgress.offered(ids, emptyMap()))
+    val loads = mapOf("a" to LessonLoad.Missing, "b" to LessonLoad.Broken("x"))
+    assertEquals(listOf("c"), LessonProgress.offered(ids, loads))
   }
 
   @Test

@@ -123,7 +123,7 @@ private fun DeckView(
     val arrangement = LessonGeometry.arrangement(width, height, fold, metrics)
     val tabletop = arrangement == LessonArrangement.TABLETOP
     val visualWidth = with(LocalDensity.current) {
-      LessonGeometry.visualWidth(arrangement, width, fold, metrics).toDp()
+      LessonGeometry.visualWidth(arrangement, width, fold, metrics, height).toDp()
     }
     // The boards and their panel are placed apart, so their clips are held here.
     val clips = key(lesson.id, index) { rememberStepClips(step, visualWidth >= COMPARE_SIDE_BY_SIDE_WIDTH) }

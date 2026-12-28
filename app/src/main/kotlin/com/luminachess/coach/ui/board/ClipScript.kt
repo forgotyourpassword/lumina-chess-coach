@@ -127,11 +127,10 @@ internal fun boardFromFen(fen: String): ChessBoard =
 
 /** Plays through the clip once. Never throws on bad lesson data. */
 internal fun scriptFor(clip: Clip): ClipScript {
-  val start = boardFromFen(clip.fen)
-  var board = start
+  var board = boardFromFen(clip.fen)
   var dimmed = false
   val frames = clip.beats.ifEmpty { listOf(Beat(say = "")) }.map { beat ->
-    val frame = frameFor(beat, start, board).copy(dimsFromStart = dimmed)
+    val frame = frameFor(beat, board).copy(dimsFromStart = dimmed)
     board = frame.board
     dimmed = frame.dims
     frame
@@ -139,7 +138,7 @@ internal fun scriptFor(clip: Clip): ClipScript {
   return ClipScript(flipped = clip.view == BoardSide.BLACK, frames = frames)
 }
 
-private fun frameFor(beat: Beat, start: ChessBoard, before: ChessBoard): ClipFrame {
+private fun frameFor(beat: Beat, before: ChessBoard): ClipFrame {
   val move = beat.move?.let { before.findLegalMoveByUci(it) }
   val after = if (move != null) before.makeMove(move) else before
   val bump = parseSquarePair(beat.bump)?.let { (from, to) ->
@@ -165,12 +164,15 @@ private fun frameFor(beat: Beat, start: ChessBoard, before: ChessBoard): ClipFra
     escape = if (beat.escape) escapeMap(after) else null,
     ray = rayFor(after, beat.ray),
     locks = beat.lock.mapNotNull { parseSquare(it) },
-    stamps = stampsFor(beat, start, after, played = move != null),
+    stamps = stampsFor(beat, after, played = move != null),
   )
 }
 
-/** Verdicts for the chip row. Each one is checked against the position, not taken from the lesson file. */
-private fun stampsFor(beat: Beat, start: ChessBoard, after: ChessBoard, played: Boolean): List<Stamp> {
+/**
+ * Verdicts for the chip row. Check, mate and stalemate are read from the position. The points won are the
+ * beat's `wins:N` claim, so the chip and the lesson always say the same number; the tests prove the claim.
+ */
+private fun stampsFor(beat: Beat, after: ChessBoard, played: Boolean): List<Stamp> {
   val stamps = mutableListOf<Stamp>()
   if (played && beat.grade == Grade.MISTAKE) stamps.add(Stamp(StampKind.MISTAKE, "Mistake"))
 
@@ -184,11 +186,9 @@ private fun stampsFor(beat: Beat, start: ChessBoard, after: ChessBoard, played: 
     }
   }
 
-  if (beat.claims.any { it.startsWith("wins:") }) {
-    val learner = start.sideToMove
-    fun balance(board: ChessBoard) = board.materialPoints(learner) - board.materialPoints(learner.opposite())
-    val gain = balance(after) - balance(start)
-    if (gain > 0) stamps.add(Stamp(StampKind.WINS, if (gain == 1) "+1 point" else "+$gain points"))
+  val won = beat.claims.firstNotNullOfOrNull { claim ->
+    claim.takeIf { it.startsWith("wins:") }?.substringAfter(':')?.toIntOrNull()
   }
+  if (won != null && won > 0) stamps.add(Stamp(StampKind.WINS, if (won == 1) "+1 point" else "+$won points"))
   return stamps
 }

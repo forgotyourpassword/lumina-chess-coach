@@ -24,6 +24,9 @@ fun rememberLessonMetrics(): LessonMetrics = with(LocalDensity.current) {
     buttonColumn = 300.dp.roundToPx(),
     sidePanel = 340.dp.roundToPx(),
     sideGain = 16.dp.roundToPx(),
+    shortBelow = 480.dp.roundToPx(),
+    minPanel = (120.dp * font).roundToPx(),
+    smallBoard = 140.dp.roundToPx(),
   )
 }
 
@@ -57,7 +60,7 @@ fun LessonLayout(
   ) { (topBarMeasurables, visualMeasurables, panelMeasurables, textMeasurables, buttonsMeasurables), constraints ->
     val width = constraints.maxWidth
     val height = constraints.maxHeight
-    val buttonsWidth = LessonGeometry.buttonsWidth(arrangement, width, fold, metrics)
+    val buttonsWidth = LessonGeometry.buttonsWidth(arrangement, width, fold, metrics, height)
     val placedButtons = buttonsMeasurables.first().measure(
       Constraints(minWidth = buttonsWidth, maxWidth = buttonsWidth, maxHeight = height),
     )

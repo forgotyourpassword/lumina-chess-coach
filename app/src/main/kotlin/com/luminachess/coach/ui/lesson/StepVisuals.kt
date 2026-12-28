@@ -23,9 +23,15 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luminachess.coach.coach.ArtStep
+import com.luminachess.coach.coach.Clip
 import com.luminachess.coach.coach.ComparePane
 import com.luminachess.coach.coach.CompareStep
 import com.luminachess.coach.coach.RecapStep
@@ -71,6 +78,8 @@ fun ArtVisual(step: ArtStep) {
     ArtView(
       name = step.art,
       contentDescription = step.alt,
+      // In tabletop the box is wide and low, and the heads must stay in it.
+      focusY = LessonArt.upwardFocus(step.art),
       modifier = Modifier
         .fillMaxWidth()
         .height(minOf(maxHeight, maxWidth / OPENER_MIN_ASPECT))
@@ -211,7 +220,7 @@ private fun RecapBoards(step: RecapStep, theme: BoardTheme, modifier: Modifier) 
       ) {
         step.points.forEach { point ->
           Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            ClipPlayer(clip = point.clip, theme = theme, modifier = Modifier.size(board), showControls = false)
+            RecapBoard(point.clip, theme, Modifier.size(board))
             RecapText(point.text, Modifier.padding(top = 8.dp), TextAlign.Center)
           }
         }
@@ -224,13 +233,27 @@ private fun RecapBoards(step: RecapStep, theme: BoardTheme, modifier: Modifier) 
       ) {
         step.points.forEach { point ->
           Row(verticalAlignment = Alignment.CenterVertically) {
-            ClipPlayer(clip = point.clip, theme = theme, modifier = Modifier.size(board), showControls = false)
+            RecapBoard(point.clip, theme, Modifier.size(board))
             RecapText(point.text, Modifier.weight(1f).padding(start = 14.dp), TextAlign.Start)
           }
         }
       }
     }
   }
+}
+
+/** A small looping board that stands still while it is scrolled out of view. */
+@Composable
+private fun RecapBoard(clip: Clip, theme: BoardTheme, modifier: Modifier) {
+  var inView by remember { mutableStateOf(true) }
+  ClipPlayer(
+    clip = clip,
+    theme = theme,
+    // The bounds are clipped by the scrolling parent, so nothing is left of them once the board is out of sight.
+    modifier = modifier.onGloballyPositioned { inView = !it.boundsInWindow().isEmpty },
+    playing = inView,
+    showControls = false,
+  )
 }
 
 @Composable

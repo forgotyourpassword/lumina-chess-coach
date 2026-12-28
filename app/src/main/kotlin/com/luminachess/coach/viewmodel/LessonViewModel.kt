@@ -2,7 +2,6 @@ package com.luminachess.coach.viewmodel
 
 import android.app.Application
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.luminachess.coach.coach.BeginnerCurriculum
@@ -13,7 +12,6 @@ import com.luminachess.coach.coach.LessonDeck
 import com.luminachess.coach.coach.LessonLoad
 import com.luminachess.coach.coach.LessonLoader
 import com.luminachess.coach.coach.LessonProgress
-import com.luminachess.coach.coach.ProgressStore
 import com.luminachess.coach.coach.TapSession
 import com.luminachess.coach.coach.TapStep
 import kotlinx.coroutines.Job
@@ -46,14 +44,6 @@ data class LessonPlayerState(
   val taps: Map<Int, TapSession> = emptyMap(),
 ) {
   val deck: LessonDeck? get() = (load as? LessonLoad.Ready)?.deck
-}
-
-private class PrefsProgressStore(private val prefs: SharedPreferences) : ProgressStore {
-  override fun getInt(key: String): Int? = if (prefs.contains(key)) prefs.getInt(key, 0) else null
-  override fun putInt(key: String, value: Int) = prefs.edit().putInt(key, value).apply()
-  override fun getString(key: String): String? = prefs.getString(key, null)
-  override fun putString(key: String, value: String) = prefs.edit().putString(key, value).apply()
-  override fun remove(key: String) = prefs.edit().remove(key).apply()
 }
 
 class LessonViewModel(application: Application) : AndroidViewModel(application) {

@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
@@ -77,7 +77,7 @@ fun LuminaApp(
   val lessonPlayer by lessonViewModel.player.collectAsStateWithLifecycle()
   val foldable = rememberFoldableUiInfo()
   // Held here so the list is where it was left after a lesson or a game.
-  val lessonListScroll = rememberLazyGridState()
+  val lessonListScroll = rememberLazyListState()
 
   val openLesson = state.activeLessonDetail?.takeIf { state.activeTab == AppTab.LEARN }
   LaunchedEffect(openLesson?.id) {
@@ -149,7 +149,7 @@ fun LuminaApp(
           completedIds = state.completedChapterIds,
           boardTheme = state.boardTheme,
           foldable = foldable,
-          gridState = lessonListScroll,
+          listState = lessonListScroll,
           onOpenLesson = viewModel::openLessonDetail,
           onPlayCoached = { viewModel.startGuidedChapter(it, true) },
         )

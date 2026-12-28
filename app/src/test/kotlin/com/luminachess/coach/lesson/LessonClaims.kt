@@ -2,17 +2,60 @@ package com.luminachess.coach.lesson
 
 import com.luminachess.coach.chess.ChessBoard
 import com.luminachess.coach.chess.GameStatus
+import com.luminachess.coach.chess.Move
+import com.luminachess.coach.chess.PieceColor
 import com.luminachess.coach.chess.PieceType
 import com.luminachess.coach.chess.SquareUtil
+import com.luminachess.coach.coach.BoardSide
+import com.luminachess.coach.coach.Clip
+import com.luminachess.coach.coach.Grade
 import com.luminachess.coach.coach.TapSession
 import kotlin.math.abs
 import kotlin.math.sign
 
 /**
- * Proves the claims of docs/learning-module.md on a position with the app's own rules. `wins:N` needs the whole
- * clip and is left to tools/check_lessons.py.
+ * Proves the claims of docs/learning-module.md with the app's own rules: [holds] for those about one position,
+ * [materialGain] for `wins:N`, which needs the whole clip. The rules are those of tools/check_lessons.py.
  */
 object LessonClaims {
+
+  /** The side of the clip's first good move, or else the side at the bottom of the board. */
+  fun learner(clip: Clip): PieceColor {
+    var board = ChessBoard.fromFen(clip.fen)
+    for (beat in clip.beats) {
+      val uci = beat.move ?: continue
+      val next = board.makeUciMove(uci) ?: break
+      if (beat.grade == Grade.GOOD) return board.sideToMove
+      board = next
+    }
+    return if (clip.view == BoardSide.WHITE) PieceColor.WHITE else PieceColor.BLACK
+  }
+
+  /**
+   * The points [side] has gained from [start] to [board]. When the other side is to move, what it can take back
+   * at once does not count.
+   */
+  fun materialGain(board: ChessBoard, start: ChessBoard, side: PieceColor): Int {
+    val gain = material(board, side) - material(start, side)
+    return if (board.sideToMove == side) gain else gain - bestCapture(board)
+  }
+
+  private fun material(board: ChessBoard, side: PieceColor): Int =
+    board.materialPoints(side) - board.materialPoints(side.opposite())
+
+  /** What the side to move can win by capturing, at least nothing. */
+  private fun bestCapture(board: ChessBoard): Int =
+    board.generateLegalMoves().filter { it.isCapture }.maxOfOrNull { exchange(board, it) }?.coerceAtLeast(0) ?: 0
+
+  /** The net gain of a capture, with either side free to stop taking back on that square. */
+  private fun exchange(board: ChessBoard, move: Move): Int {
+    val side = board.sideToMove
+    val after = board.makeMove(move)
+    val takenBack = after.generateLegalMoves()
+      .filter { it.to == move.to && it.isCapture }
+      .maxOfOrNull { exchange(after, it) } ?: 0
+    return material(after, side) - material(board, side) - takenBack.coerceAtLeast(0)
+  }
 
   /** True if [claim] holds on [board]. Throws for a claim it does not know. */
   fun holds(board: ChessBoard, claim: String): Boolean {
