@@ -257,6 +257,7 @@ class EngineCheck:
     grade: str
     quiet_demo: bool = False
     implicit_moves: frozenset = frozenset()
+    explained_moves: frozenset = frozenset()
 
 
 @dataclass(frozen=True)
@@ -721,7 +722,8 @@ class Lesson:
                         self.error(f"show mark {name} is not a landing square of an accepted move")
             if candidates and not (mate and last):
                 self.engine_checks.append(EngineCheck(self.where, board, candidates, "accept",
-                                                      implicit_moves=frozenset(mates)))
+                                                      implicit_moves=frozenset(mates),
+                                                      explained_moves=frozenset(rejected)))
             for move in dict.fromkeys((*candidates, *sorted(mates, key=chess.Move.uci))):
                 after = after_move(board, move)
                 ply_positions.append(after)
@@ -916,7 +918,7 @@ class PositionAnalysis:
             board.push(move)
         return material(board, self.board.turn) - material(self.board, self.board.turn)
 
-    def quiet_material(self, line):
+    def quiet_material(self, line, *, credit_capture=True):
         board = self.board.copy(stack=False)
         quiet_plies = 0
         for ply, move in enumerate(line["pv"], 1):
@@ -927,9 +929,10 @@ class PositionAnalysis:
             if ply >= 3 and quiet_plies >= 2:
                 break
         # The engine line may stop before a profitable capture or recapture.
-        extra = best_capture(board)
         balance = material(board, self.board.turn)
-        return balance + (1 if board.turn == self.board.turn else -1) * extra
+        if board.turn != self.board.turn:
+            return balance - best_capture(board)
+        return balance + best_capture(board) if credit_capture else balance
 
     def immediate_material(self, move):
         return material_gain(after_move(self.board, move), self.board, self.board.turn)
@@ -1065,6 +1068,12 @@ class PositionAnalysis:
         accepted_mate = reference.mate()
         if accepted_mate is not None and 0 < accepted_mate <= 3:
             return mate is not None and 0 < mate <= accepted_mate
+        if accepted_mate is not None and accepted_mate > 3:
+            # Compare material kept in play without crediting a further optional capture.
+            return (self.expectation(score) >= 0.9
+                    and self.immediate_material(candidate["pv"][0]) >= 0
+                    and self.quiet_material(candidate, credit_capture=False)
+                    >= self.quiet_material(accepted, credit_capture=False))
         if mate is not None and mate > 0:
             return True
         if mate is not None:
@@ -1076,11 +1085,6 @@ class PositionAnalysis:
             accepted_gain = self.immediate_material(accepted_move)
             if 0 < accepted_gain <= self.immediate_material(candidate_move):
                 return True
-        if accepted_mate is not None and accepted_mate > 3:
-            start = material(self.board, self.board.turn)
-            accepted_balance = self.quiet_material(accepted)
-            if accepted_balance > start:
-                return candidate_winning and self.quiet_material(candidate) >= accepted_balance
         if winning and self.gain(accepted) > 0:
             return candidate_winning and self.gain(candidate) >= self.gain(accepted)
         if confirm and accepted_mate is None:
@@ -1099,7 +1103,8 @@ class PositionAnalysis:
 
     def missing_moves(self, check):
         roots = tuple(move for move in self.board.legal_moves
-                      if move not in check.moves and move not in check.implicit_moves)
+                      if move not in check.moves and move not in check.implicit_moves
+                      and move not in check.explained_moves)
         if not roots:
             return
         accepted = self.accepted_line(check.moves, FAST)

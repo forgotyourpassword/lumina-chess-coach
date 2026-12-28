@@ -689,6 +689,29 @@ class EngineTests(unittest.TestCase):
         check = EngineCheck("", board, (chess.Move.from_uci("e1e8"),), "accept")
         self.assertEqual(["also good: Qd8#"], list(PositionAnalysis(self.engine, board).check(check)))
 
+    def long_mate_alternatives(self, *accepted):
+        data = lesson()
+        data["steps"][6]["drill"].update(
+            fen="8/2k5/1R6/R7/8/8/8/1K6 w - - 0 1", mate=False,
+            plies=[ply(*accepted, square="b6",
+                       noFor={move: "Try a different move." for move in ("b6b5", "b6b4", "b6b3", "b6b2")})],
+        )
+        with TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
+            path = Path(directory) / "sample.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            problems, checks = check_lessons([path])
+        self.assertEqual([], problems)
+        check, = (check for check in checks if check.grade == "accept")
+        return list(PositionAnalysis(self.engine, check.board).missing_moves(check))
+
+    def test_long_mate_omits_explained_moves_and_moves_that_hang_a_rook(self):
+        self.assertEqual([], self.long_mate_alternatives(
+            "b6h6", "b6g6", "b6f6", "b6e6", "b6a6", "a5a6", "a5b5"))
+
+    def test_long_mate_reports_unexplained_move_that_keeps_both_rooks(self):
+        self.assertEqual(["also good: Re6"], self.long_mate_alternatives(
+            "b6h6", "b6g6", "b6f6", "b6a6", "a5a6", "a5b5"))
+
     def test_mate_in_one_qualifies_against_original_accept(self):
         board = chess.Board("6k1/5ppp/8/8/6b1/8/3Q1PPP/3R2K1 w - - 0 1")
         analysis = PositionAnalysis(self.engine, board)
