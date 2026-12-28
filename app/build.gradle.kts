@@ -79,6 +79,7 @@ dependencies {
 
   // Maia-3 Neural Network Inference (100% On-Device)
   implementation(libs.onnxruntime.android)
+  implementation(libs.kotlinx.serialization.json)
 
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)

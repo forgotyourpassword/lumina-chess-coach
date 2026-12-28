@@ -25,10 +25,12 @@ fun DrawScope.drawStauntonPiece(
   alpha: Float = 1f,
   rotate180: Boolean = false,
   lifted: Boolean = false,
+  sizeScale: Float = 1f,
+  shadow: Boolean = true,
 ) {
   val cx = topLeft.x + squareSize / 2f
   val cy = topLeft.y + squareSize / 2f
-  val scale = if (lifted) 1.14f else 1.0f
+  val scale = (if (lifted) 1.14f else 1.0f) * sizeScale
 
   val fillMain = if (piece.color == PieceColor.WHITE) Color(0xFFFDF8EE) else Color(0xFF1A1E28)
   val fillShade = if (piece.color == PieceColor.WHITE) Color(0xFFE7DAC2) else Color(0xFF2B3142)
@@ -53,11 +55,13 @@ fun DrawScope.drawStauntonPiece(
     )
 
     // Grounded tactile drop shadow
-    drawOval(
-      color = Color.Black.copy(alpha = (if (lifted) 0.42f else 0.30f) * alpha),
-      topLeft = Offset(s * 0.16f, s * (if (lifted) 0.85f else 0.81f)),
-      size = Size(s * 0.68f, s * 0.14f),
-    )
+    if (shadow) {
+      drawOval(
+        color = Color.Black.copy(alpha = (if (lifted) 0.42f else 0.30f) * alpha),
+        topLeft = Offset(s * 0.16f, s * (if (lifted) 0.85f else 0.81f)),
+        size = Size(s * 0.68f, s * 0.14f),
+      )
+    }
 
     when (piece.type) {
       PieceType.PAWN -> drawPawn(s, fillMain, fillShade, strokeColor, stroke, alpha)
@@ -68,6 +72,20 @@ fun DrawScope.drawStauntonPiece(
       PieceType.KING -> drawKing(s, fillMain, fillShade, strokeColor, detailColor, stroke, thinStroke, alpha)
     }
   }
+}
+
+/**
+ * A shadow on the board on its own, for a piece in the air. [height] from 0 (standing) to 1 (top of a jump)
+ * makes it smaller and fainter.
+ */
+fun DrawScope.drawPieceShadow(topLeft: Offset, squareSize: Float, height: Float, alpha: Float = 1f) {
+  val width = squareSize * 0.68f * (1f - 0.35f * height)
+  val depth = squareSize * 0.14f * (1f - 0.35f * height)
+  drawOval(
+    color = Color.Black.copy(alpha = (0.32f - 0.12f * height) * alpha),
+    topLeft = Offset(topLeft.x + (squareSize - width) / 2f, topLeft.y + squareSize * 0.88f - depth / 2f),
+    size = Size(width, depth),
+  )
 }
 
 private fun DrawScope.drawPawn(
