@@ -269,7 +269,7 @@
     {
       "kind": "drill",
       "title": "Develop with an attack",
-      "text": "The black queen is out early and eyes your pawn on g2. Bring out a knight that attacks her.",
+      "text": "The black queen is out early. Bring out a knight that attacks her from a good square.",
       "drill": {
         "id": "bs01_d2",
         "fen": "rnb1kbnr/pppp1ppp/8/4p1q1/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
@@ -295,7 +295,8 @@
             "yes": "The knight is out and the queen is attacked. You are ahead in the race.",
             "no": "Find a knight move that attacks the queen.",
             "noFor": {
-              "g2g3": "The pawn is safer, but no new piece has come out."
+              "g2g3": "The pawn is safer, but no new piece has come out.",
+              "g1h3": "That attacks her too, but she takes the pawn on g2 and then your knight is in trouble."
             }
           }
         ]

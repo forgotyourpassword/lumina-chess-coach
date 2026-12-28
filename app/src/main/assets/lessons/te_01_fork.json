@@ -352,7 +352,7 @@
                 "f5e6:good"
               ]
             },
-            "yes": "Black can take your pawn back. A knight for a pawn still puts you two points up.",
+            "yes": "Black can take your pawn back. A knight for a pawn still gains you two points.",
             "no": "The knight on e6 is still attacked by your pawn. Take it."
           }
         ]
