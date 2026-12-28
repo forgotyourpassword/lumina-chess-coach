@@ -4,9 +4,11 @@ An offline, native Android chess learning and playing app designed specifically 
 
 ## Key Features
 
-* **20-Lesson Step-by-Step Beginner Curriculum** (inspired by Lichess Chess Basics & Steps Method, written with crisp, active-voice clarity in a fun, approachable tone):
-  * **4 Progressive Parts:** *Part 1: Meet the Board & Pieces* → *Part 2: Smart Captures, Check & Special Moves* → *Part 3: Winning Habits Against Beginners (Golden Opening Blueprint, Crushing Scholar's Mate, 4-Step CCA Blunder Check, Smart Trades & 7th Rank)* → *Part 4: Cool Tactics & Winning Endgames (Forks, Pins & Skewers, Discovered Attacks, Ladder Mate & Queen Box Mate)*.
-  * Every lesson has 3 interactive tabs: **1. Guide** (clear explanations, quick playbook & traps to avoid), **2. See It Live** (multi-step board walkthroughs with shadow highlights, arrows & move animations), and **3. Try It!** (40+ playable interactive challenges with instant visual hints).
+* **20 beginner lessons, one step at a time** (structure inspired by Lichess Chess Basics and the Steps Method):
+  * **Four parts:** *Meet the pieces*, *Captures, check and special rules*, *Good habits*, *Tactics and endgames*.
+  * Each lesson is a short deck of steps. Every step has one idea and one picture: a looping board animation, two cases side by side, a balance of piece values, squares to tap or a move to play.
+  * Drills give a hint, then show where, and can play the move for you. A lesson opens where you left it.
+  * The screen follows the Fold: cover, inner, tabletop and book posture. How lessons are written and laid out is in [docs/learning-module.md](docs/learning-module.md).
 * **Auto-Maximizing Pixel 11 Pro Fold Coach Layout:** Dynamically solves board geometry on the 8.0" near-square inner screen (`2076 × 2152`) to maximize chessboard size (~600dp+) with a wide 2-column Live Coach Console underneath, automatically switching to side-by-side on wide displays or hinge-split in 105° Tabletop posture.
 * **Live Move Explanations with Dimensional Shadow Highlights:**
   * Explains *why* good moves shine and *why* mistakes/blunders are risky in plain English.
@@ -36,6 +38,9 @@ The installable APK is generated at:
    adb install -r app/build/outputs/apk/debug/app-debug.apk
    ```
 2. **Direct Sideload:** Copy `app-debug.apk` to your Pixel 11 Pro Fold (via USB, Quick Share, or Google Drive) and tap it in the Files app to install.
+
+## Checking the lessons
+Lessons are JSON files in `app/src/main/assets/lessons/`. `./gradlew testDebugUnitTest` checks them against the app's own chess rules. `python tools/check_lessons.py` also has Stockfish judge every move; setup is in [tools/README.md](tools/README.md).
 
 ## Attribution & Licensing
 * Curriculum structure and select foundational drill patterns inspired by [lichess-org/lila](https://github.com/lichess-org/lila) (AGPL-3.0).

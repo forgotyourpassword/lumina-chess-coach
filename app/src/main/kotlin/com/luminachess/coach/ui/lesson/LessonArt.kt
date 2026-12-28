@@ -37,4 +37,17 @@ object LessonArt {
   )
 
   fun drawableFor(name: String): Int = DRAWABLES[name] ?: FALLBACK
+
+  /**
+   * Where a wide strip of a part picture is cut from, 0 being the top. The heads are high in most of them; the
+   * first part's row of pieces sits lower.
+   */
+  fun headerFocus(name: String): Float = when (name) {
+    "p1_pieces" -> 0.25f
+    "p3_habits" -> 0.12f
+    else -> 0.04f
+  }
+
+  /** The same for the taller Continue card. */
+  const val CARD_FOCUS = 0.15f
 }

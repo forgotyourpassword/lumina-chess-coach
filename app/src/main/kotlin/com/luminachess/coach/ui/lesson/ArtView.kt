@@ -37,6 +37,7 @@ fun ArtView(
   contentDescription: String?,
   modifier: Modifier = Modifier,
   playing: Boolean = true,
+  focusY: Float = 0.5f,
 ) {
   val resources = LocalContext.current.resources
   val resId = LessonArt.drawableFor(name)
@@ -51,8 +52,9 @@ fun ArtView(
     modifier = modifier.clipToBounds(),
     factory = { context -> FocusCropImageView(context) },
     update = { view ->
-      if (view.drawable !== drawable) {
+      if (view.drawable !== drawable || view.focusY != focusY) {
         view.setImageDrawable(drawable)
+        view.focusY = focusY
         view.crop()
       }
       view.contentDescription = contentDescription
@@ -70,8 +72,13 @@ fun ArtView(
   )
 }
 
-/** Fills the view like centre crop, but keeps the part of the picture around [ART_FOCUS_X]. */
+/**
+ * Fills the view like centre crop, but leans toward [ART_FOCUS_X] across and [focusY] down (0 keeps the top of
+ * the picture, 1 the bottom).
+ */
 private class FocusCropImageView(context: Context) : ImageView(context) {
+  var focusY = 0.5f
+
   init {
     scaleType = ScaleType.MATRIX
   }
@@ -89,7 +96,7 @@ private class FocusCropImageView(context: Context) : ImageView(context) {
     val scale = maxOf(width / pictureWidth.toFloat(), height / pictureHeight.toFloat())
     imageMatrix = Matrix().apply {
       setScale(scale, scale)
-      postTranslate((width - pictureWidth * scale) * ART_FOCUS_X, (height - pictureHeight * scale) * 0.5f)
+      postTranslate((width - pictureWidth * scale) * ART_FOCUS_X, (height - pictureHeight * scale) * focusY)
     }
   }
 }

@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.luminachess.coach.coach.Clip
@@ -39,6 +38,7 @@ import com.luminachess.coach.coach.CurriculumPhase
 import com.luminachess.coach.coach.LessonDeck
 import com.luminachess.coach.coach.LessonLoad
 import com.luminachess.coach.ui.lesson.ArtView
+import com.luminachess.coach.ui.lesson.LessonArt
 import com.luminachess.coach.ui.lesson.ClipThumbnail
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.ui.theme.LessonColors
@@ -67,9 +67,15 @@ fun ContinueCard(
   Surface(onClick = onClick, shape = CARD_SHAPE, color = LessonColors.card, modifier = Modifier.fillMaxWidth()) {
     BoxWithConstraints {
       // Close to the picture's own shape on the cover screen, a banner on the inner one.
-      val minHeight = minOf(maxWidth * 0.5625f, 250.dp)
-      Box {
-        ArtView(name = lesson.art, contentDescription = null, modifier = Modifier.matchParentSize())
+      val minHeight = minOf(maxWidth * 0.5625f, 260.dp)
+      // As wide as the card, or the picture would end where the text does.
+      Box(Modifier.fillMaxWidth()) {
+        ArtView(
+          name = lesson.art,
+          contentDescription = null,
+          modifier = Modifier.matchParentSize(),
+          focusY = LessonArt.CARD_FOCUS,
+        )
         Box(
           Modifier
             .matchParentSize()
@@ -100,31 +106,44 @@ fun ContinueCard(
   }
 }
 
-/** The picture and name of one of the four parts, with how much of it is done. */
+/** The picture, name and summary of one of the four parts, with how much of it is done. */
 @Composable
 fun PartHeader(phase: CurriculumPhase, done: Int, total: Int) {
-  Box(
+  BoxWithConstraints(
     Modifier
       .fillMaxWidth()
       .padding(top = 14.dp)
       .clip(CARD_SHAPE),
   ) {
-    ArtView(name = phase.art, contentDescription = null, modifier = Modifier.matchParentSize())
-    Box(
-      Modifier
-        .matchParentSize()
-        .background(
-          Brush.horizontalGradient(
-            0.0f to LessonColors.page.copy(alpha = 0.96f),
-            0.6f to LessonColors.page.copy(alpha = 0.75f),
-            1.0f to LessonColors.page.copy(alpha = 0.15f),
+    // Tall enough for the heads of the pieces, more so where the header is wide.
+    val height = (maxWidth * 0.26f).coerceIn(156.dp, 210.dp)
+    Box(Modifier.fillMaxWidth()) {
+      ArtView(
+        name = phase.art,
+        contentDescription = null,
+        modifier = Modifier.matchParentSize(),
+        focusY = LessonArt.headerFocus(phase.art),
+      )
+      Box(
+        Modifier
+          .matchParentSize()
+          .background(
+            Brush.horizontalGradient(
+              0.0f to LessonColors.page.copy(alpha = 0.96f),
+              0.55f to LessonColors.page.copy(alpha = 0.7f),
+              1.0f to LessonColors.page.copy(alpha = 0.05f),
+            ),
           ),
-        ),
-    )
-    Column(Modifier.fillMaxWidth().heightIn(min = 108.dp).padding(horizontal = 18.dp, vertical = 16.dp)) {
-      Text(phase.label, color = LessonColors.part(phase.phaseNumber), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-      Text(phase.title, color = LessonColors.text, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
-      Text("$done of $total done", color = LessonColors.textMuted, fontSize = 14.sp)
+      )
+      Column(
+        modifier = Modifier.fillMaxWidth(0.66f).heightIn(min = height).padding(horizontal = 18.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.Bottom,
+      ) {
+        Text(phase.label, color = LessonColors.part(phase.phaseNumber), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(phase.title, color = LessonColors.text, fontSize = 22.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
+        Text(phase.subtitle, color = LessonColors.text, fontSize = 15.sp, lineHeight = 20.sp)
+        Text("$done of $total done", color = LessonColors.textMuted, fontSize = 14.sp)
+      }
     }
   }
 }
@@ -168,13 +187,8 @@ fun LessonCard(
           lineHeight = 23.sp,
           fontWeight = FontWeight.Bold,
         )
-        Text(
-          text = lesson.subtitle,
-          color = LessonColors.textMuted,
-          fontSize = 14.sp,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
+        // Never cut: every subtitle fits two lines at normal text size, and takes more rather than lose words.
+        Text(text = lesson.subtitle, color = LessonColors.textMuted, fontSize = 14.sp, lineHeight = 19.sp)
         Text(
           text = when {
             deck != null -> stepsAndMinutes(deck)

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -28,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,18 +106,18 @@ fun LessonTopBar(
   }
 }
 
-/** The title and body of a step. [above] sits between them and [below] after the body. It scrolls if it must. */
+/**
+ * The title of a step and what follows it. It scrolls if it must, and goes back to the top whenever
+ * [resetKey] changes, so new feedback is never left out of sight.
+ */
 @Composable
-fun LessonTextPanel(
-  title: String,
-  text: String,
-  above: @Composable () -> Unit = {},
-  below: @Composable () -> Unit = {},
-) {
+fun LessonTextPanel(title: String, resetKey: Any?, content: @Composable ColumnScope.() -> Unit) {
+  val scroll = rememberScrollState()
+  LaunchedEffect(resetKey) { scroll.scrollTo(0) }
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .verticalScroll(rememberScrollState())
+      .verticalScroll(scroll)
       .padding(vertical = 8.dp),
     verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
@@ -126,10 +128,13 @@ fun LessonTextPanel(
       lineHeight = 28.sp,
       fontWeight = FontWeight.Bold,
     )
-    above()
-    Text(text = text, color = LessonColors.text, fontSize = 18.sp, lineHeight = 26.sp)
-    below()
+    content()
   }
+}
+
+@Composable
+fun BodyText(text: String) {
+  Text(text = text, color = LessonColors.text, fontSize = 18.sp, lineHeight = 26.sp)
 }
 
 /** A short piece of feedback on a coloured ground. */

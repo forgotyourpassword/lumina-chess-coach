@@ -23,7 +23,10 @@ object LessonColors {
   val wrong = Color(0xFFF87171)
   val wrongSoft = Color(0xFF3A171B)
 
-  /** The balance in a scale step. */
+  /** The balance in a scale step: the panel behind it, the light behind its pieces and its wood. */
+  val scaleTop = Color(0xFF6B7794)
+  val scaleBottom = Color(0xFF2E374B)
+  val scaleGlow = Color(0x80FFF1D2)
   val beam = Color(0xFFD9BC8C)
   val stand = Color(0xFF8D6B46)
   val pan = Color(0xFFB8915F)

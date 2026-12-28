@@ -5,7 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,12 +23,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,14 +40,32 @@ import com.luminachess.coach.coach.RecapStep
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.ui.theme.LessonColors
 
+/** A comparison shows both boards when the visual is at least this wide. */
+internal val COMPARE_SIDE_BY_SIDE_WIDTH = 560.dp
+
 /** The narrowest the opener picture is cropped to, so that its subject stays whole. */
 private const val OPENER_MIN_ASPECT = 1.2f
+
+/** The tallest the recap is, against its width, so that the text under it keeps its room on the cover screen. */
+private const val RECAP_MAX_HEIGHT = 1.2f
+
+/**
+ * A square board as large as the space allows. It takes no more height than the board needs, so what follows
+ * sits right under it, unless a minimum height is asked for, and then the board sits in the middle.
+ */
+@Composable
+internal fun BoardSquare(modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
+  BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    val side = if (constraints.hasBoundedHeight) minOf(maxWidth, maxHeight) else maxWidth
+    content(Modifier.size(side))
+  }
+}
 
 /** The opener picture. */
 @Composable
 fun ArtVisual(step: ArtStep) {
   BoxWithConstraints(
-    Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+    Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
     contentAlignment = Alignment.Center,
   ) {
     ArtView(
@@ -66,60 +80,76 @@ fun ArtVisual(step: ArtStep) {
   }
 }
 
-/** Two boards side by side where there is room, otherwise one board and a two way switch. */
+/**
+ * The boards of a comparison: both side by side where there is room, otherwise one with a two way switch.
+ * In tabletop only the boards are above the hinge, so the labels go with the captions.
+ */
 @Composable
-fun CompareVisual(step: CompareStep, theme: BoardTheme) {
-  BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
-    if (maxWidth >= 560.dp) {
-      Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        listOf(step.left, step.right).forEach { pane ->
-          Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            PaneLabel(pane, selected = true, modifier = Modifier.fillMaxWidth())
-            ClipPlayer(clip = pane.clip, theme = theme, modifier = Modifier.weight(1f).fillMaxWidth())
-          }
+internal fun CompareVisual(step: CompareStep, theme: BoardTheme, clips: StepClips, tabletop: Boolean) {
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    if (clips.sideBySide) {
+      if (!tabletop) PaneLabels(step)
+      Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        clips.states.forEach { state ->
+          BoardSquare(Modifier.weight(1f)) { ClipBoard(state, theme, it) }
         }
       }
     } else {
-      SwitchedCompare(step, theme)
+      PaneTabs(step, clips)
+      BoardSquare(Modifier.weight(1f, fill = false)) { ClipBoard(clips.states[clips.selected], theme, it) }
+    }
+  }
+}
+
+/** What goes with the boards of a comparison. Both sides reserve the same room, so the boards stay level. */
+@Composable
+internal fun ComparePanel(step: CompareStep, clips: StepClips, tabletop: Boolean) {
+  val reserve = clips.states.map { it.script }
+  if (!clips.sideBySide) {
+    ClipPanel(clips.states[clips.selected], reserve, Modifier.padding(horizontal = 8.dp))
+    return
+  }
+  Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+    if (tabletop) PaneLabels(step)
+    Row(Modifier.weight(1f, fill = false), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      clips.states.forEach { ClipPanel(it, reserve, Modifier.weight(1f)) }
+    }
+  }
+}
+
+/** The two names over their boards, the same height however they wrap. */
+@Composable
+private fun PaneLabels(step: CompareStep) {
+  Row(
+    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    listOf(step.left, step.right).forEach { pane ->
+      PaneLabel(pane, selected = true, modifier = Modifier.weight(1f).fillMaxHeight())
     }
   }
 }
 
 @Composable
-private fun SwitchedCompare(step: CompareStep, theme: BoardTheme) {
-  var selected by rememberSaveable { mutableIntStateOf(0) }
-  // The second board comes up by itself once, unless the learner has already chosen.
-  var movedOn by rememberSaveable { mutableStateOf(false) }
-  val panes = listOf(step.left, step.right)
-
-  Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      panes.forEachIndexed { index, pane ->
-        PaneLabel(
-          pane = pane,
-          selected = index == selected,
-          modifier = Modifier
-            .weight(1f)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Tab) {
-              selected = index
-              movedOn = true
-            }
-            .semantics { this.selected = index == selected },
-        )
-      }
-    }
-    key(selected) {
-      ClipPlayer(
-        clip = panes[selected].clip,
-        theme = theme,
-        modifier = Modifier.weight(1f).fillMaxWidth(),
-        onLoopFinished = {
-          if (!movedOn && selected == 0) {
-            movedOn = true
-            selected = 1
-          }
-        },
+private fun PaneTabs(step: CompareStep, clips: StepClips) {
+  Row(
+    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+  ) {
+    listOf(step.left, step.right).forEachIndexed { index, pane ->
+      PaneLabel(
+        pane = pane,
+        selected = index == clips.selected,
+        modifier = Modifier
+          .weight(1f)
+          .fillMaxHeight()
+          .clip(RoundedCornerShape(12.dp))
+          .clickable(role = Role.Tab) { clips.select(index) }
+          .semantics { this.selected = index == clips.selected },
       )
     }
   }
@@ -135,7 +165,6 @@ private fun PaneLabel(pane: ComparePane, selected: Boolean, modifier: Modifier =
   }
   Row(
     modifier = modifier
-      .padding(bottom = 6.dp)
       .clip(RoundedCornerShape(12.dp))
       .background(ground)
       .heightIn(min = 44.dp)
@@ -159,10 +188,18 @@ private fun PaneLabel(pane: ComparePane, selected: Boolean, modifier: Modifier =
   }
 }
 
-/** Three small looping boards, each with the thing to remember. */
+/** Three small looping boards, each with the thing to remember, in the middle of the space. */
 @Composable
 fun RecapVisual(step: RecapStep, theme: BoardTheme) {
-  BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp)) {
+  BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val height = minOf(maxHeight, maxWidth * RECAP_MAX_HEIGHT)
+    RecapBoards(step, theme, Modifier.fillMaxWidth().height(height).padding(horizontal = 12.dp, vertical = 4.dp))
+  }
+}
+
+@Composable
+private fun RecapBoards(step: RecapStep, theme: BoardTheme, modifier: Modifier) {
+  BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
     val count = step.points.size.coerceAtLeast(1)
     val gap = 10.dp
     if (maxWidth >= 480.dp && maxWidth > maxHeight * 1.1f) {
@@ -170,6 +207,7 @@ fun RecapVisual(step: RecapStep, theme: BoardTheme) {
       Row(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(gap),
+        verticalAlignment = Alignment.CenterVertically,
       ) {
         step.points.forEach { point ->
           Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {

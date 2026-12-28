@@ -18,14 +18,15 @@ import com.luminachess.coach.coach.RecapStep
 import com.luminachess.coach.coach.ScaleStep
 import com.luminachess.coach.coach.TapSession
 import com.luminachess.coach.coach.TapStep
+import com.luminachess.coach.ui.board.scriptFor
 import com.luminachess.coach.ui.lesson.LessonArt
 import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Set to true once all twenty lesson files are in assets/lessons. */
-private const val REQUIRE_ALL_LESSONS = false
+/** Every lesson of the curriculum needs its file. */
+private const val REQUIRE_ALL_LESSONS = true
 
 /** Checks every lesson file under the app's own rules. */
 class LessonContentTest {
@@ -209,6 +210,23 @@ class LessonContentTest {
       }
       board = board.makeMove(solution)
       ply.reply?.let { board = board.makeUciMove(it) ?: board }
+    }
+  }
+
+  /** The claims are proved with the tap rules; this proves the animated board lights the same squares. */
+  @Test
+  fun theBoardLightsAsManyReachSquaresAsClaimed() = eachStep { at, step, failures ->
+    for ((where, clip) in clips(step)) {
+      val frames = scriptFor(clip).frames
+      clip.beats.forEachIndexed { i, beat ->
+        val from = beat.reach ?: return@forEachIndexed
+        val lit = frames[i].reach?.targets?.size
+        beat.claims.filter { it.startsWith("reach:$from:") }
+          .map { it.substringAfterLast(':').toInt() }
+          .filter { it != lit }
+          .forEach { failures.add("$at $where beat ${i + 1}: claims $it squares from $from, the board lights $lit") }
+        if (lit == null) failures.add("$at $where beat ${i + 1}: no piece on $from to show the reach of")
+      }
     }
   }
 

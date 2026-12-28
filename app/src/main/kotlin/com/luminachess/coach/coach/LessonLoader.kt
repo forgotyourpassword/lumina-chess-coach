@@ -19,11 +19,15 @@ sealed interface LessonLoad {
   data class Broken(val reason: String) : LessonLoad
 }
 
-/** The position that stands for the lesson in the list: the first board it shows. */
-fun LessonDeck.thumbnailClip(): Clip? =
-  steps.firstNotNullOfOrNull { (it as? ClipStep)?.clip }
-    ?: steps.firstNotNullOfOrNull { (it as? CompareStep)?.left?.clip }
-    ?: steps.firstNotNullOfOrNull { (it as? RecapStep)?.points?.firstOrNull()?.clip }
+/** The clip that stands for the lesson in the list: the first one it shows. */
+fun LessonDeck.thumbnailClip(): Clip? = steps.firstNotNullOfOrNull { step ->
+  when (step) {
+    is ClipStep -> step.clip
+    is CompareStep -> step.left.clip
+    is RecapStep -> step.points.firstOrNull()?.clip
+    else -> null
+  }
+}
 
 /**
  * Reads assets/lessons/<id>.json off the main thread and caches the result. It never throws: a missing or bad

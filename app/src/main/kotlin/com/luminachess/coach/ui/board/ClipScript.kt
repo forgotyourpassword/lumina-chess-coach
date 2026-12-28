@@ -105,6 +105,22 @@ internal class ClipScript(val flipped: Boolean, val frames: List<ClipFrame>) {
   )
 }
 
+/** How much a beat draws over the board. */
+private val ClipFrame.overlayWeight: Int
+  get() = (reach?.targets?.size ?: 0) +
+    (tally?.let { 1 + 2 * (it.attackers.size + it.defenders.size) } ?: 0) +
+    (escape?.squares?.size ?: 0) +
+    (ray?.squares?.size ?: 0) +
+    3 * arrows.size +
+    marks.size +
+    locks.size +
+    (if (bump != null) 2 else 0) +
+    (if (move != null) 1 else 0)
+
+/** The beat that shows the most, for a still picture of the clip. Of two that show as much, the later one. */
+internal fun tellingBeat(script: ClipScript): Int =
+  script.frames.indices.maxWith(compareBy<Int> { script.frames[it].overlayWeight }.thenBy { it })
+
 /** The position, or an empty board when the text is not a position. */
 internal fun boardFromFen(fen: String): ChessBoard =
   runCatching { ChessBoard.fromFen(fen) }.getOrElse { ChessBoard.fromFen(EMPTY_FEN) }

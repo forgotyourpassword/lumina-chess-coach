@@ -19,7 +19,8 @@ class LessonGeometryTest {
     topBar = 44,
     margin = 12,
     hingeGap = 12,
-    caption = (84 * font).toInt(),
+    caption = (120 * font).toInt(),
+    minBoard = 200,
     minText = (112 * font).toInt(),
     bandText = (168 * font).toInt(),
     buttonColumn = 300,
@@ -27,57 +28,94 @@ class LessonGeometryTest {
     sideGain = 16,
   )
 
-  private fun place(width: Int, height: Int, fold: Fold?, buttons: Int, font: Float = 1f): Pair<LessonArrangement, LessonFrames> {
+  private class Placed(val arrangement: LessonArrangement, val frames: LessonFrames)
+
+  /** Lays a screen out the way the layout does, with a panel and a square board that ask for these sizes. */
+  private fun place(
+    width: Int,
+    height: Int,
+    fold: Fold?,
+    buttons: Int,
+    font: Float = 1f,
+    panel: Int = 120,
+  ): Placed {
     val m = metrics(font)
     val arrangement = LessonGeometry.arrangement(width, height, fold, m)
-    return arrangement to LessonGeometry.frames(arrangement, width, height, fold, buttons, m)
+    val panelRoom = LessonGeometry.panelRoom(arrangement, width, height, fold, buttons, m)
+    val panelHeight = minOf(panel, panelRoom.maxHeight)
+    val room = LessonGeometry.visualRoom(arrangement, width, height, fold, buttons, panelHeight, m)
+    val board = minOf(room.width, room.maxHeight).coerceAtLeast(room.minHeight)
+    return Placed(
+      arrangement,
+      LessonGeometry.frames(arrangement, width, height, fold, buttons, panelHeight, board, m),
+    )
   }
 
   private fun assertInside(frames: LessonFrames, width: Int, height: Int) {
-    listOf(frames.topBar, frames.visual, frames.text, frames.buttons).forEach {
+    listOf(frames.topBar, frames.visual, frames.panel, frames.text, frames.buttons).forEach {
       assertTrue("$it", it.left >= 0 && it.top >= 0 && it.right <= width && it.bottom <= height)
       assertTrue("$it", it.width > 0 && it.height > 0)
     }
+    assertTrue(frames.visual.bottom <= frames.panel.top)
+  }
+
+  @Test
+  fun theCoverScreenGivesTheBoardItsFullWidth() {
+    val placed = place(411, 860, null, buttons = 76, panel = 140)
+    assertEquals(LessonArrangement.COVER, placed.arrangement)
+    assertInside(placed.frames, 411, 860)
+    assertEquals(411, placed.frames.visual.height)
+    assertEquals(placed.frames.visual.bottom, placed.frames.panel.top)
+    assertEquals(placed.frames.panel.bottom, placed.frames.text.top)
   }
 
   @Test
   fun coverScreenKeepsTheButtonsAtTheBottomWithLargeText() {
-    val (arrangement, frames) = place(360, 800, null, buttons = 170, font = 1.5f)
-    assertEquals(LessonArrangement.COVER, arrangement)
+    val placed = place(360, 800, null, buttons = 170, font = 1.5f, panel = 400)
+    val frames = placed.frames
     assertInside(frames, 360, 800)
     assertEquals(800 - 12, frames.buttons.bottom)
+    // The panel gives way before the board gets small or the text loses its room.
+    assertTrue(frames.visual.height >= 200)
     assertTrue(frames.text.height >= (112 * 1.5f).toInt())
-    assertTrue(frames.visual.bottom <= frames.text.top)
     assertTrue(frames.text.bottom <= frames.buttons.top)
   }
 
   @Test
   fun innerScreenPutsTheTextBesideTheBoardOnlyWhenThatMakesItLarger() {
-    assertEquals(LessonArrangement.STACKED, place(673, 800, null, buttons = 112).first)
-    assertEquals(LessonArrangement.SIDE_BY_SIDE, place(1000, 620, null, buttons = 112).first)
+    val stacked = place(840, 840, null, buttons = 76)
+    assertEquals(LessonArrangement.STACKED, stacked.arrangement)
+    assertInside(stacked.frames, 840, 840)
+    val side = place(1000, 620, null, buttons = 76)
+    assertEquals(LessonArrangement.SIDE_BY_SIDE, side.arrangement)
+    assertInside(side.frames, 1000, 620)
+    assertTrue(side.frames.panel.right <= side.frames.text.left)
   }
 
   @Test
-  fun nothingIsNearTheHingeInTabletop() {
-    val fold = Fold(0, 390, 673, 390, horizontal = true)
-    val (arrangement, frames) = place(673, 800, fold, buttons = 112)
-    assertEquals(LessonArrangement.TABLETOP, arrangement)
-    assertInside(frames, 673, 800)
-    assertTrue(frames.visual.bottom <= 390 - 12)
-    assertTrue(frames.text.top >= 390 + 12)
-    assertTrue(frames.buttons.top >= 390 + 12)
+  fun inTabletopOnlyTheTopBarAndTheBoardAreAboveTheHinge() {
+    val fold = Fold(0, 420, 840, 420, horizontal = true)
+    val placed = place(840, 840, fold, buttons = 76, panel = 190)
+    val frames = placed.frames
+    assertEquals(LessonArrangement.TABLETOP, placed.arrangement)
+    assertInside(frames, 840, 840)
+    assertEquals(420 - 12 - 44, frames.visual.height)
+    assertTrue(frames.topBar.bottom <= frames.visual.top)
+    listOf(frames.panel, frames.text, frames.buttons).forEach { assertTrue("$it", it.top >= 420 + 12) }
+    assertTrue(frames.panel.bottom <= frames.buttons.top)
   }
 
   @Test
   fun nothingIsNearTheHingeInBookPosture() {
-    val fold = Fold(400, 0, 400, 700, horizontal = false)
-    val (arrangement, frames) = place(800, 700, fold, buttons = 112)
-    assertEquals(LessonArrangement.BOOK, arrangement)
-    assertInside(frames, 800, 700)
-    val left = listOf(frames.topBar, frames.visual)
+    val fold = Fold(420, 0, 420, 800, horizontal = false)
+    val placed = place(840, 800, fold, buttons = 76)
+    val frames = placed.frames
+    assertEquals(LessonArrangement.BOOK, placed.arrangement)
+    assertInside(frames, 840, 800)
+    val left: List<Frame> = listOf(frames.topBar, frames.visual, frames.panel)
     val right: List<Frame> = listOf(frames.text, frames.buttons)
-    assertTrue(left.all { it.right <= 400 - 12 })
-    assertTrue(right.all { it.left >= 400 + 12 })
+    assertTrue(left.all { it.right <= 420 - 12 })
+    assertTrue(right.all { it.left >= 420 + 12 })
   }
 
   @Test

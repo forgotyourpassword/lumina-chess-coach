@@ -20,7 +20,6 @@ import com.luminachess.coach.chess.ChessBoard
 import com.luminachess.coach.chess.SquareUtil
 import com.luminachess.coach.coach.BoardArrow
 import com.luminachess.coach.coach.Grade
-import com.luminachess.coach.coach.Mark
 import com.luminachess.coach.coach.ShadowColor
 import com.luminachess.coach.ui.board.BUMP_MILLIS
 import com.luminachess.coach.ui.board.BUMP_REACH
@@ -70,15 +69,23 @@ private fun checkedKing(board: ChessBoard): Int? {
   return if (king >= 0 && board.isInCheck()) king else null
 }
 
-/** A position standing still, with its marks. For thumbnails. */
-internal fun DrawScope.drawStillPosition(board: ChessBoard, theme: BoardTheme, flipped: Boolean, marks: Map<Int, Mark>) {
-  val sq = size.width / 8f
-  drawBaseSquares(theme, flipped, sq)
-  checkedKing(board)?.let { drawShadowHighlightedSquare(squareTopLeft(it, sq, flipped), sq, ShadowColor.CRIMSON, 1f) }
-  drawSquareMarks(marks.mapValues { it.value.shadow() }, sq, flipped) { 0.95f }
-  for ((square, piece) in board.allPieces()) {
-    drawStauntonPiece(piece, squareTopLeft(square, sq, flipped), sq)
-  }
+/**
+ * [frame] with everything in it arrived and nothing moving, for thumbnails: marks, reach squares, counts, rays,
+ * escape maps and arrows. The word tags are left off, as they cannot be read that small.
+ */
+internal fun DrawScope.drawStillBeat(frame: ClipFrame, theme: BoardTheme, flipped: Boolean, measurer: TextMeasurer) {
+  drawClipFrame(
+    frame = frame.copy(labels = emptyList()),
+    theme = theme,
+    flipped = flipped,
+    // Well past the end of every fade and draw-in.
+    time = frame.actionMillis + 1000L,
+    pulse = 1f,
+    fade = 1f,
+    measurer = measurer,
+    reducedMotion = true,
+    boardCounts = true,
+  )
 }
 
 /**

@@ -4,16 +4,24 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import com.luminachess.coach.coach.ArtStep
 import com.luminachess.coach.coach.ClipStep
 import com.luminachess.coach.coach.CompareStep
@@ -27,6 +35,7 @@ import com.luminachess.coach.coach.RecapStep
 import com.luminachess.coach.coach.ScaleStep
 import com.luminachess.coach.coach.TapSession
 import com.luminachess.coach.coach.TapStep
+import com.luminachess.coach.ui.foldable.DevicePosture
 import com.luminachess.coach.ui.foldable.FoldableUiInfo
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.ui.theme.LessonColors
@@ -104,61 +113,103 @@ private fun DeckView(
   }
   val act: ((DrillSession) -> DrillSession) -> Unit = { action -> actions.onDrill(index, action) }
 
-  LessonLayout(
-    foldable = foldable,
-    modifier = Modifier
-      .fillMaxSize()
-      .then(if (touchable) Modifier else swipeBetweenSteps(index, deck.steps.lastIndex, actions.onGoTo)),
-    topBar = {
-      LessonTopBar(
-        step = index,
-        count = deck.steps.size,
-        maxStep = state.maxStep,
-        onLeave = actions.onClose,
-        onSelectStep = actions.onGoTo,
-        onStartAgain = actions.onStartAgain,
-      )
-    },
-    visual = {
-      key(lesson.id, index) {
-        when (step) {
-          is ArtStep -> ArtVisual(step)
-          is ClipStep -> ClipPlayer(
-            clip = step.clip,
-            theme = theme,
-            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp),
-          )
-          is CompareStep -> CompareVisual(step, theme)
-          is ScaleStep -> ScaleVisual(step)
-          is TapStep -> if (tapBoard != null && tap != null) {
-            TapVisual(step, tapBoard, tap, theme) { square -> actions.onTap(index, square) }
-          }
-          is DrillStep -> if (drill != null) DrillVisual(drill, theme, act)
-          is RecapStep -> RecapVisual(step, theme)
-        }
-      }
-    },
-    text = {
-      key(lesson.id, index) {
-        LessonTextPanel(
-          title = step.title,
-          text = step.text,
-          above = {
-            if (step is TapStep && tap != null) TapFeedback(step, tap)
-            if (step is DrillStep && drill != null) DrillFeedback(drill)
-            if (isLast && state.finished) {
-              FeedbackNote("Lesson ${lesson.chapterNumber} done.", LessonColors.accentSoft, LessonColors.accent)
-            }
-          },
-          below = {
-            if (state.resumedAt == index) QuietButton("Picked up where you left off. Start again", actions.onStartAgain)
-          },
+  // Where the screen sits in the window, to find the hinge on it.
+  var origin by remember { mutableStateOf(IntOffset.Zero) }
+  val metrics = rememberLessonMetrics()
+  BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow().round() }) {
+    val width = constraints.maxWidth
+    val height = constraints.maxHeight
+    val fold = foldOnScreen(foldable, origin)
+    val arrangement = LessonGeometry.arrangement(width, height, fold, metrics)
+    val tabletop = arrangement == LessonArrangement.TABLETOP
+    val visualWidth = with(LocalDensity.current) {
+      LessonGeometry.visualWidth(arrangement, width, fold, metrics).toDp()
+    }
+    // The boards and their panel are placed apart, so their clips are held here.
+    val clips = key(lesson.id, index) { rememberStepClips(step, visualWidth >= COMPARE_SIDE_BY_SIDE_WIDTH) }
+
+    LessonLayout(
+      arrangement = arrangement,
+      fold = fold,
+      metrics = metrics,
+      modifier = Modifier
+        .fillMaxSize()
+        .then(if (touchable) Modifier else swipeBetweenSteps(index, deck.steps.lastIndex, actions.onGoTo)),
+      topBar = {
+        LessonTopBar(
+          step = index,
+          count = deck.steps.size,
+          maxStep = state.maxStep,
+          onLeave = actions.onClose,
+          onSelectStep = actions.onGoTo,
+          onStartAgain = actions.onStartAgain,
         )
-      }
-    },
-    buttons = {
-      StepButtons(step, index, isLast, solved, drill, actions)
-    },
+      },
+      visual = {
+        key(lesson.id, index) {
+          when (step) {
+            is ArtStep -> ArtVisual(step)
+            is ClipStep -> BoardSquare(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+              ClipBoard(clips.states.single(), theme, it)
+            }
+            is CompareStep -> CompareVisual(step, theme, clips, tabletop)
+            is ScaleStep -> ScaleVisual(step)
+            is TapStep -> if (tapBoard != null && tap != null) {
+              TapVisual(step, tapBoard, tap, theme) { square -> actions.onTap(index, square) }
+            }
+            is DrillStep -> if (drill != null) DrillVisual(drill, theme, act)
+            is RecapStep -> RecapVisual(step, theme)
+          }
+        }
+      },
+      panel = {
+        key(lesson.id, index) {
+          when (step) {
+            is ClipStep -> clips.states.single().let { clip ->
+              ClipPanel(clip, listOf(clip.script), Modifier.padding(horizontal = 8.dp))
+            }
+            is CompareStep -> ComparePanel(step, clips, tabletop)
+            else -> Unit
+          }
+        }
+      },
+      text = {
+        key(lesson.id, index) {
+          LessonTextPanel(title = step.title, resetKey = drill?.message to tap?.let { it.found to it.wrong }) {
+            when {
+              step is TapStep && tap != null -> TapBody(step, tap)
+              step is DrillStep && drill != null -> DrillBody(step.text, drill)
+              else -> {
+                if (isLast && state.finished) {
+                  FeedbackNote("Lesson ${lesson.chapterNumber} done.", LessonColors.accentSoft, LessonColors.accent)
+                }
+                BodyText(step.text)
+              }
+            }
+            if (state.resumedAt == index) {
+              QuietButton("Picked up where you left off. Start again", actions.onStartAgain)
+            }
+          }
+        }
+      },
+      buttons = {
+        StepButtons(step, index, isLast, solved, drill, actions)
+      },
+    )
+  }
+}
+
+/** The hinge in the lesson screen's own pixels, while the device is half open. */
+private fun foldOnScreen(foldable: FoldableUiInfo, origin: IntOffset): Fold? {
+  val halfOpen = foldable.posture == DevicePosture.TABLETOP_HALF_OPEN ||
+    foldable.posture == DevicePosture.BOOK_HALF_OPEN
+  val hinge = foldable.hinge?.takeIf { halfOpen } ?: return null
+  return Fold(
+    left = hinge.left - origin.x,
+    top = hinge.top - origin.y,
+    right = hinge.right - origin.x,
+    bottom = hinge.bottom - origin.y,
+    horizontal = foldable.posture == DevicePosture.TABLETOP_HALF_OPEN,
   )
 }
 

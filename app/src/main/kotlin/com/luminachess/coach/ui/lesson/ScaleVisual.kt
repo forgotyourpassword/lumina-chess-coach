@@ -9,10 +9,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -88,28 +90,33 @@ fun ScaleVisual(step: ScaleStep) {
   val spoken = "Balance. Left: ${ScaleMath.describe(step.left)}, ${ScaleMath.points(step.left)} points. " +
     "Right: ${ScaleMath.describe(step.right)}, ${ScaleMath.points(step.right)} points. $heavier"
 
-  Column(
-    modifier = Modifier
-      .fillMaxSize()
-      .padding(horizontal = 12.dp, vertical = 8.dp)
-      .clip(RoundedCornerShape(20.dp))
-      .background(LessonColors.stage)
-      .clickable(onClickLabel = "Weigh again") { run++ }
-      .semantics { contentDescription = spoken }
-      .padding(8.dp),
-  ) {
-    Canvas(Modifier.fillMaxWidth().weight(1f)) {
-      drawBalance(
-        tiltDegrees = tilt.value,
-        left = left,
-        leftDrops = leftDrops.map { it.value },
-        right = right,
-        rightDrops = rightDrops.map { it.value },
-      )
-    }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      PanTotal(step.leftLabel, leftPoints, Modifier.weight(1f))
-      PanTotal(step.rightLabel, rightPoints, Modifier.weight(1f))
+  BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // No taller than it is wide, so the text follows right under it on a narrow screen.
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .height(minOf(maxHeight, maxWidth))
+        .padding(horizontal = 12.dp, vertical = 8.dp)
+        .clip(RoundedCornerShape(20.dp))
+        // Light enough behind the pieces that both colours stand out.
+        .background(Brush.verticalGradient(listOf(LessonColors.scaleTop, LessonColors.scaleBottom)))
+        .clickable(onClickLabel = "Weigh again") { run++ }
+        .semantics { contentDescription = spoken }
+        .padding(8.dp),
+    ) {
+      Canvas(Modifier.fillMaxWidth().weight(1f)) {
+        drawBalance(
+          tiltDegrees = tilt.value,
+          left = left,
+          leftDrops = leftDrops.map { it.value },
+          right = right,
+          rightDrops = rightDrops.map { it.value },
+        )
+      }
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PanTotal(step.leftLabel, leftPoints, Modifier.weight(1f))
+        PanTotal(step.rightLabel, rightPoints, Modifier.weight(1f))
+      }
     }
   }
 }
@@ -125,7 +132,7 @@ private fun PanTotal(label: String, points: Int, modifier: Modifier) {
       textAlign = TextAlign.Center,
     )
     if (label.isNotBlank()) {
-      Text(text = label, color = LessonColors.textMuted, fontSize = 15.sp, textAlign = TextAlign.Center)
+      Text(text = label, color = LessonColors.text, fontSize = 15.sp, textAlign = TextAlign.Center)
     }
   }
 }
@@ -186,6 +193,26 @@ private fun DrawScope.drawPan(
   val floor = end.y + hang
   val half = panWidth / 2f
   val string = (thick * 0.3f).coerceAtLeast(2f)
+  // Up to four pieces in a row, sized to the pan and to the height under the beam.
+  val perRow = pieces.size.coerceIn(1, 4)
+  val rows = ((pieces.size + perRow - 1) / perRow).coerceAtLeast(1)
+  val square = minOf(panWidth / maxOf(perRow, 2), hang * 0.8f / rows)
+
+  // A warm pool of light behind the pieces on this pan, under everything else that is drawn here.
+  if (pieces.isNotEmpty()) {
+    val centre = Offset(end.x, floor - square * 0.45f)
+    val radius = maxOf(half, square) * 1.05f
+    drawCircle(
+      brush = Brush.radialGradient(
+        colors = listOf(LessonColors.scaleGlow, LessonColors.scaleGlow.copy(alpha = 0f)),
+        center = centre,
+        radius = radius,
+      ),
+      radius = radius,
+      center = centre,
+    )
+  }
+
   drawLine(LessonColors.pan, end, Offset(end.x - half, floor), strokeWidth = string)
   drawLine(LessonColors.pan, end, Offset(end.x + half, floor), strokeWidth = string)
   drawRoundRect(
@@ -195,10 +222,6 @@ private fun DrawScope.drawPan(
     cornerRadius = CornerRadius(thick / 2f, thick / 2f),
   )
 
-  if (pieces.isEmpty()) return
-  val perRow = minOf(pieces.size, 4)
-  val rows = (pieces.size + perRow - 1) / perRow
-  val square = minOf(panWidth / maxOf(perRow, 2), hang * 0.8f / rows)
   pieces.forEachIndexed { index, piece ->
     val drop = drops.getOrElse(index) { 0f }
     if (drop <= 0f) return@forEachIndexed

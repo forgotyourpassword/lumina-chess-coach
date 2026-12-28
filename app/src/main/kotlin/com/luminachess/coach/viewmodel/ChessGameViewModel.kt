@@ -181,7 +181,7 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
       moveSan = chapter.title,
       evalLabel = "Ready",
       evalCpWhite = 0,
-      explanation = if (useDrillPosition) chapter.realGameGoal else "Coached game vs. Maia-3 (~${chapter.sparringElo.toInt()} Elo). Focus on ${chapter.title}—I'll highlight great moves and mistakes in real time!",
+      explanation = if (useDrillPosition) chapter.realGameGoal else "Coached game against Maia-3 (about ${chapter.sparringElo.toInt()} Elo). Focus on the lesson \"${chapter.title}\". I'll point out good moves and mistakes as you play.",
       highlights = openingHighlights(board, startFen),
       arrows = emptyList(),
     )

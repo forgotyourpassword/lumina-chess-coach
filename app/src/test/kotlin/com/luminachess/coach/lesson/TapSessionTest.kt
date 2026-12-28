@@ -24,6 +24,17 @@ class TapSessionTest {
   }
 
   @Test
+  fun reachWorksForThePieceOfTheSideNotToMove() {
+    // White to move, asked about the black knight on a5: it can go to b7, b3 and c4 (c6 holds its own pawn).
+    val board = ChessBoard.fromFen("4k3/8/2p5/n7/2B5/8/8/4K3 w - - 0 1")
+    val answer = TapAnswer(reach = "a5")
+    assertEquals(squares("b7", "b3", "c4"), TapSession.targets(board, answer))
+    var session = TapSession.start(board, answer, need = 3)
+    listOf("b7", "b3", "c4").forEach { session = session.tap(sq(it)) }
+    assertTrue(session.solved)
+  }
+
+  @Test
   fun loosePiecesAreAttackedAndUndefended() {
     // The knight on c5 is attacked by the queen and has no defender. The pawn on d2 is attacked but guarded.
     val board = ChessBoard.fromFen("6k1/8/8/q1N5/8/8/3P4/4K3 w - - 0 1")

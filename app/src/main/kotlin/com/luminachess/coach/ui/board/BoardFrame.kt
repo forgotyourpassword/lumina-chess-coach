@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -161,11 +163,14 @@ private fun CoordinateRail(vertical: Boolean, modifier: Modifier, labels: @Compo
 @Composable
 private fun Coordinate(text: String, lit: ShadowColor?, theme: BoardTheme, railThickness: Dp) {
   // The rails do not grow, so large system fonts stop at what fits in them.
-  val size = with(LocalDensity.current) {
-    val wanted = if (lit != null) 15.sp.toPx() else 11.sp.toPx()
-    val fits = railThickness.toPx() * if (lit != null) 0.88f else 0.72f
+  val density = LocalDensity.current
+  val size = with(density) {
+    val wanted = if (lit != null) 14.sp.toPx() else 11.sp.toPx()
+    val fits = railThickness.toPx() * if (lit != null) 0.74f else 0.72f
     minOf(wanted, fits).toSp()
   }
+  // A lit chip is as tall as the rail, which leaves room under the letter for the tail of a g.
+  val line = if (lit != null) with(density) { railThickness.toPx().toSp() } else size * 1.15f
   Text(
     text = text,
     modifier = if (lit != null) {
@@ -177,7 +182,10 @@ private fun Coordinate(text: String, lit: ShadowColor?, theme: BoardTheme, railT
     },
     color = if (lit != null) Color(0xFF0B0E14) else theme.coordDefault,
     fontSize = size,
-    lineHeight = size * 1.15f,
+    lineHeight = line,
+    style = LocalTextStyle.current.copy(
+      lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    ),
     fontWeight = if (lit != null) FontWeight.Black else FontWeight.Medium,
     fontFamily = FontFamily.Monospace,
     textAlign = TextAlign.Center,

@@ -19,6 +19,7 @@ import com.luminachess.coach.ui.board.holdMillis
 import com.luminachess.coach.ui.board.pieceBox
 import com.luminachess.coach.ui.board.placeTags
 import com.luminachess.coach.ui.board.scriptFor
+import com.luminachess.coach.ui.board.tellingBeat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -65,6 +66,34 @@ class ClipScriptTest {
     assertEquals(SLIDE_MILLIS, frames[1].revealStartMillis)
     assertTrue(frames[1].actionMillis > SLIDE_MILLIS)
     assertEquals(0, frames[0].revealStartMillis)
+  }
+
+  @Test
+  fun reachWorksForThePieceOfTheSideNotToMove() {
+    // After the knight's move it is White's turn, and the beat asks where the black knight can go next.
+    val clip = Clip(
+      fen = "4k3/8/2n5/8/2B5/8/8/4K3 b - - 0 1",
+      beats = listOf(Beat("It moves.", move = "c6a5"), Beat("Where from here?", reach = "a5")),
+    )
+    val reach = scriptFor(clip).frames.last().reach!!
+    assertEquals(setOf(sq("b7"), sq("b3"), sq("c4"), sq("c6")), reach.targets.map { it.square }.toSet())
+    assertTrue(reach.targets.single { it.square == sq("c4") }.isCapture)
+  }
+
+  @Test
+  fun theStillPictureIsTheBeatThatShowsTheMost() {
+    val clip = Clip(
+      fen = "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
+      beats = listOf(
+        Beat("Here is the knight.", marks = mapOf("e4" to Mark.PIECE)),
+        Beat("All it can reach.", reach = "e4"),
+        Beat("It jumps.", move = "e4f6"),
+      ),
+    )
+    assertEquals(1, tellingBeat(scriptFor(clip)))
+    // With nothing to choose between them, the later beat shows where things ended up.
+    val plain = Clip(clip.fen, beats = listOf(Beat("One."), Beat("Two.")))
+    assertEquals(1, tellingBeat(scriptFor(plain)))
   }
 
   @Test

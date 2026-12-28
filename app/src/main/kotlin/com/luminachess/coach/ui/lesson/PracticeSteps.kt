@@ -1,10 +1,8 @@
 package com.luminachess.coach.ui.lesson
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.luminachess.coach.chess.ChessBoard
@@ -34,14 +31,6 @@ private const val MOVE_SHOWN_TIMEOUT_MS = 2000L
 private const val REPLY_PAUSE_MS = 450L
 private const val SHAKE_MS = 900L
 
-/** A square board as large as the space allows. */
-@Composable
-private fun CentredBoard(content: @Composable (Modifier) -> Unit) {
-  BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
-    content(Modifier.size(minOf(maxWidth, maxHeight)))
-  }
-}
-
 /** The board of a tap step: found squares in green, a wrong tap in amber. */
 @Composable
 fun TapVisual(step: TapStep, board: ChessBoard, session: TapSession, theme: BoardTheme, onTap: (Int) -> Unit) {
@@ -53,7 +42,7 @@ fun TapVisual(step: TapStep, board: ChessBoard, session: TapSession, theme: Boar
       session.found.forEach { put(SquareUtil.toAlgebraic(it), Mark.GOOD) }
     }
   }
-  CentredBoard { modifier ->
+  BoardSquare(Modifier.padding(8.dp)) { modifier ->
     LessonBoard(
       board = board,
       theme = theme,
@@ -66,9 +55,9 @@ fun TapVisual(step: TapStep, board: ChessBoard, session: TapSession, theme: Boar
   }
 }
 
-/** How many squares have been found, and what the last tap meant. */
+/** The task of a tap step, or once the learner has tapped, what the tap meant in its place. */
 @Composable
-fun TapFeedback(step: TapStep, session: TapSession) {
+fun TapBody(step: TapStep, session: TapSession) {
   when {
     session.solved -> FeedbackNote(step.done, LessonColors.accentSoft, LessonColors.accent)
     session.wrong != null -> FeedbackNote(
@@ -76,7 +65,12 @@ fun TapFeedback(step: TapStep, session: TapSession) {
       LessonColors.hintSoft,
       LessonColors.hint,
     )
-    else -> FeedbackNote("${session.found.size} of ${session.need} found", LessonColors.card, LessonColors.text)
+    session.found.isNotEmpty() -> FeedbackNote(
+      "${session.found.size} of ${session.need} found. Keep going.",
+      LessonColors.accentSoft,
+      LessonColors.accent,
+    )
+    else -> BodyText(step.text)
   }
 }
 
@@ -107,7 +101,7 @@ fun DrillVisual(
     act { it.copy(rejectedMove = null) }
   }
 
-  CentredBoard { modifier ->
+  BoardSquare(Modifier.padding(8.dp)) { modifier ->
     LessonBoard(
       board = session.board,
       theme = theme,
@@ -131,23 +125,32 @@ fun DrillVisual(
   }
 }
 
-/** What the last move, or the last request for help, meant. */
+/**
+ * The task of a drill, or once there is feedback or a hint, that in its place. After the first of two moves it
+ * says to go on.
+ */
 @Composable
-fun DrillFeedback(session: DrillSession) {
+fun DrillBody(task: String, session: DrillSession) {
   val message = session.message
-  if (message == null) {
-    if (session.solved) FeedbackNote("Solved.", LessonColors.accentSoft, LessonColors.accent)
-    return
+  when {
+    message != null -> {
+      val (ground, accent) = when (message.tone) {
+        DrillTone.RIGHT -> LessonColors.accentSoft to LessonColors.accent
+        DrillTone.WRONG -> LessonColors.wrongSoft to LessonColors.wrong
+        DrillTone.HINT -> LessonColors.hintSoft to LessonColors.hint
+      }
+      FeedbackNote(message.text, ground, accent)
+    }
+    session.solved -> FeedbackNote("Solved.", LessonColors.accentSoft, LessonColors.accent)
+    else -> BodyText(task)
   }
-  val (ground, accent) = when (message.tone) {
-    DrillTone.RIGHT -> LessonColors.accentSoft to LessonColors.accent
-    DrillTone.WRONG -> LessonColors.wrongSoft to LessonColors.wrong
-    DrillTone.HINT -> LessonColors.hintSoft to LessonColors.hint
-  }
-  FeedbackNote(message.text, ground, accent)
+  if (session.plyIndex > 0 && !session.solved && !session.demonstrating) BodyText("Now find the next move.")
 }
 
-/** The help buttons of a drill. The row stays when the drill is solved, so the board does not change size. */
+/**
+ * The help buttons of a drill. The row has two places that stay put, so the labels do not move or wrap
+ * differently as "Show me" arrives, and it stays when the drill is solved, so the board does not change size.
+ */
 @Composable
 fun RowScope.DrillHelpButtons(
   session: DrillSession,
@@ -159,12 +162,14 @@ fun RowScope.DrillHelpButtons(
     return
   }
   SecondaryButton(
-    label = if (session.help == DrillHelp.NONE) "Hint" else "Show the squares",
+    label = if (session.help == DrillHelp.NONE) "Hint" else "Show where",
     onClick = { onAction { it.askForHelp() } },
     modifier = Modifier.weight(1f),
     enabled = session.canMove && session.help != DrillHelp.SHOW,
   )
   if (session.canShowMe) {
     SecondaryButton("Show me", { onAction { it.showMe() } }, Modifier.weight(1f))
+  } else {
+    Spacer(Modifier.weight(1f))
   }
 }
