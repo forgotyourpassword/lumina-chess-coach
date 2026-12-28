@@ -40,6 +40,7 @@ import com.luminachess.coach.ui.board.drawBaseSquares
 import com.luminachess.coach.ui.board.drawBoardArrow
 import com.luminachess.coach.ui.board.drawPieceShadow
 import com.luminachess.coach.ui.board.drawShadowHighlightedSquare
+import com.luminachess.coach.ui.board.drawSquareMarks
 import com.luminachess.coach.ui.board.drawStauntonPiece
 import com.luminachess.coach.ui.board.motionSample
 import com.luminachess.coach.ui.board.placeTags
@@ -74,9 +75,7 @@ internal fun DrawScope.drawStillPosition(board: ChessBoard, theme: BoardTheme, f
   val sq = size.width / 8f
   drawBaseSquares(theme, flipped, sq)
   checkedKing(board)?.let { drawShadowHighlightedSquare(squareTopLeft(it, sq, flipped), sq, ShadowColor.CRIMSON, 1f) }
-  for ((square, mark) in marks) {
-    drawShadowHighlightedSquare(squareTopLeft(square, sq, flipped), sq, mark.shadow(), 0.95f)
-  }
+  drawSquareMarks(marks.mapValues { it.value.shadow() }, sq, flipped) { 0.95f }
   for ((square, piece) in board.allPieces()) {
     drawStauntonPiece(piece, squareTopLeft(square, sq, flipped), sq)
   }
@@ -152,10 +151,8 @@ private fun DrawScope.drawDimming(frame: ClipFrame, flipped: Boolean, sq: Float,
 
 private fun DrawScope.drawMarks(frame: ClipFrame, flipped: Boolean, sq: Float, time: Long, pulse: Float) {
   val appear = ramp(time, POP_MILLIS)
-  for ((square, mark) in frame.marks) {
-    val color = mark.shadow()
-    val strength = if (color == ShadowColor.CRIMSON) pulse else 0.95f
-    drawShadowHighlightedSquare(squareTopLeft(square, sq, flipped), sq, color, strength * appear)
+  drawSquareMarks(frame.marks.mapValues { it.value.shadow() }, sq, flipped) { color ->
+    (if (color == ShadowColor.CRIMSON) pulse else 0.95f) * appear
   }
 }
 

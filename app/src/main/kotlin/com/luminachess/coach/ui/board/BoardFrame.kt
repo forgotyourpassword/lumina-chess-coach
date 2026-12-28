@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,11 +29,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -43,6 +48,7 @@ import com.luminachess.coach.chess.SquareUtil
 import com.luminachess.coach.coach.ShadowColor
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.ui.theme.ShadowPalette
+import kotlin.math.roundToInt
 
 /**
  * The square board frame with its coordinate rails. [content] fills the 8x8 playing area.
@@ -63,8 +69,8 @@ internal fun BoardFrame(
   elevation: Dp = 16.dp,
   content: @Composable BoxScope.() -> Unit,
 ) {
-  val ranksOrder = if (flipped) (0..7).toList() else (7 downTo 0).toList()
-  val filesOrder = if (flipped) (7 downTo 0).toList() else (0..7).toList()
+  val ranksOrder = ranksDown(flipped)
+  val filesOrder = filesAcross(flipped)
   val railSemantics = if (speakCoordinates) Modifier else Modifier.clearAndSetSemantics {}
   val shape = RoundedCornerShape(cornerRadius)
 
@@ -85,24 +91,15 @@ internal fun BoardFrame(
       ) {
         // Left Rank Coordinate Rail (1-8)
         if (showCoordinates) {
-          Column(
+          CoordinateRail(
+            vertical = true,
             modifier = Modifier
               .width(coordThickness)
               .fillMaxHeight()
               .then(railSemantics),
-            verticalArrangement = Arrangement.SpaceEvenly,
-            horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             for (rank in ranksOrder) {
-              val activeShadow = activeRanks[rank]
-              val textColor = activeShadow?.let { ShadowPalette.brightAccent(it) } ?: theme.coordDefault
-              Text(
-                text = "${rank + 1}",
-                color = textColor,
-                fontSize = 11.sp,
-                fontWeight = if (activeShadow != null) FontWeight.ExtraBold else FontWeight.Medium,
-                fontFamily = FontFamily.Monospace,
-              )
+              Coordinate("${rank + 1}", activeRanks[rank], theme, coordThickness)
             }
           }
         }
@@ -127,27 +124,64 @@ internal fun BoardFrame(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Spacer(modifier = Modifier.width(coordThickness))
-          Row(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
+          CoordinateRail(
+            vertical = false,
+            modifier = Modifier
+              .weight(1f)
+              .fillMaxHeight(),
           ) {
             for (file in filesOrder) {
-              val activeShadow = activeFiles[file]
-              val textColor = activeShadow?.let { ShadowPalette.brightAccent(it) } ?: theme.coordDefault
-              Text(
-                text = SquareUtil.FILES[file].toString(),
-                color = textColor,
-                fontSize = 11.sp,
-                fontWeight = if (activeShadow != null) FontWeight.ExtraBold else FontWeight.Medium,
-                fontFamily = FontFamily.Monospace,
-              )
+              Coordinate(SquareUtil.FILES[file].toString(), activeFiles[file], theme, coordThickness)
             }
           }
         }
       }
     }
   }
+}
+
+/** Puts each of its eight labels at the middle of the square it names, however wide the label is. */
+@Composable
+private fun CoordinateRail(vertical: Boolean, modifier: Modifier, labels: @Composable () -> Unit) {
+  Layout(content = labels, modifier = modifier) { measurables, constraints ->
+    val placeables = measurables.map { it.measure(Constraints()) }
+    val width = constraints.maxWidth
+    val height = constraints.maxHeight
+    layout(width, height) {
+      placeables.forEachIndexed { i, label ->
+        val x = if (vertical) width / 2f else railCentre(i, width.toFloat())
+        val y = if (vertical) railCentre(i, height.toFloat()) else height / 2f
+        label.place((x - label.width / 2f).roundToInt(), (y - label.height / 2f).roundToInt())
+      }
+    }
+  }
+}
+
+/** A file letter or rank number. A lit one is larger, extra bold and sits on a chip of its colour. */
+@Composable
+private fun Coordinate(text: String, lit: ShadowColor?, theme: BoardTheme, railThickness: Dp) {
+  // The rails do not grow, so large system fonts stop at what fits in them.
+  val size = with(LocalDensity.current) {
+    val wanted = if (lit != null) 15.sp.toPx() else 11.sp.toPx()
+    val fits = railThickness.toPx() * if (lit != null) 0.88f else 0.72f
+    minOf(wanted, fits).toSp()
+  }
+  Text(
+    text = text,
+    modifier = if (lit != null) {
+      Modifier
+        .background(ShadowPalette.brightAccent(lit), RoundedCornerShape(50))
+        .widthIn(min = railThickness * 0.94f)
+    } else {
+      Modifier
+    },
+    color = if (lit != null) Color(0xFF0B0E14) else theme.coordDefault,
+    fontSize = size,
+    lineHeight = size * 1.15f,
+    fontWeight = if (lit != null) FontWeight.Black else FontWeight.Medium,
+    fontFamily = FontFamily.Monospace,
+    textAlign = TextAlign.Center,
+  )
 }
 
 /** Dimmed board with the four promotion choices. Tapping outside cancels. */

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -94,6 +95,58 @@ internal fun DrawScope.drawShadowHighlightedSquare(
     size = Size(sqSize - strokeW, sqSize - strokeW),
     style = Stroke(width = strokeW),
   )
+}
+
+/**
+ * The marked squares of a lesson board. Neighbours of one colour join into a single flat band with one
+ * outline, so a marked file or rank reads as a line rather than eight glowing boxes.
+ */
+internal fun DrawScope.drawSquareMarks(
+  marks: Map<Int, ShadowColor>,
+  sqSize: Float,
+  flipped: Boolean,
+  intensity: (ShadowColor) -> Float,
+) {
+  val banded = bandedSquares(marks)
+  val edge = (sqSize * 0.065f).coerceAtLeast(2.4f)
+  val outlines = LinkedHashMap<ShadowColor, Path>()
+
+  for ((square, color) in marks) {
+    val topLeft = squareTopLeft(square, sqSize, flipped)
+    if (square !in banded) {
+      drawShadowHighlightedSquare(topLeft, sqSize, color, intensity(color))
+      continue
+    }
+    drawRect(ShadowPalette.primaryColor(color), topLeft, Size(sqSize, sqSize), alpha = 0.46f * intensity(color))
+
+    // Sides are named as seen on screen. A step right or down on screen is this far in files and ranks.
+    val right = if (flipped) -1 else 1
+    val down = if (flipped) 1 else -1
+    fun joins(across: Int, along: Int) = sameMark(marks, square, across * right, along * down)
+
+    val path = outlines.getOrPut(color) { Path() }
+    for ((dx, dy) in listOf(0 to -1, 0 to 1, -1 to 0, 1 to 0)) {
+      if (joins(dx, dy)) continue
+      // At an inside corner of an L or a cross the line runs on by its own width, to meet the next one.
+      val before = if (dx == 0) joins(-1, 0) && joins(-1, dy) else joins(0, -1) && joins(dx, -1)
+      val after = if (dx == 0) joins(1, 0) && joins(1, dy) else joins(0, 1) && joins(dx, 1)
+      val from = if (before) -edge else 0f
+      val to = sqSize + if (after) edge else 0f
+      path.addRect(
+        if (dx == 0) {
+          val y = topLeft.y + if (dy < 0) 0f else sqSize - edge
+          Rect(topLeft.x + from, y, topLeft.x + to, y + edge)
+        } else {
+          val x = topLeft.x + if (dx < 0) 0f else sqSize - edge
+          Rect(x, topLeft.y + from, x + edge, topLeft.y + to)
+        },
+      )
+    }
+  }
+
+  for ((color, path) in outlines) {
+    drawPath(path, ShadowPalette.brightAccent(color), alpha = 0.95f * intensity(color))
+  }
 }
 
 /** A dot on each square a selected piece can move to, a ring on each piece it can take. */

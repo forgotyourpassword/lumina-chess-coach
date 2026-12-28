@@ -45,6 +45,7 @@ import com.luminachess.coach.ui.board.BoardDragState
 import com.luminachess.coach.ui.board.BoardFrame
 import com.luminachess.coach.ui.board.MoveMotion
 import com.luminachess.coach.ui.board.PromotionOverlay
+import com.luminachess.coach.ui.board.RailLights
 import com.luminachess.coach.ui.board.REJECT_MILLIS
 import com.luminachess.coach.ui.board.boardGestures
 import com.luminachess.coach.ui.board.bumpSample
@@ -56,11 +57,13 @@ import com.luminachess.coach.ui.board.drawBoardArrow
 import com.luminachess.coach.ui.board.drawLegalTargets
 import com.luminachess.coach.ui.board.drawPieceShadow
 import com.luminachess.coach.ui.board.drawShadowHighlightedSquare
+import com.luminachess.coach.ui.board.drawSquareMarks
 import com.luminachess.coach.ui.board.drawStauntonPiece
 import com.luminachess.coach.ui.board.motionFor
 import com.luminachess.coach.ui.board.motionSample
 import com.luminachess.coach.ui.board.parseArrow
 import com.luminachess.coach.ui.board.parseSquare
+import com.luminachess.coach.ui.board.railLights
 import com.luminachess.coach.ui.board.screenPosToSquare
 import com.luminachess.coach.ui.board.shadow
 import com.luminachess.coach.ui.board.squareTopLeft
@@ -159,14 +162,18 @@ fun LessonBoard(
     if (king >= 0 && board.isInCheck()) king else null
   }
 
-  val railColors = remember(squareMarks, selected) {
-    buildMap {
-      squareMarks.forEach { (sq, mark) -> put(sq, mark.shadow()) }
-      selected?.let { put(it, ShadowColor.SAPPHIRE) }
+  val markColors = remember(squareMarks) { squareMarks.mapValues { it.value.shadow() } }
+  val lights = remember(markColors, selected) {
+    val marked = railLights(markColors)
+    if (selected == null) {
+      marked
+    } else {
+      RailLights(
+        files = marked.files + (SquareUtil.fileOf(selected) to ShadowColor.SAPPHIRE),
+        ranks = marked.ranks + (SquareUtil.rankOf(selected) to ShadowColor.SAPPHIRE),
+      )
     }
   }
-  val activeFiles = remember(railColors) { railColors.entries.associate { SquareUtil.fileOf(it.key) to it.value } }
-  val activeRanks = remember(railColors) { railColors.entries.associate { SquareUtil.rankOf(it.key) to it.value } }
   val description = remember(board, squareMarks) { describePosition(board, squareMarks) }
 
   BoardFrame(
@@ -174,8 +181,8 @@ fun LessonBoard(
     flipped = flipped,
     modifier = modifier,
     speakCoordinates = false,
-    activeFiles = activeFiles,
-    activeRanks = activeRanks,
+    activeFiles = lights.files,
+    activeRanks = lights.ranks,
   ) {
     Canvas(
       modifier = Modifier
@@ -209,9 +216,7 @@ fun LessonBoard(
       }
       selected?.let { drawShadowHighlightedSquare(squareTopLeft(it, sq, flipped), sq, ShadowColor.SAPPHIRE, 0.92f) }
       checkSquare?.let { drawShadowHighlightedSquare(squareTopLeft(it, sq, flipped), sq, ShadowColor.CRIMSON, 1f) }
-      for ((square, mark) in squareMarks) {
-        drawShadowHighlightedSquare(squareTopLeft(square, sq, flipped), sq, mark.shadow(), 0.95f)
-      }
+      drawSquareMarks(markColors, sq, flipped) { 0.95f }
       if (!sliding) drawLegalTargets(targets, sq, flipped)
 
       val arriving = if (sliding) motion.slides.map { it.to } else emptyList()

@@ -26,11 +26,14 @@ import androidx.compose.ui.unit.sp
 import com.luminachess.coach.chess.ChessBoard
 import com.luminachess.coach.chess.Move
 import com.luminachess.coach.coach.Beat
+import com.luminachess.coach.coach.BoardSide
 import com.luminachess.coach.coach.Clip
 import com.luminachess.coach.coach.Grade
 import com.luminachess.coach.coach.Mark
 import com.luminachess.coach.ui.board.BoardFrame
+import com.luminachess.coach.ui.board.railLights
 import com.luminachess.coach.ui.board.scriptFor
+import com.luminachess.coach.ui.board.shadow
 import com.luminachess.coach.ui.theme.BoardTheme
 import com.luminachess.coach.ui.theme.LuminaChessCoachTheme
 
@@ -164,6 +167,69 @@ private fun MoveKindsPreview() = PreviewPage {
     { Still("Bump, shaking", pinned, Beat(say = "", bump = "e7c6", ray = "e1e8"), it, atMillis = 420) },
     { Still("Bump, back home", pinned, Beat(say = "", bump = "e7c6", ray = "e1e8"), it) },
   )
+}
+
+private fun line(squares: List<String>, mark: Mark) = squares.associateWith { mark }
+
+private val dFile = line((1..8).map { "d$it" }, Mark.PIECE)
+private val fourthRank = line(('a'..'h').map { "${it}4" }, Mark.KEY)
+
+private val coordinateClip = Clip(
+  fen = "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+  beats = listOf(
+    Beat("A letter names a file.", marks = dFile),
+    Beat("A number names a rank.", marks = fourthRank),
+    Beat("They cross on one square.", marks = dFile + fourthRank + ("d4" to Mark.GOOD), labels = mapOf("d4" to "d4")),
+  ),
+)
+
+/** A still board with its coordinates, lit as the player lights them. */
+@Composable
+private fun CoordinateStill(title: String, beat: Beat, flipped: Boolean = false, modifier: Modifier = Modifier) {
+  val script = remember(beat, flipped) {
+    scriptFor(Clip(coordinateClip.fen, if (flipped) BoardSide.BLACK else BoardSide.WHITE, listOf(beat)))
+  }
+  val frame = script.frames.first()
+  val lights = railLights(frame.marks.mapValues { it.value.shadow() })
+  val measurer = rememberTextMeasurer()
+  Column(modifier.padding(4.dp)) {
+    Text(title, fontSize = 12.sp)
+    BoardFrame(theme = BoardTheme.WALNUT, flipped = flipped, activeFiles = lights.files, activeRanks = lights.ranks) {
+      Canvas(Modifier.fillMaxSize()) {
+        drawClipFrame(frame, BoardTheme.WALNUT, flipped, frame.actionMillis.toLong(), 1f, 1f, measurer)
+      }
+    }
+  }
+}
+
+@Preview(widthDp = 420, heightDp = 1500)
+@Composable
+private fun CoordinatesPreview() = PreviewPage {
+  val (file, rank, crossing) = coordinateClip.beats
+  CoordinateStill("A file", file)
+  CoordinateStill("A rank", rank)
+  CoordinateStill("The crossing square", crossing)
+  CoordinateStill(
+    "One colour, seen from Black's side",
+    Beat(say = "", marks = line((1..8).map { "b$it" } + ('a'..'h').map { "${it}7" }, Mark.PIECE)),
+    flipped = true,
+  )
+  SideBySide(
+    { CoordinateStill("Single squares", Beat(say = "", marks = mapOf("e4" to Mark.KEY, "g6" to Mark.GOOD)), modifier = it) },
+    {
+      CoordinateStill(
+        "A diagonal and an L",
+        Beat(say = "", marks = line((1..8).map { n -> "${'a' + n - 1}$n" }, Mark.GOOD) + line(listOf("f2", "g2", "g3"), Mark.DANGER)),
+        modifier = it,
+      )
+    },
+  )
+}
+
+@Preview(widthDp = 380, heightDp = 640)
+@Composable
+private fun CoordinatesPlayerPreview() = PreviewPage {
+  ClipPlayer(coordinateClip, BoardTheme.WALNUT, Modifier.height(600.dp))
 }
 
 private val skewerClip = Clip(

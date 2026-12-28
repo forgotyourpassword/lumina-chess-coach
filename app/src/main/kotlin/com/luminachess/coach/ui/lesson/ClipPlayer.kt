@@ -75,7 +75,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.luminachess.coach.chess.SquareUtil
 import com.luminachess.coach.coach.Clip
 import com.luminachess.coach.ui.board.BoardFrame
 import com.luminachess.coach.ui.board.ClipFrame
@@ -88,6 +87,7 @@ import com.luminachess.coach.ui.board.attackText
 import com.luminachess.coach.ui.board.defendText
 import com.luminachess.coach.ui.board.describeFrame
 import com.luminachess.coach.ui.board.describePosition
+import com.luminachess.coach.ui.board.railLights
 import com.luminachess.coach.ui.board.scriptFor
 import com.luminachess.coach.ui.board.shadow
 import com.luminachess.coach.ui.theme.BoardTheme
@@ -268,8 +268,7 @@ private fun ClipBoard(
   val measurer = rememberTextMeasurer()
   // The rails light up for the marked squares of the beat on screen.
   val marks = script.frames[current].marks
-  val activeFiles = remember(marks) { marks.entries.associate { SquareUtil.fileOf(it.key) to it.value.shadow() } }
-  val activeRanks = remember(marks) { marks.entries.associate { SquareUtil.rankOf(it.key) to it.value.shadow() } }
+  val lights = remember(marks) { railLights(marks.mapValues { it.value.shadow() }) }
 
   BoardFrame(
     theme = theme,
@@ -278,8 +277,8 @@ private fun ClipBoard(
     framePadding = if (compact) 3.dp else 6.dp,
     showCoordinates = !compact,
     speakCoordinates = false,
-    activeFiles = activeFiles,
-    activeRanks = activeRanks,
+    activeFiles = lights.files,
+    activeRanks = lights.ranks,
     cornerRadius = if (compact) 8.dp else 14.dp,
     elevation = if (compact) 4.dp else 16.dp,
   ) {
