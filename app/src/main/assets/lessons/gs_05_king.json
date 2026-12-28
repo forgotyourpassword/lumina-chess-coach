@@ -1,0 +1,437 @@
+{
+  "id": "gs_05_king",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Your king matters most",
+      "text": "The king is the tall piece with a cross on top. It moves one square at a time. If it is trapped while attacked, you lose.",
+      "art": "l05_king",
+      "alt": "A pale wooden king standing behind three pawns."
+    },
+    {
+      "kind": "clip",
+      "title": "One square in any direction",
+      "text": "The king can go forwards, backwards, sideways or slanted, but only one square. In a corner it has far fewer choices.",
+      "clip": {
+        "fen": "6k1/8/8/8/8/8/1K6/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "The king has squares all around it.",
+            "marks": {
+              "b2": "piece"
+            }
+          },
+          {
+            "say": "Here it can step to 8 of them.",
+            "reach": "b2",
+            "claims": [
+              "reach:b2:8"
+            ]
+          },
+          {
+            "say": "Now it steps into the corner.",
+            "move": "b2a1"
+          },
+          {
+            "say": "Only 3 squares are left.",
+            "reach": "a1",
+            "claims": [
+              "reach:a1:3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Show where this king can go",
+      "text": "Your king stands on the edge of the board. Tap every square it can step to.",
+      "fen": "7k/8/8/8/8/8/8/3K4 w - - 0 1",
+      "answer": {
+        "reach": "d1"
+      },
+      "need": 5,
+      "wrong": "The king moves just one square. Look at the squares touching it.",
+      "done": "Yes. Five squares touch the king when it stands on an edge."
+    },
+    {
+      "kind": "clip",
+      "title": "A king cannot walk into danger",
+      "text": "You may never move your king to a square where a black piece could take it. The game does not allow it.",
+      "clip": {
+        "fen": "5r1k/8/8/8/8/8/4K3/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black rook controls this whole file.",
+            "marks": {
+              "f1": "danger",
+              "f2": "danger",
+              "f3": "danger",
+              "f4": "danger",
+              "f5": "danger",
+              "f6": "danger",
+              "f7": "danger"
+            },
+            "arrows": [
+              "f8f1:danger"
+            ]
+          },
+          {
+            "say": "Your king may not step onto it.",
+            "bump": "e2f2",
+            "marks": {
+              "f1": "danger",
+              "f2": "danger",
+              "f3": "danger",
+              "f4": "danger",
+              "f5": "danger",
+              "f6": "danger",
+              "f7": "danger"
+            }
+          },
+          {
+            "say": "It cannot slip in slanted either.",
+            "bump": "e2f3",
+            "marks": {
+              "f1": "danger",
+              "f2": "danger",
+              "f3": "danger",
+              "f4": "danger",
+              "f5": "danger",
+              "f6": "danger",
+              "f7": "danger"
+            }
+          },
+          {
+            "say": "Green squares are open. Red ones are closed.",
+            "escape": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the safe squares",
+      "text": "A black rook and a black bishop are both watching. Tap every square your king may move to.",
+      "fen": "7k/3r4/7b/8/8/8/4K3/8 w - - 0 1",
+      "answer": {
+        "reach": "e2"
+      },
+      "need": 4,
+      "wrong": "Trace the rook's file and the bishop's diagonal. Your king cannot step onto either.",
+      "done": "Yes. The rook shuts one file, and the bishop shuts one more square."
+    },
+    {
+      "kind": "clip",
+      "title": "Two kings never touch",
+      "text": "A king attacks every square around it. So your king can never step right next to the other king.",
+      "clip": {
+        "fen": "8/8/4k3/8/4K3/8/8/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black king guards these three squares.",
+            "marks": {
+              "d5": "danger",
+              "e5": "danger",
+              "f5": "danger"
+            },
+            "arrows": [
+              "e6e5:danger",
+              "e6d5:danger",
+              "e6f5:danger"
+            ]
+          },
+          {
+            "say": "Your king cannot step up to it.",
+            "bump": "e4e5",
+            "marks": {
+              "d5": "danger",
+              "e5": "danger",
+              "f5": "danger"
+            }
+          },
+          {
+            "say": "Slanting towards it is closed too.",
+            "bump": "e4d5",
+            "marks": {
+              "d5": "danger",
+              "e5": "danger",
+              "f5": "danger"
+            }
+          },
+          {
+            "say": "It has 5 squares left.",
+            "reach": "e4",
+            "claims": [
+              "reach:e4:5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Check means get out now",
+      "text": "An attack on your king is called check. You must deal with it at once. If you cannot, that is checkmate and you lose.",
+      "clip": {
+        "fen": "4r1k1/5ppp/8/8/8/8/3P1PPP/R3K3 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black rook is attacking your king.",
+            "marks": {
+              "e1": "target"
+            },
+            "arrows": [
+              "e8e1:danger"
+            ],
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "Look around the king for a safe square.",
+            "escape": true
+          },
+          {
+            "say": "The king steps off the file and is safe.",
+            "move": "e1f1",
+            "marks": {
+              "f1": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Get your king out of check",
+      "text": "The black rook gives check, and the black bishop is watching too. Find the one safe square.",
+      "drill": {
+        "id": "gs05_d1",
+        "fen": "4r2k/8/7b/8/8/8/5PPP/4KR2 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "e1d1"
+            ],
+            "nudge": {
+              "square": "e1",
+              "text": "Which square next to your king do neither of the black pieces reach?"
+            },
+            "show": {
+              "marks": {
+                "e1": "piece",
+                "d1": "good"
+              },
+              "arrows": [
+                "e1d1:good"
+              ]
+            },
+            "yes": "That is the only way out. The rook and the bishop cover the rest.",
+            "no": "Your king has to leave the rook's file without stepping onto the bishop's diagonal."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Your king can capture too",
+      "text": "The black queen is right beside your king, giving check. Look at whether anything protects her.",
+      "drill": {
+        "id": "gs05_d2",
+        "fen": "6k1/5ppp/8/8/8/8/5qPP/R5K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "g1f2"
+            ],
+            "nudge": {
+              "square": "g1",
+              "text": "No other black piece guards the queen's square. What can your king do?"
+            },
+            "show": {
+              "marks": {
+                "g1": "piece",
+                "f2": "good"
+              },
+              "arrows": [
+                "g1f2:good"
+              ]
+            },
+            "yes": "You won the queen. A king may take any piece next to it that is unprotected.",
+            "no": "Running away lets the queen live. Look at what your king is touching.",
+            "noFor": {
+              "g1h1": "That leaves the black queen on the board. Your king could have taken her."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Pawns keep your king safe",
+      "text": "Early in the game, keep your king at home behind its pawns. Out in the open it can be attacked from all sides.",
+      "left": {
+        "label": "Behind pawns",
+        "good": true,
+        "clip": {
+          "fen": "2q3k1/5ppp/8/8/8/8/5PPP/3Q2K1 b - - 0 1",
+          "beats": [
+            {
+              "say": "Three pawns stand in front of your king.",
+              "marks": {
+                "f2": "good",
+                "g2": "good",
+                "h2": "good"
+              }
+            },
+            {
+              "say": "The black queen has no way to give check.",
+              "marks": {
+                "g1": "good",
+                "c8": "danger"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "In the open",
+        "good": false,
+        "clip": {
+          "fen": "2q3k1/5ppp/8/8/8/4K3/5PPP/3Q4 b - - 0 1",
+          "beats": [
+            {
+              "say": "Here your king has walked out early.",
+              "marks": {
+                "e3": "target",
+                "c8": "danger"
+              }
+            },
+            {
+              "say": "Six different queen moves would give check.",
+              "marks": {
+                "e3": "target"
+              },
+              "arrows": [
+                "c8e8:danger:dashed",
+                "c8e6:danger:dashed",
+                "c8c5:danger:dashed",
+                "c8h3:danger:dashed",
+                "c8c3:danger:dashed",
+                "c8c1:danger:dashed"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Later the king marches forward",
+      "text": "Near the end, with few pieces left, there is little to fear. The king becomes a strong piece, so bring it out.",
+      "clip": {
+        "fen": "8/p6k/8/3p4/3P4/2K5/P7/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black pawn is stuck, with nobody near it.",
+            "marks": {
+              "c3": "piece",
+              "d5": "target"
+            }
+          },
+          {
+            "say": "Your king sets off towards it.",
+            "move": "c3b4"
+          },
+          {
+            "say": "The black king is a long way off.",
+            "move": "h7g6",
+            "grade": "reply"
+          },
+          {
+            "say": "One more step and the pawn is attacked.",
+            "move": "b4c5",
+            "arrows": [
+              "c5d5:good"
+            ]
+          },
+          {
+            "say": "Black cannot get there in time.",
+            "move": "g6f6",
+            "grade": "reply"
+          },
+          {
+            "say": "Your king takes the pawn.",
+            "move": "c5d5",
+            "marks": {
+              "d5": "good"
+            },
+            "claims": [
+              "wins:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Protect your king, then use it",
+      "text": "In your next game, keep the pawns in front of your king where they are for as long as you can.",
+      "points": [
+        {
+          "text": "It moves one square, never into danger.",
+          "clip": {
+            "fen": "5r1k/8/8/8/8/8/4K3/8 w - - 0 1",
+            "beats": [
+              {
+                "say": "That file is closed to it.",
+                "bump": "e2f2",
+                "marks": {
+                  "f1": "danger",
+                  "f2": "danger",
+                  "f3": "danger",
+                  "f4": "danger",
+                  "f5": "danger",
+                  "f6": "danger",
+                  "f7": "danger"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Check has to be answered at once.",
+          "clip": {
+            "fen": "4r1k1/5ppp/8/8/8/8/3P1PPP/R3K3 w - - 0 1",
+            "beats": [
+              {
+                "say": "Step out of the line.",
+                "move": "e1f1",
+                "marks": {
+                  "f1": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Shelter it early and use it late.",
+          "clip": {
+            "fen": "8/p6k/8/3p4/3P4/2K5/P7/8 w - - 0 1",
+            "beats": [
+              {
+                "say": "Few pieces left, so walk forward.",
+                "move": "c3b4",
+                "marks": {
+                  "d5": "target"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

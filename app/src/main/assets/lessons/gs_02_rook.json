@@ -1,0 +1,357 @@
+{
+  "id": "gs_02_rook",
+  "minutes": 4,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "The rook moves in straight lines",
+      "text": "The rook is the tower-shaped piece. You have two, and they start in the corners. A rook slides forwards, backwards or sideways.",
+      "art": "l02_rook",
+      "alt": "A pale wooden rook at the near end of a long straight lane of light across the board."
+    },
+    {
+      "kind": "clip",
+      "title": "An empty board gives 14 squares",
+      "text": "With nothing in the way, a rook can always reach 14 squares. It makes no difference where on the board it stands.",
+      "clip": {
+        "fen": "8/6k1/8/8/3R4/8/6K1/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "It moves along its file or along its rank.",
+            "marks": {
+              "d1": "key",
+              "d2": "key",
+              "d3": "key",
+              "d4": "piece",
+              "d5": "key",
+              "d6": "key",
+              "d7": "key",
+              "d8": "key",
+              "a4": "key",
+              "b4": "key",
+              "c4": "key",
+              "e4": "key",
+              "f4": "key",
+              "g4": "key",
+              "h4": "key"
+            }
+          },
+          {
+            "say": "Count the squares it can reach from here.",
+            "reach": "d4",
+            "claims": [
+              "reach:d4:14"
+            ]
+          },
+          {
+            "say": "Now the rook slides to the edge.",
+            "move": "d4a4"
+          },
+          {
+            "say": "The count is the same from the edge.",
+            "reach": "a4",
+            "claims": [
+              "reach:a4:14"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Show where this rook can go",
+      "text": "Tap six squares this rook can reach in one move.",
+      "fen": "8/6k1/8/8/8/2R5/6K1/8 w - - 0 1",
+      "answer": {
+        "reach": "c3"
+      },
+      "need": 6,
+      "wrong": "A rook moves only in straight lines, along its own rank or its own file.",
+      "done": "Yes. Every one of those squares shares a file or a rank with your rook."
+    },
+    {
+      "kind": "clip",
+      "title": "A rook cannot jump",
+      "text": "The path has to be empty. Your own piece stops the rook, and you can never capture your own side.",
+      "clip": {
+        "fen": "6k1/5ppp/3b4/8/3P4/8/5PPP/3R2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Your own pawn stands on the rook's file.",
+            "marks": {
+              "d1": "piece",
+              "d4": "key"
+            }
+          },
+          {
+            "say": "The rook cannot jump over it.",
+            "bump": "d1d6",
+            "marks": {
+              "d4": "key"
+            }
+          },
+          {
+            "say": "It cannot land on the pawn either.",
+            "bump": "d1d4",
+            "marks": {
+              "d4": "key"
+            }
+          },
+          {
+            "say": "So it has to stop before the pawn.",
+            "reach": "d1",
+            "claims": [
+              "reach:d1:7"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A rook takes by landing there",
+      "text": "To capture, the rook moves onto the enemy piece. That piece leaves the board and the rook takes its square.",
+      "clip": {
+        "fen": "6k1/5ppp/n7/8/8/8/5PPP/R5K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A black knight stands on the rook's file.",
+            "marks": {
+              "a1": "piece",
+              "a6": "target"
+            }
+          },
+          {
+            "say": "The rook cannot go past the knight.",
+            "bump": "a1a8",
+            "marks": {
+              "a6": "target"
+            }
+          },
+          {
+            "say": "But it can stop on top of it.",
+            "move": "a1a6",
+            "marks": {
+              "a6": "good"
+            },
+            "claims": [
+              "wins:3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find what the rook can take",
+      "text": "Tap the two black pieces this rook can take right now.",
+      "fen": "6k1/3n1ppp/5b2/8/nP1R2b1/8/5PPP/6K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "d7",
+          "g4"
+        ]
+      },
+      "need": 2,
+      "wrong": "Follow the rank and the file out from the rook. Stop at the first piece.",
+      "done": "Yes. The others are off its lines, or hidden behind your own pawn."
+    },
+    {
+      "kind": "drill",
+      "title": "Take the piece across the board",
+      "text": "A black rook stands on the same rank as yours. It could take your rook next turn, so take it first.",
+      "drill": {
+        "id": "gs02_d1",
+        "fen": "6k1/pp3ppp/8/8/2r3R1/8/5PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "g4c4"
+            ],
+            "nudge": {
+              "square": "g4",
+              "text": "Look sideways from your rook, along its rank."
+            },
+            "show": {
+              "marks": {
+                "g4": "piece",
+                "c4": "good"
+              },
+              "arrows": [
+                "g4c4:good"
+              ]
+            },
+            "yes": "A rook takes sideways as well as forwards. Nothing can take yours back.",
+            "no": "Look along your rook's rank for the black rook standing on it.",
+            "noFor": {
+              "g4g7": "That takes a pawn, but the black king next to it takes your rook."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "A rook needs room to work",
+      "text": "A file with no pawns on it is called an open file. That is where your rook belongs.",
+      "left": {
+        "label": "Shut in",
+        "good": false,
+        "clip": {
+          "fen": "6k1/pp3pp1/7p/8/8/8/PP3PPP/RN4K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Your own pieces surround this rook.",
+              "marks": {
+                "a1": "piece",
+                "a2": "key",
+                "b1": "key"
+              }
+            },
+            {
+              "say": "It has nowhere to go at all.",
+              "lock": [
+                "a1"
+              ],
+              "reach": "a1",
+              "claims": [
+                "reach:a1:0"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Open file",
+        "good": true,
+        "clip": {
+          "fen": "6k1/pp3pp1/7p/8/8/8/PP3PPP/4R1K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "No pawns stand on the e file.",
+              "marks": {
+                "e1": "piece",
+                "e2": "good",
+                "e3": "good",
+                "e4": "good",
+                "e5": "good",
+                "e6": "good",
+                "e7": "good",
+                "e8": "good"
+              }
+            },
+            {
+              "say": "This rook can reach 12 squares.",
+              "reach": "e1",
+              "claims": [
+                "reach:e1:12"
+              ]
+            },
+            {
+              "say": "It runs deep into Black's side.",
+              "move": "e1e7"
+            },
+            {
+              "say": "Now it attacks two black pawns.",
+              "arrows": [
+                "e7b7:target",
+                "e7f7:target"
+              ],
+              "marks": {
+                "b7": "target",
+                "f7": "target"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Pick the rook with a clear path",
+      "text": "Take the black bishop on b5. You have two rooks, but only one of them can reach it.",
+      "drill": {
+        "id": "gs02_d2",
+        "fen": "3r2k1/5ppp/8/1b5R/8/8/1P3PPP/1R4K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "h5b5"
+            ],
+            "nudge": {
+              "square": "h5",
+              "text": "Follow the line from each rook to the bishop. Which one is empty?"
+            },
+            "show": {
+              "marks": {
+                "h5": "piece",
+                "b5": "good",
+                "b2": "key"
+              },
+              "arrows": [
+                "h5b5:good"
+              ]
+            },
+            "yes": "The rank was clear all the way. Your other rook was stuck behind its own pawn.",
+            "no": "Follow each rook's line to the bishop and look for the clear one.",
+            "noFor": {
+              "h5h7": "That takes a pawn, but the black king next to it takes your rook."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Give your rooks open files",
+      "text": "In your next game, look for a file with no pawns on it and bring a rook there.",
+      "points": [
+        {
+          "text": "Rooks move straight, along files and ranks.",
+          "clip": {
+            "fen": "8/6k1/8/8/3R4/8/6K1/8 w - - 0 1",
+            "beats": [
+              {
+                "say": "Fourteen squares on an empty board.",
+                "reach": "d4",
+                "claims": [
+                  "reach:d4:14"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Anything in the path stops a rook.",
+          "clip": {
+            "fen": "6k1/5ppp/3b4/8/3P4/8/5PPP/3R2K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "No jumping over pieces.",
+                "bump": "d1d6",
+                "marks": {
+                  "d4": "key"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "An open file lets a rook reach far.",
+          "clip": {
+            "fen": "6k1/pp3pp1/7p/8/8/8/PP3PPP/4R1K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Straight into Black's side.",
+                "move": "e1e7",
+                "marks": {
+                  "e7": "good"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

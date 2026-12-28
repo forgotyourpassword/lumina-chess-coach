@@ -1,0 +1,501 @@
+{
+  "id": "gs_01_board",
+  "minutes": 4,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Every square has its own name",
+      "text": "Chess is a game for two players, called White and Black, on 64 squares. Learn how the squares are named and every later lesson gets easier.",
+      "art": "l01_board",
+      "alt": "A close-up of a wooden chessboard with four neighbouring squares glowing amber."
+    },
+    {
+      "kind": "clip",
+      "title": "Letters name the columns",
+      "text": "A column running up the board is called a file. The eight files are lettered a to h, from left to right as White sees it.",
+      "clip": {
+        "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The first column is the a file.",
+            "marks": {
+              "a1": "key",
+              "a2": "key",
+              "a3": "key",
+              "a4": "key",
+              "a5": "key",
+              "a6": "key",
+              "a7": "key",
+              "a8": "key"
+            }
+          },
+          {
+            "say": "The e file is the fifth one along.",
+            "marks": {
+              "e1": "key",
+              "e2": "key",
+              "e3": "key",
+              "e4": "key",
+              "e5": "key",
+              "e6": "key",
+              "e7": "key",
+              "e8": "key"
+            }
+          },
+          {
+            "say": "The h file is the last, on the right.",
+            "marks": {
+              "h1": "key",
+              "h2": "key",
+              "h3": "key",
+              "h4": "key",
+              "h5": "key",
+              "h6": "key",
+              "h7": "key",
+              "h8": "key"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Numbers name the rows",
+      "text": "A row running across the board is called a rank. Ranks are numbered 1 to 8, counting up from White's side.",
+      "clip": {
+        "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Rank 1 is the row nearest White.",
+            "marks": {
+              "a1": "piece",
+              "b1": "piece",
+              "c1": "piece",
+              "d1": "piece",
+              "e1": "piece",
+              "f1": "piece",
+              "g1": "piece",
+              "h1": "piece"
+            }
+          },
+          {
+            "say": "Count upward and you reach rank 4.",
+            "marks": {
+              "a4": "piece",
+              "b4": "piece",
+              "c4": "piece",
+              "d4": "piece",
+              "e4": "piece",
+              "f4": "piece",
+              "g4": "piece",
+              "h4": "piece"
+            }
+          },
+          {
+            "say": "Rank 8 is the far side of the board.",
+            "marks": {
+              "a8": "piece",
+              "b8": "piece",
+              "c8": "piece",
+              "d8": "piece",
+              "e8": "piece",
+              "f8": "piece",
+              "g8": "piece",
+              "h8": "piece"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the c file",
+      "text": "Tap three squares on the c file. The file letters are written under the board.",
+      "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c7",
+          "c8"
+        ]
+      },
+      "need": 3,
+      "wrong": "Find the letter c under the board, then go straight up from it.",
+      "done": "All of those squares are on the c file, so every one of their names starts with c."
+    },
+    {
+      "kind": "clip",
+      "title": "A letter and a number cross",
+      "text": "Every square sits where one file meets one rank. Its name is the file letter first, then the rank number.",
+      "clip": {
+        "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "This is the e file.",
+            "marks": {
+              "e1": "key",
+              "e2": "key",
+              "e3": "key",
+              "e4": "key",
+              "e5": "key",
+              "e6": "key",
+              "e7": "key",
+              "e8": "key"
+            }
+          },
+          {
+            "say": "This is rank 4.",
+            "marks": {
+              "a4": "piece",
+              "b4": "piece",
+              "c4": "piece",
+              "d4": "piece",
+              "e4": "piece",
+              "f4": "piece",
+              "g4": "piece",
+              "h4": "piece"
+            }
+          },
+          {
+            "say": "They cross on one square, called e4.",
+            "marks": {
+              "e1": "key",
+              "e2": "key",
+              "e3": "key",
+              "e4": "good",
+              "e5": "key",
+              "e6": "key",
+              "e7": "key",
+              "e8": "key",
+              "a4": "piece",
+              "b4": "piece",
+              "c4": "piece",
+              "d4": "piece",
+              "f4": "piece",
+              "g4": "piece",
+              "h4": "piece"
+            },
+            "labels": {
+              "e4": "e4"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find these three squares",
+      "text": "Tap a1, h8 and e4. Find the letter under the board first, then count up to the number.",
+      "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "a1",
+          "h8",
+          "e4"
+        ]
+      },
+      "need": 3,
+      "wrong": "Take the letter first, under the board, then the number up the side.",
+      "done": "Well done. The corners a1 and h8 face each other, and e4 is near the middle."
+    },
+    {
+      "kind": "compare",
+      "title": "A square keeps its name",
+      "text": "Black sits on the other side and sees the board turned around. The names do not change, so both players call this square e4.",
+      "left": {
+        "label": "From White's side",
+        "good": true,
+        "clip": {
+          "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "White sees the letters run from a to h.",
+              "marks": {
+                "e4": "good"
+              },
+              "labels": {
+                "e4": "e4"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "From Black's side",
+        "good": true,
+        "clip": {
+          "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+          "view": "black",
+          "beats": [
+            {
+              "say": "For Black the letters run from h to a.",
+              "marks": {
+                "e4": "good"
+              },
+              "labels": {
+                "e4": "e4"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "White always moves first",
+      "text": "Each side starts with 16 pieces on its two nearest ranks. The players then take turns, one move each, and White goes first.",
+      "clip": {
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "beats": [
+          {
+            "say": "White's pieces fill ranks 1 and 2.",
+            "marks": {
+              "a1": "piece",
+              "b1": "piece",
+              "c1": "piece",
+              "d1": "piece",
+              "e1": "piece",
+              "f1": "piece",
+              "g1": "piece",
+              "h1": "piece",
+              "a2": "piece",
+              "b2": "piece",
+              "c2": "piece",
+              "d2": "piece",
+              "e2": "piece",
+              "f2": "piece",
+              "g2": "piece",
+              "h2": "piece"
+            }
+          },
+          {
+            "say": "Black's pieces fill ranks 7 and 8.",
+            "marks": {
+              "a7": "target",
+              "b7": "target",
+              "c7": "target",
+              "d7": "target",
+              "e7": "target",
+              "f7": "target",
+              "g7": "target",
+              "h7": "target",
+              "a8": "target",
+              "b8": "target",
+              "c8": "target",
+              "d8": "target",
+              "e8": "target",
+              "f8": "target",
+              "g8": "target",
+              "h8": "target"
+            }
+          },
+          {
+            "say": "Each player has a light corner square on the right.",
+            "marks": {
+              "h1": "key",
+              "a8": "key"
+            }
+          },
+          {
+            "say": "A piece cannot move onto its own side.",
+            "bump": "d1d2",
+            "marks": {
+              "d1": "piece",
+              "d2": "danger"
+            }
+          },
+          {
+            "say": "White makes the first move.",
+            "move": "e2e4",
+            "marks": {
+              "e4": "good"
+            }
+          },
+          {
+            "say": "Then it is Black's turn.",
+            "move": "e7e5",
+            "grade": "reply",
+            "marks": {
+              "e5": "target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Pieces do more in the middle",
+      "text": "The four middle squares, marked in amber, are the centre. The horse-shaped knight can reach 8 squares from there, but only 2 from a corner.",
+      "left": {
+        "label": "In the centre",
+        "good": true,
+        "clip": {
+          "fen": "6k1/8/8/8/4N3/8/8/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Here are the four centre squares.",
+              "marks": {
+                "d4": "key",
+                "d5": "key",
+                "e4": "key",
+                "e5": "key"
+              }
+            },
+            {
+              "say": "From the centre this knight reaches 8 squares.",
+              "marks": {
+                "d4": "key",
+                "d5": "key",
+                "e4": "key",
+                "e5": "key"
+              },
+              "reach": "e4",
+              "claims": [
+                "reach:e4:8"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "In the corner",
+        "good": false,
+        "clip": {
+          "fen": "6k1/8/8/8/8/8/8/N5K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The same knight now starts in the corner.",
+              "marks": {
+                "d4": "key",
+                "d5": "key",
+                "e4": "key",
+                "e5": "key",
+                "a1": "piece"
+              }
+            },
+            {
+              "say": "From the corner it reaches only 2 squares.",
+              "marks": {
+                "d4": "key",
+                "d5": "key",
+                "e4": "key",
+                "e5": "key"
+              },
+              "reach": "a1",
+              "claims": [
+                "reach:a1:2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Take a piece in the centre",
+      "text": "Tap your knight, then the black rook on d5. When you move onto an enemy piece, it leaves the board. That is a capture.",
+      "drill": {
+        "id": "gs01_d1",
+        "fen": "6k1/5ppp/8/3r4/8/2N5/5PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c3d5"
+            ],
+            "nudge": {
+              "square": "c3",
+              "text": "Tap your knight, the horse. Then look for the black piece in the middle."
+            },
+            "show": {
+              "marks": {
+                "c3": "piece",
+                "d5": "good"
+              },
+              "arrows": [
+                "c3d5:good"
+              ]
+            },
+            "yes": "You captured it. Black has a piece fewer and your knight now stands in the centre.",
+            "no": "Move your knight onto the square where the black rook stands."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "You can name any square",
+      "text": "Next time you see a chessboard, pick any square and say its name out loud, letter first.",
+      "points": [
+        {
+          "text": "A letter for the file, then a number for the rank.",
+          "clip": {
+            "fen": "6k1/8/8/8/8/8/8/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Here the two meet on e4.",
+                "marks": {
+                  "e1": "key",
+                  "e2": "key",
+                  "e3": "key",
+                  "e4": "good",
+                  "e5": "key",
+                  "e6": "key",
+                  "e7": "key",
+                  "e8": "key",
+                  "a4": "piece",
+                  "b4": "piece",
+                  "c4": "piece",
+                  "d4": "piece",
+                  "f4": "piece",
+                  "g4": "piece",
+                  "h4": "piece"
+                },
+                "labels": {
+                  "e4": "e4"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "White sits at the bottom and moves first.",
+          "clip": {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "beats": [
+              {
+                "say": "White starts the game.",
+                "move": "e2e4",
+                "marks": {
+                  "e4": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "The centre gives your pieces the most room.",
+          "clip": {
+            "fen": "6k1/8/8/8/4N3/8/8/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Eight squares from the middle.",
+                "marks": {
+                  "d4": "key",
+                  "d5": "key",
+                  "e4": "key",
+                  "e5": "key"
+                },
+                "reach": "e4"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

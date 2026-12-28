@@ -1,0 +1,520 @@
+{
+  "id": "gs_03_bishop",
+  "minutes": 4,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Bishops move on diagonals",
+      "text": "The bishop is the tall piece with a slit in its top. It slides along diagonals, the slanted lines of squares that touch at their corners.",
+      "art": "l03_bishop",
+      "alt": "A pale wooden bishop with a green beam of light running along a diagonal of dark squares."
+    },
+    {
+      "kind": "clip",
+      "title": "The middle gives a bishop more",
+      "text": "A bishop in the middle looks along two long diagonals. In the corner it has only one.",
+      "clip": {
+        "fen": "4k3/8/8/8/3B4/8/7K/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "Its two diagonals cross where it stands.",
+            "marks": {
+              "a1": "key",
+              "b2": "key",
+              "c3": "key",
+              "e5": "key",
+              "f6": "key",
+              "g7": "key",
+              "h8": "key",
+              "a7": "key",
+              "b6": "key",
+              "c5": "key",
+              "e3": "key",
+              "f2": "key",
+              "g1": "key",
+              "d4": "piece"
+            }
+          },
+          {
+            "say": "From here the bishop reaches 13 squares.",
+            "reach": "d4",
+            "claims": [
+              "reach:d4:13"
+            ]
+          },
+          {
+            "say": "Now it slides to the corner.",
+            "move": "d4a1"
+          },
+          {
+            "say": "From the corner it reaches only 7.",
+            "reach": "a1",
+            "claims": [
+              "reach:a1:7"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Show where this bishop can go",
+      "text": "Tap five squares this bishop can reach in one move.",
+      "fen": "7k/8/8/8/2B5/8/8/4K3 w - - 0 1",
+      "answer": {
+        "reach": "c4"
+      },
+      "need": 5,
+      "wrong": "A bishop only goes slanted. Follow the squares that touch corner to corner.",
+      "done": "Yes. All of those squares are on a diagonal through your bishop."
+    },
+    {
+      "kind": "clip",
+      "title": "A bishop never changes colour",
+      "text": "Squares that touch at their corners share a colour. A bishop that starts on a dark square stays on dark squares all game.",
+      "clip": {
+        "fen": "6k1/8/8/8/8/8/8/2B1K3 w - - 0 1",
+        "beats": [
+          {
+            "say": "This bishop starts on a dark square.",
+            "marks": {
+              "a1": "key",
+              "a3": "key",
+              "a5": "key",
+              "a7": "key",
+              "b2": "key",
+              "b4": "key",
+              "b6": "key",
+              "b8": "key",
+              "c1": "key",
+              "c3": "key",
+              "c5": "key",
+              "c7": "key",
+              "d2": "key",
+              "d4": "key",
+              "d6": "key",
+              "d8": "key",
+              "e1": "key",
+              "e3": "key",
+              "e5": "key",
+              "e7": "key",
+              "f2": "key",
+              "f4": "key",
+              "f6": "key",
+              "f8": "key",
+              "g1": "key",
+              "g3": "key",
+              "g5": "key",
+              "g7": "key",
+              "h2": "key",
+              "h4": "key",
+              "h6": "key",
+              "h8": "key"
+            }
+          },
+          {
+            "say": "It moves, and lands on a dark square.",
+            "move": "c1e3",
+            "marks": {
+              "a1": "key",
+              "a3": "key",
+              "a5": "key",
+              "a7": "key",
+              "b2": "key",
+              "b4": "key",
+              "b6": "key",
+              "b8": "key",
+              "c1": "key",
+              "c3": "key",
+              "c5": "key",
+              "c7": "key",
+              "d2": "key",
+              "d4": "key",
+              "d6": "key",
+              "d8": "key",
+              "e1": "key",
+              "e3": "key",
+              "e5": "key",
+              "e7": "key",
+              "f2": "key",
+              "f4": "key",
+              "f6": "key",
+              "f8": "key",
+              "g1": "key",
+              "g3": "key",
+              "g5": "key",
+              "g7": "key",
+              "h2": "key",
+              "h4": "key",
+              "h6": "key",
+              "h8": "key"
+            }
+          },
+          {
+            "say": "Black takes a turn.",
+            "move": "g8f7",
+            "grade": "reply",
+            "marks": {
+              "a1": "key",
+              "a3": "key",
+              "a5": "key",
+              "a7": "key",
+              "b2": "key",
+              "b4": "key",
+              "b6": "key",
+              "b8": "key",
+              "c1": "key",
+              "c3": "key",
+              "c5": "key",
+              "c7": "key",
+              "d2": "key",
+              "d4": "key",
+              "d6": "key",
+              "d8": "key",
+              "e1": "key",
+              "e3": "key",
+              "e5": "key",
+              "e7": "key",
+              "f2": "key",
+              "f4": "key",
+              "f6": "key",
+              "f8": "key",
+              "g1": "key",
+              "g3": "key",
+              "g5": "key",
+              "g7": "key",
+              "h2": "key",
+              "h4": "key",
+              "h6": "key",
+              "h8": "key"
+            }
+          },
+          {
+            "say": "It moves again, still on dark.",
+            "move": "e3b6",
+            "marks": {
+              "a1": "key",
+              "a3": "key",
+              "a5": "key",
+              "a7": "key",
+              "b2": "key",
+              "b4": "key",
+              "b6": "key",
+              "b8": "key",
+              "c1": "key",
+              "c3": "key",
+              "c5": "key",
+              "c7": "key",
+              "d2": "key",
+              "d4": "key",
+              "d6": "key",
+              "d8": "key",
+              "e1": "key",
+              "e3": "key",
+              "e5": "key",
+              "e7": "key",
+              "f2": "key",
+              "f4": "key",
+              "f6": "key",
+              "f8": "key",
+              "g1": "key",
+              "g3": "key",
+              "g5": "key",
+              "g7": "key",
+              "h2": "key",
+              "h4": "key",
+              "h6": "key",
+              "h8": "key"
+            }
+          },
+          {
+            "say": "Every square it can reach is dark.",
+            "reach": "b6"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Which pieces share its colour?",
+      "text": "This bishop stands on a light square. Tap the two black pieces that stand on its colour.",
+      "fen": "7k/1r6/4nr2/8/3n4/8/8/4KB2 w - - 0 1",
+      "answer": {
+        "squares": [
+          "b7",
+          "e6"
+        ]
+      },
+      "need": 2,
+      "wrong": "Look at the square under each piece. It has to be light, like the bishop's.",
+      "done": "Yes. The other two stand on dark squares, so this bishop can never take them there."
+    },
+    {
+      "kind": "clip",
+      "title": "A bishop cannot jump",
+      "text": "Like the rook, a bishop stops when something is in the way. It can never capture your own piece.",
+      "clip": {
+        "fen": "6k1/5ppp/1n6/8/3P4/8/5BPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Your pawn sits between the bishop and a knight.",
+            "marks": {
+              "f2": "piece",
+              "d4": "key",
+              "b6": "target"
+            }
+          },
+          {
+            "say": "The bishop cannot jump over the pawn.",
+            "bump": "f2b6",
+            "marks": {
+              "d4": "key"
+            }
+          },
+          {
+            "say": "It cannot land on the pawn either.",
+            "bump": "f2d4",
+            "marks": {
+              "d4": "key"
+            }
+          },
+          {
+            "say": "Only these squares are left to it.",
+            "reach": "f2",
+            "claims": [
+              "reach:f2:4"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Take the rook from far away",
+      "text": "A bishop can capture from right across the board. Find what yours can take.",
+      "drill": {
+        "id": "gs03_d1",
+        "fen": "6k1/pr3ppp/8/8/8/8/P4PBP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "g2b7"
+            ],
+            "nudge": {
+              "square": "g2",
+              "text": "Follow your bishop's long diagonal towards the other side."
+            },
+            "show": {
+              "marks": {
+                "g2": "piece",
+                "b7": "good"
+              },
+              "arrows": [
+                "g2b7:good"
+              ]
+            },
+            "yes": "You took a rook from five squares away. Nothing can take your bishop back.",
+            "no": "Stay on the slanted line from your bishop and see which black piece stands there."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Pawns can shut a bishop in",
+      "text": "Your own pawns can stand right where the bishop needs to go. Move one aside and a diagonal opens.",
+      "left": {
+        "label": "Shut in",
+        "good": false,
+        "clip": {
+          "fen": "6k1/pp3ppp/8/8/8/8/1P1P1PPP/2B3K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Two of your pawns block both diagonals.",
+              "marks": {
+                "c1": "piece",
+                "b2": "key",
+                "d2": "key"
+              }
+            },
+            {
+              "say": "This bishop has no move at all.",
+              "lock": [
+                "c1"
+              ],
+              "reach": "c1",
+              "claims": [
+                "reach:c1:0"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Road open",
+        "good": true,
+        "clip": {
+          "fen": "6k1/pp3ppp/8/8/8/8/1P1P1PPP/2B3K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "One pawn steps out of the way.",
+              "move": "d2d3",
+              "marks": {
+                "d3": "good"
+              }
+            },
+            {
+              "say": "Now the bishop can reach 5 squares.",
+              "reach": "c1",
+              "claims": [
+                "reach:c1:5"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "A bishop takes backwards too",
+      "text": "A black knight has come deep into your side. Look back towards your own pawns.",
+      "drill": {
+        "id": "gs03_d2",
+        "fen": "6k1/1p3p1p/5Bp1/8/P7/8/1n3PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "f6b2"
+            ],
+            "nudge": {
+              "square": "f6",
+              "text": "Diagonals run down the board as well as up it."
+            },
+            "show": {
+              "marks": {
+                "f6": "piece",
+                "b2": "good"
+              },
+              "arrows": [
+                "f6b2:good"
+              ]
+            },
+            "yes": "Backwards counts. It is easy to forget, and your opponent may forget it too.",
+            "no": "Follow the diagonal from your bishop down towards your own side."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Two bishops cover both colours",
+      "text": "You start with one bishop on light squares and one on dark. Together they can get to every square, so look after both.",
+      "clip": {
+        "fen": "6k1/8/8/8/8/3BB3/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "One stands on light, the other on dark.",
+            "labels": {
+              "d3": "Light",
+              "e3": "Dark"
+            }
+          },
+          {
+            "say": "This one works only on light squares.",
+            "reach": "d3"
+          },
+          {
+            "say": "Its partner looks after the dark ones.",
+            "reach": "e3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Give your bishops open diagonals",
+      "text": "In your next game, move a pawn early so a bishop has a diagonal to come out on.",
+      "points": [
+        {
+          "text": "Bishops move only along diagonals.",
+          "clip": {
+            "fen": "4k3/8/8/8/3B4/8/7K/8 w - - 0 1",
+            "beats": [
+              {
+                "say": "Slanted lines, any distance.",
+                "reach": "d4",
+                "claims": [
+                  "reach:d4:13"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Each bishop keeps to one colour.",
+          "clip": {
+            "fen": "6k1/8/8/8/8/8/8/2B1K3 w - - 0 1",
+            "beats": [
+              {
+                "say": "Dark square bishops stay on dark.",
+                "marks": {
+                  "a1": "key",
+                  "a3": "key",
+                  "a5": "key",
+                  "a7": "key",
+                  "b2": "key",
+                  "b4": "key",
+                  "b6": "key",
+                  "b8": "key",
+                  "c1": "key",
+                  "c3": "key",
+                  "c5": "key",
+                  "c7": "key",
+                  "d2": "key",
+                  "d4": "key",
+                  "d6": "key",
+                  "d8": "key",
+                  "e1": "key",
+                  "e3": "key",
+                  "e5": "key",
+                  "e7": "key",
+                  "f2": "key",
+                  "f4": "key",
+                  "f6": "key",
+                  "f8": "key",
+                  "g1": "key",
+                  "g3": "key",
+                  "g5": "key",
+                  "g7": "key",
+                  "h2": "key",
+                  "h4": "key",
+                  "h6": "key",
+                  "h8": "key"
+                },
+                "reach": "c1"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Move pawns out of the bishop's way.",
+          "clip": {
+            "fen": "6k1/pp3ppp/8/8/8/8/1P1P1PPP/2B3K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "One pawn step opens the road.",
+                "move": "d2d3",
+                "marks": {
+                  "d3": "good"
+                },
+                "arrows": [
+                  "c1h6:good"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
