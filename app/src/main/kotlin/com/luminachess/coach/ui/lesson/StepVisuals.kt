@@ -213,10 +213,12 @@ private fun RecapBoards(step: RecapStep, theme: BoardTheme, modifier: Modifier) 
     val gap = 10.dp
     if (maxWidth >= 480.dp && maxWidth > maxHeight * 1.1f) {
       val board = minOf((maxWidth - gap * (count - 1)) / count, maxHeight * 0.7f)
+      // No taller than its columns, so it sits in the middle; the columns hang from one line, so the boards are
+      // level however the texts under them wrap.
       Row(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(gap),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
       ) {
         step.points.forEach { point ->
           Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
