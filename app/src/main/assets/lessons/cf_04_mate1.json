@@ -1,0 +1,400 @@
+{
+  "id": "cf_04_mate1",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Checkmate ends the game",
+      "text": "Checkmate, or mate, is check with no way out. The king cannot step away, and nobody can take or block the attacker.",
+      "art": "l11_checkmate",
+      "alt": "A dark king lies on its side in front of a standing pale queen."
+    },
+    {
+      "kind": "clip",
+      "title": "Every square closed means mate",
+      "text": "The pawns that protected this king now trap him. This is called a back-rank mate: the back rank is the king's home row.",
+      "clip": {
+        "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Three pawns stand right in front of the black king.",
+            "marks": {
+              "g8": "target",
+              "f7": "key",
+              "g7": "key",
+              "h7": "key"
+            }
+          },
+          {
+            "say": "The rook checks him along the back row.",
+            "move": "e1e8",
+            "ray": "e8g8",
+            "claims": [
+              "check",
+              "mate"
+            ]
+          },
+          {
+            "say": "No square is open. Nothing can take or block the rook.",
+            "escape": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "One open square saves the king",
+      "text": "Same rook, same check. One black pawn has stepped forward, and that is the whole difference.",
+      "left": {
+        "label": "No way out",
+        "good": true,
+        "clip": {
+          "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The pawns are all at home.",
+              "marks": {
+                "h7": "key"
+              }
+            },
+            {
+              "say": "Check, and every square is closed. Mate.",
+              "move": "e1e8",
+              "escape": true,
+              "claims": [
+                "mate"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "One square open",
+        "good": false,
+        "clip": {
+          "fen": "6k1/5pp1/7p/8/8/8/5PPP/4R1K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "This pawn has left a gap behind it.",
+              "marks": {
+                "h6": "key",
+                "h7": "good"
+              }
+            },
+            {
+              "say": "Check again, but one square stays open.",
+              "move": "e1e8",
+              "escape": true,
+              "claims": [
+                "check"
+              ]
+            },
+            {
+              "say": "The king walks out. No mate.",
+              "move": "g8h7",
+              "grade": "reply",
+              "marks": {
+                "h7": "good"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the king's way out",
+      "text": "The white rook gives check. Tap the only square where the black king can go.",
+      "fen": "4R1k1/6pp/5p2/8/8/8/5PPP/6K1 b - - 0 1",
+      "answer": {
+        "squares": [
+          "f7"
+        ]
+      },
+      "need": 1,
+      "wrong": "Check two things: is one of Black's own pieces there, and can the rook reach it?",
+      "done": "That square is open, so this check is not mate."
+    },
+    {
+      "kind": "drill",
+      "title": "Mate on the back rank",
+      "text": "Black's king is stuck behind three pawns. Give checkmate in one move.",
+      "drill": {
+        "id": "cf04_d1",
+        "fen": "6k1/pp3ppp/2p5/8/8/8/PP3PPP/3R2K1 w - - 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "d1d8"
+            ],
+            "nudge": {
+              "square": "d1",
+              "text": "Which row can the king not get off?"
+            },
+            "show": {
+              "marks": {
+                "d1": "piece",
+                "d8": "good"
+              },
+              "arrows": [
+                "d1d8:good"
+              ]
+            },
+            "yes": "Checkmate. The king's own pawns shut every way out.",
+            "no": "That is not mate. Check the king on his own home row."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "The queen needs a helper",
+      "text": "A queen right next to the king shuts almost every square. She must be guarded, or the king simply takes her.",
+      "clip": {
+        "fen": "5rk1/1b3ppp/1n6/8/6Q1/8/1B3PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The bishop aims at this pawn from far away.",
+            "marks": {
+              "b2": "piece",
+              "g7": "key"
+            },
+            "arrows": [
+              "b2g7:key"
+            ]
+          },
+          {
+            "say": "The queen takes it, right beside the king.",
+            "move": "g4g7",
+            "claims": [
+              "check",
+              "mate",
+              "guarded:g7"
+            ]
+          },
+          {
+            "say": "The king cannot take her, because the bishop guards her.",
+            "ray": "b2g7",
+            "marks": {
+              "g7": "good"
+            }
+          },
+          {
+            "say": "And every other square is closed.",
+            "escape": true
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "A queen with no guard gets taken",
+      "text": "Look for your helper before the queen lands. Without one, the same move gives your queen away.",
+      "left": {
+        "label": "Bishop guards her",
+        "good": true,
+        "clip": {
+          "fen": "5rk1/1b3ppp/1n6/8/6Q1/8/1B3PPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The bishop looks at the landing square.",
+              "arrows": [
+                "b2g7:good"
+              ]
+            },
+            {
+              "say": "Checkmate.",
+              "move": "g4g7",
+              "ray": "b2g7",
+              "claims": [
+                "mate"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Nothing guards her",
+        "good": false,
+        "clip": {
+          "fen": "5rk1/1b3ppp/1n6/8/6Q1/8/5PPP/2B3K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The bishop looks somewhere else.",
+              "marks": {
+                "c1": "piece",
+                "g7": "danger"
+              }
+            },
+            {
+              "say": "The queen lands there anyway.",
+              "move": "g4g7",
+              "grade": "mistake",
+              "claims": [
+                "check"
+              ]
+            },
+            {
+              "say": "The king takes her.",
+              "move": "g8g7",
+              "grade": "reply",
+              "marks": {
+                "g7": "danger"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Mate with queen and knight",
+      "text": "Find the square next to the king where your knight guards the queen. Give checkmate.",
+      "drill": {
+        "id": "cf04_d2",
+        "fen": "r4rk1/pp3pp1/8/6N1/8/3Q4/PP3PPP/6K1 w - - 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "d3h7"
+            ],
+            "nudge": {
+              "square": "d3",
+              "text": "Which square beside the king does your knight already guard?"
+            },
+            "show": {
+              "marks": {
+                "g5": "piece",
+                "h7": "good"
+              },
+              "arrows": [
+                "d3h7:good",
+                "g5h7:piece"
+              ]
+            },
+            "yes": "Checkmate. The knight guards your queen, so the king cannot take her.",
+            "no": "That is not mate. Put the queen next to the king, on a square your knight guards.",
+            "noFor": {
+              "d3d8": "That is not check, and a black piece can simply take your queen."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A king can be smothered",
+      "text": "A knight's check cannot be blocked. If the king is boxed in by his own pieces, one jump can end it. This is a smothered mate.",
+      "clip": {
+        "fen": "6rk/pp4pp/8/6N1/8/8/PP3PPP/5RK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A rook and two pawns surround the black king.",
+            "marks": {
+              "g8": "key",
+              "g7": "key",
+              "h7": "key",
+              "h8": "target"
+            }
+          },
+          {
+            "say": "The knight jumps in and gives check.",
+            "move": "g5f7",
+            "claims": [
+              "check",
+              "mate"
+            ]
+          },
+          {
+            "say": "No free square, and nothing can take the knight.",
+            "escape": true,
+            "marks": {
+              "f7": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Smother the king yourself",
+      "text": "Black's king sits in the other corner, walled in by his own pieces. One knight jump ends the game.",
+      "drill": {
+        "id": "cf04_d3",
+        "fen": "kr6/pp3ppp/8/1N6/8/8/PP3PPP/2R3K1 w - - 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "b5c7"
+            ],
+            "nudge": {
+              "square": "b5",
+              "text": "Which knight jump attacks the corner?"
+            },
+            "show": {
+              "marks": {
+                "b5": "piece",
+                "c7": "good",
+                "a8": "target"
+              },
+              "arrows": [
+                "b5c7:good"
+              ]
+            },
+            "yes": "Checkmate. His own rook and pawns left him nowhere to go.",
+            "no": "That is not mate. Look for a knight jump that gives check."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Count the squares before you check",
+      "text": "In your next game, look at the enemy king. Which squares are already closed? Then try each check you have.",
+      "points": [
+        {
+          "text": "A king behind his pawns can be mated along the back row.",
+          "clip": {
+            "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Back-rank mate.",
+                "move": "e1e8",
+                "escape": true
+              }
+            ]
+          }
+        },
+        {
+          "text": "A queen beside the king needs a guard.",
+          "clip": {
+            "fen": "5rk1/1b3ppp/1n6/8/6Q1/8/1B3PPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Queen with a helper.",
+                "move": "g4g7",
+                "ray": "b2g7"
+              }
+            ]
+          }
+        },
+        {
+          "text": "His own pieces can trap him for your knight.",
+          "clip": {
+            "fen": "6rk/pp4pp/8/6N1/8/8/PP3PPP/5RK1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Smothered mate.",
+                "move": "g5f7",
+                "escape": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
