@@ -13,8 +13,15 @@
       "kind": "scale",
       "title": "One extra rook, with everything still on",
       "text": "You have a whole rook more, not counting pawns. But their queen is still on the board, and a queen can cause a lot of trouble.",
-      "left": ["Q", "R", "R"],
-      "right": ["q", "r"],
+      "left": [
+        "Q",
+        "R",
+        "R"
+      ],
+      "right": [
+        "q",
+        "r"
+      ],
       "leftLabel": "You",
       "rightLabel": "Black"
     },
@@ -22,8 +29,13 @@
       "kind": "scale",
       "title": "The same lead now counts for more",
       "text": "Swap queens, one for one. You are still five points ahead, but now you have twice as much as they do.",
-      "left": ["R", "R"],
-      "right": ["r"],
+      "left": [
+        "R",
+        "R"
+      ],
+      "right": [
+        "r"
+      ],
       "leftLabel": "You",
       "rightLabel": "Black"
     },

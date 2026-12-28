@@ -21,8 +21,8 @@
         "P",
         "P"
       ],
-      "leftLabel": "9 points",
-      "rightLabel": "3 points"
+      "leftLabel": "One queen",
+      "rightLabel": "Three pawns"
     },
     {
       "kind": "tap",
@@ -49,8 +49,8 @@
       "right": [
         "B"
       ],
-      "leftLabel": "5 points",
-      "rightLabel": "3 points"
+      "leftLabel": "One rook",
+      "rightLabel": "One bishop"
     },
     {
       "kind": "clip",

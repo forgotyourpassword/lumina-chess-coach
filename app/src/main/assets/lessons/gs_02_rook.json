@@ -228,7 +228,7 @@
           "fen": "6k1/pp3pp1/7p/8/8/8/PP3PPP/4R1K1 w - - 0 1",
           "beats": [
             {
-              "say": "No pawns stand on the e file.",
+              "say": "No pawns stand on the e-file.",
               "marks": {
                 "e1": "piece",
                 "e2": "good",

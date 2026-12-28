@@ -409,7 +409,7 @@
     {
       "kind": "recap",
       "title": "Climb with rooks, box with the queen",
-      "text": "Practise the ladder first, since it needs no help from your king. Then try the queen, counting their squares each move.",
+      "text": "Practice the ladder first, since it needs no help from your king. Then try the queen, counting their squares each move.",
       "points": [
         {
           "text": "One rook holds a row, the other checks.",
