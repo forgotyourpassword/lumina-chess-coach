@@ -40,10 +40,14 @@ TEXT_MOVE = re.compile(
     r"(?:[kqrbn](?:[a-h][1-8]|[a-h]|[1-8])?x?|[a-h]x)?[a-h][1-8](?:=?[qrbn])?)\b",
     re.IGNORECASE | re.ASCII,
 )
+PIECE_WORD = r"(pawn|knight|bishop|rook|queen|king)"
+PIECE_COLOR = r"(?:(white|black)\s+)?"
 TEXT_PIECE = re.compile(
-    r"\b(?:(white|black)\s+)?(pawn|knight|bishop|rook|queen|king)\s+on\s+([a-h][1-8])\b",
-    re.IGNORECASE | re.ASCII,
+    rf"\b(?:{PIECE_COLOR}{PIECE_WORD}\s+(?:on|at)\s+([a-h][1-8])|"
+    rf"([a-h][1-8])\s+{PIECE_COLOR}{PIECE_WORD})\b",
+    re.ASCII,
 )
+HYPOTHETICAL_PIECE = re.compile(r"\b(?:would|could)\b[^.!?;]*\b(?:a|an)\s+$")
 UCI = re.compile(r"[a-h][1-8][a-h][1-8][qrbn]?")
 PIECE_VALUES = dict(zip(range(1, 7), (1, 3, 3, 5, 9, 0)))
 
@@ -97,6 +101,12 @@ def exchange(board, move):
 
 def best_capture(board):
     return max(0, max((exchange(board, move) for move in board.generate_legal_captures()), default=0))
+
+
+def capture_square(board, move):
+    if board.is_en_passant(move):
+        return move.to_square + (-8 if board.turn == chess.WHITE else 8)
+    return move.to_square
 
 
 def material_gain(board, start, side):
@@ -249,6 +259,17 @@ class EngineCheck:
     implicit_moves: frozenset = frozenset()
 
 
+@dataclass(frozen=True)
+class WinCheck:
+    where: str
+    board: chess.Board
+    claim: str
+    target: int
+    learner: chess.Color
+    starting_balance: int
+    capturers: frozenset
+
+
 class Lesson:
     def __init__(self, path, problems, drill_ids, engine_checks):
         self.path = path
@@ -348,20 +369,31 @@ class Lesson:
             self.error(f"invalid FEN position ({board.status().name})")
         return None
 
-    def board_text(self, value, visible, positions, field):
+    def board_text(self, value, visible, positions, field, *, hypothetical=False):
         if not positions:
             return
         names = {square for match in TEXT_MOVE.findall(value)
                  for square in SQUARE.findall(match.lower())}
-        for name in sorted(names - {chess.square_name(square) for square in visible}):
-            self.error(f"{field} names {name}, which is not shown on the board")
-        for color, kind, name in TEXT_PIECE.findall(value.lower()):
+        shown = {chess.square_name(square) for square in visible}
+        text = value.lower()
+        for match in TEXT_PIECE.finditer(text):
+            color, kind, name, square_first, color_after, kind_after = match.groups()
+            if square_first:
+                color, kind, name = color_after, kind_after, square_first
             square = chess.parse_square(name)
-            if not any(board.piece_type_at(square) == chess.PIECE_NAMES.index(kind)
-                       and (not color or board.color_at(square) == (color == "white"))
-                       for board in positions):
+            piece_type = chess.PIECE_NAMES.index(kind)
+            colors = (color == "white",) if color else (chess.WHITE, chess.BLACK)
+            if any(square in board.pieces(piece_type, side) for board in positions for side in colors):
+                continue
+            if (hypothetical and HYPOTHETICAL_PIECE.search(text[:match.start()])
+                    and any(square in reach(board, source) for board in positions for side in colors
+                            for source in board.pieces(piece_type, side))):
+                shown.add(name)
+            else:
                 description = " ".join(filter(None, (color, kind, "on", name)))
                 self.error(f"{field} names a {description}, which is not shown on the board")
+        for name in sorted(names - shown):
+            self.error(f"{field} names {name}, which is not shown on the board")
 
     def mark_map(self, obj, key):
         table = self.typed(obj, key, dict)
@@ -524,10 +556,27 @@ class Lesson:
         self.detail = detail
         learner = next((before.turn for before, _, grade, _ in self.clip_moves[first_move:] if grade == "good"),
                        view == "white")
+        if not win_claims:
+            return visible, positions
+        capturers = set()
+        capture_positions = {start.ply(): frozenset()}
+        for before, after in zip(positions, positions[1:]):
+            move = after.peek()
+            if before.turn == learner:
+                if move.from_square in capturers or before.is_capture(move):
+                    capturers.discard(move.from_square)
+                    capturers.add(move.to_square)
+            elif before.is_capture(move):
+                capturers.discard(capture_square(before, move))
+            capture_positions[after.ply()] = frozenset(capturers)
+        starting_balance = material(start, learner)
         for where, after, claim, target in win_claims:
             gain = material_gain(after, start, learner)
             if gain < target:
                 self.problems.append(f"{where}: claim fails: {claim} (net material gain is {gain})")
+            elif capture_positions[after.ply()] and not after.is_game_over():
+                self.engine_checks.append(WinCheck(where, after, claim, target, learner,
+                                                   starting_balance, capture_positions[after.ply()]))
         return visible, positions
 
     def tap(self, step):
@@ -574,7 +623,7 @@ class Lesson:
             self.error("need must be at least 1")
         visible.update(answers)
         for key, value in feedback.items():
-            self.board_text(value, visible, positions, key)
+            self.board_text(value, visible, positions, key, hypothetical=True)
         return visible, positions
 
     def drill(self, data):
@@ -692,7 +741,7 @@ class Lesson:
                 visible.update(chess.scan_forward(continuation.occupied))
                 next_positions[continuation.fen()] = continuation
         for field, value in feedback:
-            self.board_text(value, visible, ply_positions, field)
+            self.board_text(value, visible, ply_positions, field, hypothetical=field == "nudge.text")
         shown.extend(ply_positions)
         return list(next_positions.values()), visible
 
@@ -749,7 +798,7 @@ class Lesson:
                         squares, boards = self.clip(point["clip"])
                         self.board_text(point_text, squares, boards, "text")
         self.detail = ""
-        self.board_text(body, visible, positions, "text")
+        self.board_text(body, visible, positions, "text", hypothetical=kind == "tap")
         self.check_clip_mates()
         return kind
 
@@ -885,6 +934,61 @@ class PositionAnalysis:
     def immediate_material(self, move):
         return material_gain(after_move(self.board, move), self.board, self.board.turn)
 
+    def reply_exchange_issue(self, move):
+        loss = -self.immediate_material(move)
+        if loss < 2:
+            return None
+        # Prefer showing a safer move with the same piece.
+        roots = sorted(self.board.legal_moves, key=lambda root: root.from_square != move.from_square)
+        alternative = next((root for root in roots
+                            if root != move and self.immediate_material(root) > -2), None)
+        if alternative is not None:
+            return (f"reply move {self.board.san(move)} is worse than {self.board.san(alternative)} "
+                    f"(loses {loss} material point(s) immediately)")
+        return None
+
+    def win_issue(self, check, seconds):
+        board = self.board.copy(stack=False)
+        capturers = set(check.capturers)
+        lost_capturer = False
+        quiet_plies = 0
+        for ply, move in enumerate(self.lines(seconds)[0]["pv"][:10], 1):
+            capture = board.is_capture(move)
+            if board.turn == check.learner and move.from_square in capturers:
+                capturers.remove(move.from_square)
+                capturers.add(move.to_square)
+            elif board.turn != check.learner and capture and capture_square(board, move) in capturers:
+                capturers.remove(capture_square(board, move))
+                lost_capturer = True
+            noisy = capture or move.promotion or board.is_check()
+            board.push(move)
+            quiet_plies = 0 if noisy or board.is_check() else quiet_plies + 1
+            if (lost_capturer and quiet_plies >= 2) or (not lost_capturer and ply >= 8):
+                break
+        gain = material(board, check.learner) - check.starting_balance
+        if lost_capturer and gain <= check.target - 2:
+            return f"claim fails: {check.claim} (net material gain is {gain} after the engine continuation)"
+        return None
+
+    def exposed_piece_issue(self, check, move, seconds, best_expectation):
+        """Compare ways to make the same capture when one leaves another piece hanging."""
+        after = after_move(self.board, move)
+        exposed = max((exchange(after, reply) for reply in after.generate_legal_captures()
+                       if capture_square(after, reply) != move.to_square), default=0)
+        if exposed <= 0:
+            return None
+        actual_gain = self.immediate_material(move)
+        for alternative in captures_of(self.board, capture_square(self.board, move)):
+            if alternative == move:
+                continue
+            alternative_board = after_move(self.board, alternative)
+            if best_capture(alternative_board) >= exposed or self.immediate_material(alternative) <= actual_gain:
+                continue
+            if best_expectation - self.expectation(self.score(self.line(alternative, seconds))) <= self.threshold(90):
+                return (f"{check.grade} move {self.board.san(move)} allows an immediate capture "
+                        f"worth {exposed} material point(s) compared with {self.board.san(alternative)}")
+        return None
+
     def grade_issue(self, check, move, seconds):
         actual = self.line(move, seconds)
         best = self.lines(seconds)[0]
@@ -916,6 +1020,11 @@ class PositionAnalysis:
             saturated = best_expectation < 0.1 or min(best_expectation, actual_expectation) > 0.9
             fast_mate = (actual_mate is not None and actual_mate > 0
                          and (best_mate is None or best_mate <= 0 or actual_mate <= best_mate))
+            if (saturated and check.grade in ("good", "accept") and self.board.is_capture(move)
+                    and (not fast_mate or actual_mate > 3)):
+                message = self.exposed_piece_issue(check, move, seconds, best_expectation)
+                if message:
+                    return message
             if saturated and not fast_mate:
                 # Near the ends of the WDL scale, use material to distinguish comparable lines.
                 actual_balance = self.quiet_material(actual)
@@ -933,8 +1042,7 @@ class PositionAnalysis:
                     if check.grade == "reply":
                         difference = max(difference, self.immediate_material(root) - actual_immediate)
                     elif difference < 2:
-                        # A lone pawn in a long line is only evidence if the opponent
-                        # can win net material immediately after the played move.
+                        # Require an immediate capture that leaves a worse net result.
                         difference = 0
                         if actual_immediate < 0 and actual_capture:
                             alternative = after_move(self.board, root)
@@ -955,14 +1063,26 @@ class PositionAnalysis:
         reference = self.score(accepted)
         mate = score.mate()
         accepted_mate = reference.mate()
-        if accepted_mate is not None and accepted_mate > 0:
+        if accepted_mate is not None and 0 < accepted_mate <= 3:
             return mate is not None and 0 < mate <= accepted_mate
         if mate is not None and mate > 0:
             return True
         if mate is not None:
-            return accepted_mate is not None and mate <= accepted_mate
-        if self.expectation(reference) >= 0.9 and self.gain(accepted) > 0:
-            return self.expectation(score) >= 0.9 and self.gain(candidate) >= self.gain(accepted)
+            return accepted_mate is not None and mate <= accepted_mate <= 0
+        winning = self.expectation(reference) >= 0.9
+        candidate_winning = self.expectation(score) >= 0.9
+        accepted_move, candidate_move = accepted["pv"][0], candidate["pv"][0]
+        if winning and candidate_winning and all(self.board.is_capture(move) for move in (accepted_move, candidate_move)):
+            accepted_gain = self.immediate_material(accepted_move)
+            if 0 < accepted_gain <= self.immediate_material(candidate_move):
+                return True
+        if accepted_mate is not None and accepted_mate > 3:
+            start = material(self.board, self.board.turn)
+            accepted_balance = self.quiet_material(accepted)
+            if accepted_balance > start:
+                return candidate_winning and self.quiet_material(candidate) >= accepted_balance
+        if winning and self.gain(accepted) > 0:
+            return candidate_winning and self.gain(candidate) >= self.gain(accepted)
         if confirm and accepted_mate is None:
             return reference.score() - score.score() <= 20
         return self.expectation(reference) - self.expectation(score) <= self.threshold(30)
@@ -997,7 +1117,18 @@ class PositionAnalysis:
                 yield f"also good: {self.board.san(move)}"
 
     def check(self, check):
+        if isinstance(check, WinCheck):
+            if self.win_issue(check, FAST):
+                message = self.win_issue(check, CONFIRM)
+                if message:
+                    yield message
+            return
         for move in check.moves:
+            if check.grade == "reply":
+                message = self.reply_exchange_issue(move)
+                if message:
+                    yield message
+                    continue
             if self.grade_issue(check, move, FAST):
                 message = self.grade_issue(check, move, CONFIRM)
                 if message:

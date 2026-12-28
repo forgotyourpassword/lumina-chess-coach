@@ -13,7 +13,7 @@ from unittest.mock import patch
 import chess
 
 from check_lessons import (
-    CONFIRM, FAST, LESSON_IDS, EngineCheck, PositionAnalysis, check_lessons, claim_holds, main,
+    CONFIRM, FAST, LESSON_IDS, EngineCheck, PositionAnalysis, WinCheck, check_lessons, claim_holds, main,
 )
 
 
@@ -21,6 +21,8 @@ ROOK = "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1"
 MATE = "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1"
 LOSING = "6k1/5ppp/8/2n1b3/8/8/3P1PPP/6K1 w - - 0 1"
 PAYOFF = "6k1/pp3ppp/8/2r1r3/8/2P5/PP1P1PPP/5RK1 w - - 0 1"
+ROOK_CAPTURES = "6k1/5pp1/Q4n1p/1r6/4P3/2N5/5PPP/6K1 w - - 0 1"
+TRAPPED = "r2k4/ppN2ppp/8/8/8/8/PP3PPP/6K1 w - - 0 1"
 
 
 def clip(fen=ROOK, **beat):
@@ -323,6 +325,27 @@ class LessonTests(unittest.TestCase):
         beat.update(say="The black knight on d5 falls to the white rook on d5.", move="d1d5")
         self.assertEqual([], check_lessons([self.write()])[0])
 
+    def test_text_piece_name_before_or_after_square(self):
+        self.steps[1].update(clip=clip("6k1/5ppp/8/3n4/8/8/5PPP/3R2K1 w - - 0 1",
+                                       say="The d5 pawn has no guard."),
+                             text="Your queen at d1 sees the d5 rook.")
+        self.assert_problems("say names a pawn on d5", "text names a queen on d1", "text names a rook on d5")
+        self.steps[1]["text"] = "Your rook at d1 sees the d5 knight."
+        self.steps[1]["clip"]["beats"][0]["say"] = "The d5 black knight has no guard."
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_hypothetical_piece_requires_a_legal_move_to_the_square(self):
+        fen = "8/pp1k3p/2p5/7r/4N3/8/PP3PPP/6K1 w - - 0 1"
+        question = "Where would a knight on f6 attack?"
+        self.tap.update(fen=fen, answer={"squares": ["f6"]}, text=question, wrong=question)
+        self.drill.update(fen=fen, mate=False, plies=[ply("e4d6", square="e4")])
+        nudge = self.drill["plies"][0]["nudge"]
+        nudge["text"] = question
+        self.assertEqual([], check_lessons([self.write()])[0])
+        self.tap["wrong"] = "Where would a bishop on f6 attack?"
+        nudge["text"] = "Where would a knight on f4 attack?"
+        self.assert_problems("wrong names a bishop on f6", "nudge.text names a knight on f4")
+
     def test_text_squares_in_labels_recap_and_feedback(self):
         self.steps[2]["left"]["label"] = "Jump to e5"
         self.steps[2]["right"]["clip"]["beats"][0]["marks"] = {"e5": "key"}
@@ -482,6 +505,44 @@ class ClaimTests(unittest.TestCase):
 
 
 class EnginePolicyTests(unittest.TestCase):
+    def test_win_claim_counts_the_capturing_knight_trapped_in_the_corner(self):
+        data = lesson()
+        data["steps"][1]["clip"] = clip(TRAPPED, move="c7a8", claims=["wins:5"])
+        with TemporaryDirectory(dir=Path(__file__).resolve().parent) as directory:
+            path = Path(directory) / "sample.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            problems, checks = check_lessons([path])
+        self.assertEqual([], problems)
+        check = next(check for check in checks if isinstance(check, WinCheck))
+        analysis = PositionAnalysis(None, check.board)
+        pv = [chess.Move.from_uci(move) for move in
+              ("d8c8", "g1f1", "c8b8", "f1e2", "b8a8", "e2e3", "a8b8")]
+        with patch.object(analysis, "lines", return_value=[{"pv": pv}]):
+            self.assertEqual(["claim fails: wins:5 (net material gain is 2 after the engine continuation)"],
+                             list(analysis.check(check)))
+
+    def test_later_capture_of_an_unrelated_piece_does_not_reduce_win_claim(self):
+        board = chess.Board("r2k4/ppN2ppp/8/7n/4B3/8/PP3PPP/6K1 w - - 0 1")
+        board.push_uci("c7a8")
+        check = WinCheck("", board, "wins:5", 5, chess.WHITE, -2, frozenset({chess.A8}))
+        pv = [chess.Move.from_uci(move) for move in ("h5f6", "g1f1", "f6e4")]
+        analysis = PositionAnalysis(None, board)
+        with patch.object(analysis, "lines", return_value=[{"pv": pv}]):
+            self.assertEqual([], list(analysis.check(check)))
+
+    def test_mate_speed_only_required_for_short_accepted_mates(self):
+        board = chess.Board(ROOK_CAPTURES)
+        analysis = PositionAnalysis(None, board)
+        accepted = {"score": chess.engine.PovScore(chess.engine.Mate(11), board.turn),
+                    "pv": [chess.Move.from_uci("c3b5")]}
+        candidate = {"score": chess.engine.PovScore(chess.engine.Cp(1100), board.turn),
+                     "pv": [chess.Move.from_uci("a6b5")]}
+        self.assertTrue(analysis.also_good(candidate, accepted, confirm=True))
+        losing = dict(candidate, score=chess.engine.PovScore(chess.engine.Mate(-12), board.turn))
+        self.assertFalse(analysis.also_good(losing, accepted, confirm=True))
+        accepted["score"] = chess.engine.PovScore(chess.engine.Mate(3), board.turn)
+        self.assertFalse(analysis.also_good(candidate, accepted, confirm=True))
+
     def test_also_good_confirms_at_twenty_centipawns(self):
         board = chess.Board(MATE)
         analysis = PositionAnalysis(None, board)
@@ -663,6 +724,24 @@ class EngineTests(unittest.TestCase):
         analysis = PositionAnalysis(self.engine, board)
         self.assertRegex(" ".join(analysis.check(EngineCheck("", board, (move,), "reply"))),
                          r"reply move Rd4 .* worse than R")
+
+    def test_clip_reply_gives_away_the_exchange(self):
+        board = chess.Board("3r2k1/5p1p/4p3/8/8/1B6/5PPP/QQ4K1 b - - 0 1")
+        move = chess.Move.from_uci("d8d5")
+        problems = list(PositionAnalysis(self.engine, board).check(EngineCheck("", board, (move,), "reply")))
+        self.assertRegex(" ".join(problems), r"reply move Rd5 .*loses 2 material point")
+
+    def test_capture_exposes_a_pawn_that_another_capture_saves(self):
+        board = chess.Board(ROOK_CAPTURES)
+        move = chess.Move.from_uci("c3b5")
+        problems = list(PositionAnalysis(self.engine, board).check(EngineCheck("", board, (move,), "good")))
+        self.assertRegex(" ".join(problems), r"good move Nxb5 allows an immediate capture worth 1 .* Qxb5")
+
+    def test_drill_reports_second_rook_capture_despite_distant_mate(self):
+        board = chess.Board(ROOK_CAPTURES)
+        move = chess.Move.from_uci("c3b5")
+        problems = list(PositionAnalysis(self.engine, board).check(EngineCheck("", board, (move,), "accept")))
+        self.assertIn("also good: Qxb5", problems)
 
     def test_mistake_that_hangs_a_queen_even_when_still_winning(self):
         board = chess.Board("6k1/5ppp/8/3r4/8/8/5PPP/QQ4K1 w - - 0 1")
