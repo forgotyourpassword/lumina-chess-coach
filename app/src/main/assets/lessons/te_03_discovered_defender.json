@@ -5,7 +5,7 @@
     {
       "kind": "art",
       "title": "One move can open two attacks",
-      "text": "An attack can hide behind your own piece. Move the one in front, and two of your pieces get to work at once.",
+      "text": "An attack can hide behind your own piece. Move the one in front, and two of your pieces can attack at once.",
       "art": "l19_discovered",
       "alt": "A pale bishop holds a curtain aside to show a rook standing in a spotlight."
     },
@@ -171,7 +171,7 @@
         ]
       },
       "need": 1,
-      "wrong": "That piece cannot take on d5. Which one could?",
+      "wrong": "Look for the black piece that could take back on d5.",
       "done": "Only the knight. Taking it away is called removing the guard."
     },
     {
@@ -322,7 +322,7 @@
                 "e7c5:key"
               ]
             },
-            "yes": "Check, and the guard is gone.",
+            "yes": "That was check, and the guard is gone.",
             "no": "Deal with the piece that guards c5 first.",
             "noFor": {
               "c1c5": "The bishop takes back, and you lose a rook for a knight."
@@ -366,7 +366,7 @@
             ],
             "nudge": {
               "square": "e5",
-              "text": "Where can the knight land so that it also attacks their queen?"
+              "text": "Which jump attacks their queen from a square their king cannot reach?"
             },
             "show": {
               "marks": {
@@ -378,8 +378,8 @@
                 "e5c6:good"
               ]
             },
-            "yes": "The rook gives check and the knight attacks the queen.",
-            "no": "Look for a knight jump that attacks the queen on d8.",
+            "yes": "That was check from the rook, and your knight still attacks the queen.",
+            "no": "Look for a jump that attacks the queen, out of reach of their king.",
             "noFor": {
               "e5g6": "That is check, but it goes after much less than a queen."
             },

@@ -5,13 +5,13 @@
     {
       "kind": "art",
       "title": "Being ahead is not yet winning",
-      "text": "When you have more pieces, make the game simple. Swap pieces evenly, then send a rook deep among their pawns.",
+      "text": "When your pieces are worth more, make the game simple. Swap evenly, then send a rook deep among their pawns.",
       "art": "l16_seventh",
       "alt": "A pale rook pushes through a row of dark pawns that tip over."
     },
     {
       "kind": "scale",
-      "title": "One extra rook, with everything still on",
+      "title": "One extra rook, with queens still on",
       "text": "You have a whole rook more, not counting pawns. But their queen is still on the board, and a queen can cause a lot of trouble.",
       "left": [
         "Q",
@@ -187,8 +187,8 @@
                 "d4d5:good"
               ]
             },
-            "yes": "Queen for queen. Their attack is gone and you still have the extra rook.",
-            "no": "That leaves their queen aimed at g2. Find the move that takes it off the board.",
+            "yes": "Queen for queen, and you still have the extra rook.",
+            "no": "There is a better move. Find the one that takes their queen off the board.",
             "noFor": {
               "f2f3": "That blocks the line, but their queen can then take yours.",
               "d4g7": "That is check, but their king simply takes your queen."
@@ -295,7 +295,7 @@
             ],
             "nudge": {
               "square": "c7",
-              "text": "Their king guards one pawn now. Which one has no guard?"
+              "text": "Their king guards one of the two pawns your rook attacks. Which one has no guard?"
             },
             "show": {
               "marks": {
@@ -315,7 +315,7 @@
     {
       "kind": "recap",
       "title": "Swap pieces, then invade with a rook",
-      "text": "In your next game, count the pieces. If you have more, look for an even swap. Keep your pawns for later.",
+      "text": "In your next game, add up the points. If you are ahead, look for an even swap. Keep your pawns for later.",
       "points": [
         {
           "text": "Ahead? Take even swaps, queens first.",

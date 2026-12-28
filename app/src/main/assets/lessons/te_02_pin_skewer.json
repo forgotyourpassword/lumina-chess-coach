@@ -12,7 +12,7 @@
     {
       "kind": "compare",
       "title": "Pin and skewer are mirror images",
-      "text": "In a pin the bigger piece hides behind. In a skewer it stands in front and must move away.",
+      "text": "In a pin, the more valuable piece stands behind. In a skewer it stands in front, and here it has to move away.",
       "left": {
         "label": "Pin",
         "good": true,
@@ -59,7 +59,7 @@
               }
             },
             {
-              "say": "The rook checks through to the knight.",
+              "say": "The rook checks the king. The knight stands behind it.",
               "move": "a1e1",
               "ray": "e1e8",
               "claims": [
@@ -73,8 +73,8 @@
     },
     {
       "kind": "clip",
-      "title": "A pinned piece cannot move",
-      "text": "A pin holds a piece in place because moving it would leave its own king in check.",
+      "title": "A pinned piece cannot leave the line",
+      "text": "If the queen left this line, her own king would be in check. The rules do not allow that, so she is pinned.",
       "clip": {
         "fen": "6k1/6pp/8/3q4/8/1P6/5PPP/5BK1 w - - 0 1",
         "beats": [
@@ -109,7 +109,7 @@
             ]
           },
           {
-            "say": "All the queen can do is take the bishop.",
+            "say": "The best the queen can do is take the bishop.",
             "move": "d5c4",
             "grade": "reply"
           },
@@ -286,7 +286,7 @@
                 "a4d7:danger:dashed"
               ]
             },
-            "yes": "The rook is pinned to its king.",
+            "yes": "The rook was pinned to its king. It is still under attack.",
             "no": "The rook is still free. Find the diagonal that runs through the rook to the king.",
             "noFor": {
               "c2f5": "That attacks the rook, but it can simply move away."
@@ -310,7 +310,7 @@
                 "a4d7:good"
               ]
             },
-            "yes": "You get a 5 point rook for your 3 point bishop.",
+            "yes": "You took a rook, five points. Even if the king takes your bishop, you gain two.",
             "no": "The rook is waiting. Capture it with the bishop."
           }
         ]
@@ -387,8 +387,8 @@
                 "b2d4:danger:dashed"
               ]
             },
-            "yes": "Check. The king has to leave the diagonal.",
-            "no": "That leaves the king and rook alone. Look for one diagonal through both.",
+            "yes": "Check. The king had to leave the diagonal, and the rook is still on it.",
+            "no": "Look for the one diagonal that runs through both the king and the rook.",
             "noFor": {
               "a3f8": "That attacks the rook, but it can simply move away."
             },

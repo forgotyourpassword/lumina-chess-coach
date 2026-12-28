@@ -46,7 +46,7 @@
             ]
           },
           {
-            "say": "A careless move: the knight ignores the threat.",
+            "say": "A careless move: the knight attacks the queen instead.",
             "move": "g8f6",
             "grade": "mistake",
             "marks": {
@@ -151,7 +151,7 @@
             ],
             "nudge": {
               "square": "f6",
-              "text": "Which white piece can your knight reach?"
+              "text": "What is the best thing your knight can take?"
             },
             "show": {
               "marks": {
@@ -226,7 +226,7 @@
     },
     {
       "kind": "compare",
-      "title": "Push g6 only after the knight",
+      "title": "Guard first, then push g6",
       "text": "The same pawn move is strong one moment and a blunder the next. A blunder is a move that loses a lot.",
       "left": {
         "label": "Knight first, then g6",
@@ -252,7 +252,7 @@
               ]
             },
             {
-              "say": "The queen has to leave.",
+              "say": "The queen steps back.",
               "move": "h5f3",
               "grade": "reply"
             }
@@ -305,7 +305,7 @@
     {
       "kind": "drill",
       "title": "Stop the queen on her new square",
-      "text": "White tries the same idea with the queen on f3. Stop the mate and keep your pieces safe.",
+      "text": "White tries the same idea with the queen on f3. Stop the mate with your knight, or with your queen beside the king.",
       "drill": {
         "id": "bs02_d3",
         "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
@@ -331,7 +331,7 @@
               ]
             },
             "yes": "The mate is stopped. You can block the line or add a guard.",
-            "no": "Look at the line from the queen to your pawn. Put something in the way.",
+            "no": "Use your knight to block the line, or your queen to guard the pawn from beside your king.",
             "noFor": {
               "f7f6": "That blocks the line, but it leaves your king open to a check."
             }

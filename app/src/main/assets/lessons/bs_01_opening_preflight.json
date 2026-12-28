@@ -115,7 +115,7 @@
             "grade": "reply"
           },
           {
-            "say": "Both squares are empty, so the king castles.",
+            "say": "The way is empty and safe, so the king castles.",
             "move": "e1g1",
             "marks": {
               "g1": "good",
@@ -156,7 +156,7 @@
                 "b1c3:good"
               ]
             },
-            "yes": "A new knight is out, and Black has to move the queen again.",
+            "yes": "A new knight is out, and Black spends a turn moving the queen again.",
             "no": "Look for a move that brings out a piece and attacks the queen at once.",
             "noFor": {
               "g1f3": "A knight comes out, but the black queen can stay where she is."
@@ -238,14 +238,14 @@
           "fen": "r2qr1k1/ppp2ppp/2n2n2/P1bppb1P/8/3PP3/1PP2PP1/RNBQKBNR w KQ - 1 9",
           "beats": [
             {
-              "say": "Six of the eight moves pushed pawns at the edges.",
+              "say": "Both white edge pawns are far up the board.",
               "marks": {
                 "a5": "danger",
                 "h5": "danger"
               }
             },
             {
-              "say": "Not one knight or bishop has moved.",
+              "say": "Every white knight and bishop is still at home.",
               "marks": {
                 "b1": "key",
                 "c1": "key",
@@ -268,7 +268,7 @@
     },
     {
       "kind": "drill",
-      "title": "Develop with an attack",
+      "title": "Bring out a knight with an attack",
       "text": "The black queen is out early. Bring out a knight that attacks her from a good square.",
       "drill": {
         "id": "bs01_d2",
@@ -280,7 +280,7 @@
             ],
             "nudge": {
               "square": "g1",
-              "text": "Which knight move touches the queen's square?"
+              "text": "Which knight jump toward the center attacks the queen?"
             },
             "show": {
               "marks": {
@@ -293,7 +293,7 @@
               ]
             },
             "yes": "The knight is out and the queen is attacked. You are ahead in the race.",
-            "no": "Find a knight move that attacks the queen.",
+            "no": "Look for a jump toward the center that attacks the queen.",
             "noFor": {
               "g2g3": "The pawn is safer, but no new piece has come out.",
               "g1h3": "That attacks her too, but she takes the pawn on g2 and then your knight is in trouble."
@@ -304,7 +304,7 @@
     },
     {
       "kind": "drill",
-      "title": "Castle to stop an attack",
+      "title": "Castle to guard a pawn",
       "text": "A black knight and bishop both aim at the pawn beside your king. One move guards it and moves your king away.",
       "drill": {
         "id": "bs01_d3",
@@ -342,7 +342,7 @@
     {
       "kind": "recap",
       "title": "Play your next opening by these habits",
-      "text": "In your next game, bring out a new piece on each early move, and castle before you attack.",
+      "text": "In your next game, start with a center pawn, bring out your knights and bishops, and castle early.",
       "points": [
         {
           "text": "Start with a pawn in the center.",

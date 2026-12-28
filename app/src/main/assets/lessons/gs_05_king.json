@@ -5,7 +5,7 @@
     {
       "kind": "art",
       "title": "Your king matters most",
-      "text": "The king is the tall piece with a cross on top. It moves one square at a time. If it is trapped while attacked, you lose.",
+      "text": "The king is the tall piece with a cross on top. It moves one square at a time. If it is attacked and nothing can save it, you lose.",
       "art": "l05_king",
       "alt": "A pale wooden king standing behind three pawns."
     },
@@ -53,7 +53,7 @@
       },
       "need": 5,
       "wrong": "The king moves just one square. Look at the squares touching it.",
-      "done": "Yes. Five squares touch the king when it stands on an edge."
+      "done": "Yes. On this edge, five squares touch your king."
     },
     {
       "kind": "clip",
@@ -217,7 +217,7 @@
             ],
             "nudge": {
               "square": "e1",
-              "text": "Which square next to your king do neither of the black pieces reach?"
+              "text": "Which empty square beside your king is safe from both black pieces?"
             },
             "show": {
               "marks": {
@@ -228,7 +228,7 @@
                 "e1d1:good"
               ]
             },
-            "yes": "That is the only way out. The rook and the bishop cover the rest.",
+            "yes": "That was the only way out. Your own pieces block two squares, and Black covers the rest.",
             "no": "Your king has to leave the rook's file without stepping onto the bishop's diagonal."
           }
         ]
@@ -259,7 +259,7 @@
                 "g1f2:good"
               ]
             },
-            "yes": "You won the queen. A king may take any piece next to it that is unprotected.",
+            "yes": "You won the queen. A king may take an enemy piece next to it that has no guard.",
             "no": "Running away lets the queen live. Look at what your king is touching.",
             "noFor": {
               "g1h1": "That leaves the black queen on the board. Your king could have taken her."
@@ -335,7 +335,7 @@
         "fen": "8/p6k/8/3p4/3P4/2K5/P7/8 w - - 0 1",
         "beats": [
           {
-            "say": "The black pawn is stuck, with nobody near it.",
+            "say": "The two pawns are stuck, and Black's has no guard.",
             "marks": {
               "c3": "piece",
               "d5": "target"

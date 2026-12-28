@@ -42,7 +42,7 @@
     {
       "kind": "scale",
       "title": "A rook outweighs a bishop",
-      "text": "If you give up a bishop and take a rook for it, you come out two points ahead.",
+      "text": "Trading a bishop for a rook gains you two points.",
       "left": [
         "r"
       ],
@@ -203,7 +203,7 @@
     {
       "kind": "clip",
       "title": "A guarded queen is still worth taking",
-      "text": "A guard does not matter when the piece you take is worth much more than the piece you use.",
+      "text": "A guard can take back, so count both captures. Here you give a knight, three points, and win a queen, nine.",
       "clip": {
         "fen": "5rk1/5ppp/4p3/3q4/8/2N5/5PPP/3R2K1 w - - 0 1",
         "beats": [
@@ -278,7 +278,7 @@
                 "c3d5:good"
               ]
             },
-            "yes": "You gave up three points for five. The queen stays safe.",
+            "yes": "A knight for a rook gains you two points, and your queen stays safe.",
             "no": "The black rook is worth taking. Think about which of your pieces should do it.",
             "noFor": {
               "b3d5": "The pawn takes your queen back, so you give nine points to get five."
@@ -344,12 +344,12 @@
           }
         },
         {
-          "text": "A piece with no guard is free.",
+          "text": "Look for pieces with no guard that you can take.",
           "clip": {
             "fen": "6k1/b4pp1/7p/8/6r1/8/4QPPP/6K1 w - - 0 1",
             "beats": [
               {
-                "say": "Nothing protects it.",
+                "say": "The queen takes the rook for free.",
                 "move": "e2g4",
                 "marks": {
                   "g4": "good"
@@ -364,7 +364,7 @@
             "fen": "5rk1/pp3ppp/8/8/8/B7/PP3PPP/6K1 w - - 0 1",
             "beats": [
               {
-                "say": "Three for five.",
+                "say": "Give three points, take five.",
                 "move": "a3f8",
                 "labels": {
                   "f8": "+5"

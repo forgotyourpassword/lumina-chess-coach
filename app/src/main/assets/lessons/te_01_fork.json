@@ -5,7 +5,7 @@
     {
       "kind": "art",
       "title": "One move can attack two pieces",
-      "text": "That is a fork. Your opponent gets only one move in reply, so only one of the two pieces can get away. You take the other.",
+      "text": "That is a fork. Your opponent gets only one move in reply, and can usually save only one of the two pieces. You take the other.",
       "art": "l17_fork",
       "alt": "A wooden knight with a silver dinner fork standing behind it, between a dark king and a dark rook."
     },
@@ -79,7 +79,7 @@
     {
       "kind": "clip",
       "title": "Even a pawn can fork",
-      "text": "A pawn attacks the two squares diagonally in front of it. It is worth one point, so whatever it catches is almost always worth more.",
+      "text": "A pawn attacks the two squares diagonally in front of it. It is worth only one point, so any piece it catches is worth more.",
       "clip": {
         "fen": "6k1/pp3ppp/8/2r1r3/8/2P5/PP1P1PPP/5RK1 w - - 0 1",
         "beats": [
@@ -122,7 +122,7 @@
             }
           },
           {
-            "say": "The other rook grabs a pawn. You are still four points better off.",
+            "say": "The other rook grabs a pawn. You gained four points in all.",
             "move": "b5b2",
             "grade": "reply",
             "claims": [
@@ -276,7 +276,7 @@
                 "f4d5:good"
               ]
             },
-            "yes": "The king is in check and the queen is attacked.",
+            "yes": "That check forced the king to move. The queen is still attacked.",
             "no": "That attacks one piece at most. You are looking for a square that hits two.",
             "noFor": {
               "f4g6": "That is check, but the pawn on f7 or h7 takes the knight."
@@ -331,7 +331,7 @@
                 "f4f5:good"
               ]
             },
-            "yes": "The pawn attacks both, and the rook on f1 guards it.",
+            "yes": "Your pawn attacked both, and only one of them could get away.",
             "no": "Look at the two black pieces on the sixth rank. A pawn just below them attacks both.",
             "reply": "g6f6"
           },
@@ -383,7 +383,7 @@
                 "d5f6:good"
               ]
             },
-            "yes": "Nothing can take on f6, and both the king and a rook are attacked.",
+            "yes": "Nothing could take on f6. Black had to answer the check, so the rook is still attacked.",
             "no": "Look for a knight jump that gives check.",
             "noFor": {
               "d5e7": "That is a fork, but the rook on d7 guards e7 and takes your knight."

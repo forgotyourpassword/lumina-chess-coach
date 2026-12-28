@@ -241,13 +241,13 @@
         "loose": "white"
       },
       "need": 2,
-      "wrong": "That one is safe or has a guard. Follow each black piece to what it attacks.",
+      "wrong": "Look for a piece or pawn of yours that Black can take and you cannot take back.",
       "done": "Your bishop and your b2 pawn. If Black takes either one, nothing can take back."
     },
     {
       "kind": "drill",
       "title": "Stop their threat before you grab",
-      "text": "You can take a knight on b5. But their queen has just arrived on h4, so ask question one first.",
+      "text": "You can take a knight on b5. But their queen and bishop threaten mate. Stop it with your knight, your g-pawn or your h-pawn.",
       "drill": {
         "id": "bs03_d2",
         "fen": "r4rk1/pp3ppp/2pb4/1n6/7q/2PB4/PP1N1PPP/R2Q1RK1 w - - 0 1",
@@ -275,7 +275,7 @@
               ]
             },
             "yes": "The mate is gone. Grabbing the knight would have lost the game on the spot.",
-            "no": "Ask question one again. Their queen wants h2, so stop that first.",
+            "no": "Their queen wants to mate on h2. Use your knight, your g-pawn or your h-pawn.",
             "noFor": {
               "d3b5": "That takes a knight, but their queen takes on h2 and it is checkmate."
             }

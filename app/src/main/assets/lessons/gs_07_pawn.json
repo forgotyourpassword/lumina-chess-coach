@@ -5,14 +5,14 @@
     {
       "kind": "art",
       "title": "A small pawn can become a queen",
-      "text": "You start with eight pawns. They look weak and move in their own way. But one that crosses the whole board turns into a queen.",
+      "text": "You start with eight pawns. They look weak and move in their own way. But one that crosses the whole board can become a queen.",
       "art": "l07_pawn",
       "alt": "A small pale pawn in a spotlight, casting the shadow of a queen on the wall."
     },
     {
       "kind": "clip",
       "title": "A pawn moves straight ahead",
-      "text": "Every other piece can come back the way it went. A pawn cannot, so each pawn move is one you have to live with.",
+      "text": "Other pieces can go back to where they came from. A pawn cannot, so each pawn move is one you have to live with.",
       "clip": {
         "fen": "6k1/5ppp/8/8/4P3/8/5PPP/6K1 w - - 0 1",
         "beats": [
@@ -49,7 +49,7 @@
     {
       "kind": "compare",
       "title": "The first move can be two squares",
-      "text": "A pawn still on its starting square may go one or two squares. After it has moved, it goes one square at a time.",
+      "text": "A pawn on its starting square may go one or two squares, if both are empty. After that, it goes one square at a time.",
       "left": {
         "label": "Not moved yet",
         "good": true,
@@ -65,7 +65,7 @@
               }
             },
             {
-              "say": "It may jump ahead two squares.",
+              "say": "Both squares ahead are empty, so it may go two.",
               "move": "e2e4",
               "marks": {
                 "e4": "good"
@@ -218,7 +218,7 @@
     },
     {
       "kind": "clip",
-      "title": "The last row makes a new queen",
+      "title": "A pawn changes on the last row",
       "text": "This is called promotion. The pawn leaves the board and you get a queen. You may pick a rook, bishop or knight, but that is rarely better.",
       "clip": {
         "fen": "8/6kp/3P2p1/5p2/8/8/5PPP/6K1 w - - 0 1",
@@ -265,7 +265,7 @@
     {
       "kind": "drill",
       "title": "Walk your pawn to the end",
-      "text": "Black has a pawn running down the board too. Yours is closer. Take it all the way.",
+      "text": "Black has a pawn running down the board too. Yours is closer. Push it all the way, starting now.",
       "drill": {
         "id": "gs07_d2",
         "fen": "8/6pp/1P3k2/8/p7/8/5PPP/6K1 w - - 0 1",
@@ -287,8 +287,8 @@
                 "b6b7:good"
               ]
             },
-            "yes": "One step left. Black pushes too.",
-            "no": "There is no time to wait. Push the pawn that is closest to the end.",
+            "yes": "One step left. Push it again and make a queen.",
+            "no": "Start with the pawn that is closest to the last row.",
             "reply": "a4a3"
           },
           {
@@ -381,7 +381,7 @@
           }
         },
         {
-          "text": "Reaching the last row, it becomes a queen.",
+          "text": "On the last row it becomes a stronger piece, usually a queen.",
           "clip": {
             "fen": "8/3P2kp/6p1/5p2/8/8/5PPP/6K1 w - - 0 1",
             "beats": [

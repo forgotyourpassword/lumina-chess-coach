@@ -98,7 +98,7 @@
             }
           },
           {
-            "say": "So it has to stop before the pawn.",
+            "say": "Going forward, it has to stop before the pawn.",
             "reach": "d1",
             "claims": [
               "reach:d1:7"
@@ -129,7 +129,7 @@
             }
           },
           {
-            "say": "But it can stop on top of it.",
+            "say": "But it can take the knight and stop there.",
             "move": "a1a6",
             "marks": {
               "a6": "good"
@@ -269,7 +269,7 @@
     {
       "kind": "drill",
       "title": "Pick the rook with a clear path",
-      "text": "Take the black bishop on b5. You have two rooks, but only one of them can reach it.",
+      "text": "Take the black piece on b5, a bishop. You have two rooks, but only one of them can reach it.",
       "drill": {
         "id": "gs02_d2",
         "fen": "3r2k1/5ppp/8/1b5R/8/8/1P3PPP/1R4K1 w - - 0 1",

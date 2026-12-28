@@ -345,7 +345,7 @@
             }
           },
           {
-            "say": "Your rook takes last, and you are a pawn up.",
+            "say": "Your rook takes last. You have won a pawn.",
             "move": "d1d5",
             "marks": {
               "d5": "good"
@@ -384,7 +384,7 @@
               ]
             },
             "yes": "Two attack and two guard, so Black leaves your knight alone.",
-            "no": "The knight still has too few guards. Find a move that lets another piece take back.",
+            "no": "Leave the knight where it is and guard it a second time. A pawn can do that.",
             "reply": "d8a8"
           }
         ]

@@ -247,7 +247,7 @@
       },
       "need": 2,
       "wrong": "Look at the square under each piece. It has to be light, like the bishop's.",
-      "done": "Yes. The other two stand on dark squares, so this bishop can never take them there."
+      "done": "Yes. The other black pieces stand on dark squares, so this bishop can never take them there."
     },
     {
       "kind": "clip",
@@ -408,7 +408,7 @@
     {
       "kind": "clip",
       "title": "Two bishops cover both colors",
-      "text": "You start with one bishop on light squares and one on dark. Together they can get to every square, so look after both.",
+      "text": "You start with one bishop on light squares and one on dark. Between them they cover both colors, so look after both.",
       "clip": {
         "fen": "6k1/8/8/8/8/3BB3/8/6K1 w - - 0 1",
         "beats": [

@@ -26,7 +26,7 @@
             }
           },
           {
-            "say": "Short castling: the king hides in the corner.",
+            "say": "Short castling: the king tucks in beside the corner.",
             "move": "e1g1",
             "marks": {
               "g1": "good",
@@ -129,7 +129,7 @@
                 "e1c1:good"
               ]
             },
-            "yes": "Check from the rook, and your king now attacks the black rook too.",
+            "yes": "That was check from the rook. Your king now attacks the black rook too.",
             "no": "Castle long: tap your king, then the square two steps to the left.",
             "reply": "d8c7"
           },
@@ -285,7 +285,7 @@
       "title": "Stalemate is a draw, not a win",
       "text": "Stalemate means the player to move is not in check but has no legal move. Nobody wins, however far ahead you were.",
       "left": {
-        "label": "Check, so checkmate",
+        "label": "Check and no escape",
         "good": true,
         "clip": {
           "fen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
@@ -375,7 +375,7 @@
       "text": "In your next game, try to castle early. When you are far ahead, check that your opponent still has a move.",
       "points": [
         {
-          "text": "Castle when the squares are empty and safe.",
+          "text": "Castle with an unmoved king and rook, over empty, safe squares.",
           "clip": {
             "fen": "r3kbnr/pppqpppp/2n5/3p1b2/8/5NP1/PPPPPPBP/RNBQK2R w KQkq - 0 1",
             "beats": [

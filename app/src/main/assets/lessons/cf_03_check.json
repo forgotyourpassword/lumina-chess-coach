@@ -311,7 +311,7 @@
             "yes": "A pawn took a knight, and the check went with it.",
             "no": "That is not the best answer. One of your pawns can take the knight.",
             "noFor": {
-              "e1f1": "The king is safe, but the knight takes a pawn next. It was yours to take."
+              "e1f1": "Your king gets out of check, but the knight can get away. Take it with your pawn."
             }
           }
         ]

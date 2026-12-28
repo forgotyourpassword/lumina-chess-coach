@@ -43,7 +43,7 @@
             ]
           },
           {
-            "say": "Now the king waits right beside your next row.",
+            "say": "Now the king could take your rook on the next row.",
             "move": "d6c7",
             "grade": "reply",
             "marks": {
@@ -71,7 +71,7 @@
         "fen": "8/2k5/R7/7R/8/8/8/6K1 b - - 0 1",
         "beats": [
           {
-            "say": "The king steps up and attacks your other rook.",
+            "say": "The king steps over and attacks your other rook.",
             "move": "c7b7",
             "grade": "reply",
             "arrows": [
@@ -140,8 +140,8 @@
                 "h2h7:good"
               ]
             },
-            "yes": "Check. The king has only the top row left.",
-            "no": "Check their king on the row it stands on.",
+            "yes": "That was check. The king has only the top row left.",
+            "no": "Leave one rook blocking the king's way down. Give check with the other.",
             "reply": "d7d8"
           },
           {
@@ -180,7 +180,10 @@
               "b6h6",
               "b6g6",
               "b6f6",
-              "a5a6"
+              "b6e6",
+              "b6a6",
+              "a5a6",
+              "a5b5"
             ],
             "nudge": {
               "square": "b6",
@@ -198,9 +201,13 @@
               ]
             },
             "yes": "Safe, and the row is still yours.",
-            "no": "Move the rook far from their king, or guard it with the other one.",
+            "no": "That loses a rook or lets their king cross the row. Keep a rook on the row, out of the king's reach.",
             "noFor": {
-              "a5a7": "That is check, but their king then takes your rook on b6."
+              "a5a7": "That is check, but their king then takes your rook on b6.",
+              "b6b5": "The rook is safe there, but now their king can cross the row.",
+              "b6b4": "The rook is safe there, but now their king can cross the row.",
+              "b6b3": "The rook is safe there, but now their king can cross the row.",
+              "b6b2": "The rook is safe there, but now their king can cross the row."
             }
           }
         ]
@@ -209,7 +216,7 @@
     {
       "kind": "clip",
       "title": "The queen pushes the king back",
-      "text": "Keep your queen a knight's jump from their king, and copy each step the king takes. Its space keeps shrinking.",
+      "text": "Keep your queen a knight's jump from their king and copy each step it takes, until it is stuck on the edge.",
       "clip": {
         "fen": "8/4k3/6Q1/8/8/8/8/6K1 b - - 0 1",
         "beats": [
@@ -247,8 +254,8 @@
     },
     {
       "kind": "compare",
-      "title": "A knight's jump in the corner stalemates",
-      "text": "Stalemate means no check and no legal move, and it is a draw. Once their king is stuck in a corner, stop copying.",
+      "title": "In the corner, copying gives stalemate",
+      "text": "Stalemate means no check and no legal move, and it is a draw. Once their king reaches a corner, stop copying.",
       "left": {
         "label": "Queen squeezes",
         "good": false,
@@ -324,7 +331,7 @@
             ]
           },
           {
-            "say": "Their king has one square to use.",
+            "say": "Their king uses the only square it has.",
             "move": "e8d8",
             "grade": "reply"
           },

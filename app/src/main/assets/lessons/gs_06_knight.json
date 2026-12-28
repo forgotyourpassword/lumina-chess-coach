@@ -12,7 +12,7 @@
     {
       "kind": "clip",
       "title": "Two squares, then one to the side",
-      "text": "That bent path is the whole rule. It works in every direction, and nothing on the way matters.",
+      "text": "That bent path works in every direction, and nothing on the way can stop it. Only the landing square matters.",
       "clip": {
         "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
         "beats": [
@@ -50,7 +50,7 @@
     {
       "kind": "clip",
       "title": "Every jump changes color",
-      "text": "From a light square a knight reaches only dark ones. Next turn it can only reach light ones.",
+      "text": "From a light square a knight reaches only dark ones. After it moves, it can reach only light ones.",
       "clip": {
         "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
         "beats": [
@@ -194,12 +194,12 @@
     {
       "kind": "clip",
       "title": "Look before you land",
-      "text": "A knight can jump anywhere in its pattern, including into danger. Check who attacks the landing square.",
+      "text": "A knight can jump straight into danger. Before you move it, check which black pieces attack the landing square.",
       "clip": {
         "fen": "6k1/5ppp/8/8/3p4/8/5PPP/1N4K1 w - - 0 1",
         "beats": [
           {
-            "say": "This pawn attacks two squares ahead of it.",
+            "say": "This pawn attacks the two squares diagonally ahead of it.",
             "marks": {
               "d4": "danger"
             },
@@ -219,7 +219,7 @@
             ]
           },
           {
-            "say": "The pawn takes it and you are three points down.",
+            "say": "The pawn takes it. You lost three points.",
             "move": "d4c3",
             "grade": "reply",
             "marks": {
@@ -277,7 +277,7 @@
             ],
             "nudge": {
               "square": "d5",
-              "text": "Which jump reaches a square next to both of them?"
+              "text": "From which square would the knight attack both of them?"
             },
             "show": {
               "marks": {
@@ -288,7 +288,7 @@
                 "d5c7:good"
               ]
             },
-            "yes": "Check. The king has to move, and the rook stays behind.",
+            "yes": "That was check, so the king had to move. The rook is still attacked.",
             "no": "That does not attack both. Find the square that reaches the king and the rook.",
             "noFor": {
               "d5f6": "That is check, but it does not reach the rook."
@@ -359,7 +359,7 @@
             "fen": "7k/8/8/8/8/8/8/N5K1 w - - 0 1",
             "beats": [
               {
-                "say": "Stuck in the corner.",
+                "say": "Few choices in the corner.",
                 "reach": "a1"
               },
               {

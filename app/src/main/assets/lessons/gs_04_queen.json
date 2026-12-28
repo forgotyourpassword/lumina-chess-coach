@@ -163,7 +163,7 @@
     {
       "kind": "drill",
       "title": "Attack two pieces at once",
-      "text": "Find one queen move that attacks the black rook and the black bishop. Then take whatever is left.",
+      "text": "Move your queen to a safe square where she attacks the black rook and the black bishop. Then take whatever is left.",
       "drill": {
         "id": "gs04_d1",
         "fen": "6k1/p3rppp/8/8/b7/7P/3Q1PP1/6K1 w - - 0 1",
@@ -185,7 +185,7 @@
                 "d2b4:good"
               ]
             },
-            "yes": "Both are attacked, one on a slanted line and one straight along the rank.",
+            "yes": "Your queen attacked the rook on a slanted line and the bishop along the rank.",
             "no": "That does not attack both pieces safely. Look for one straight line and one slanted line.",
             "reply": "e7e6"
           },
@@ -366,7 +366,7 @@
     {
       "kind": "drill",
       "title": "Chase the black queen",
-      "text": "The black queen is in the middle of the board. Bring out a new piece that attacks her.",
+      "text": "The black queen is in the middle of the board. Bring out a knight that attacks her.",
       "drill": {
         "id": "gs04_d3",
         "fen": "rnb1kbnr/ppp1pppp/8/3q4/3P4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
@@ -432,7 +432,7 @@
           }
         },
         {
-          "text": "Never trade her for a smaller piece.",
+          "text": "Before she captures, check what could take her.",
           "clip": {
             "fen": "r5k1/5ppp/4p3/3n4/8/7P/5PP1/3Q2K1 w - - 0 1",
             "beats": [
