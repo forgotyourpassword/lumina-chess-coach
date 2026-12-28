@@ -7,6 +7,8 @@ import com.luminachess.coach.chess.GameStatus
 import com.luminachess.coach.chess.PieceColor
 import com.luminachess.coach.chess.SquareUtil
 import com.luminachess.coach.chess.TacticalEngine
+import com.luminachess.coach.coach.BeginnerCurriculum
+import com.luminachess.coach.coach.CurriculumPhase
 import com.luminachess.coach.coach.MoveExplainer
 import com.luminachess.coach.coach.MoveVerdict
 import com.luminachess.coach.coach.ShadowColor
@@ -99,5 +101,51 @@ class ChessAndCoachTest {
     assertEquals(10, DifficultyLevels.ALL.size)
     assertEquals(1, DifficultyLevels.ALL.first().level)
     assertEquals(10, DifficultyLevels.ALL.last().level)
+  }
+
+  @Test
+  fun all20AviationCurriculumLessonsAndDrillsAre100PercentLegal() {
+    assertEquals(20, BeginnerCurriculum.CHAPTERS.size)
+    CurriculumPhase.entries.forEach { phase ->
+      assertTrue("Phase $phase must have lessons", BeginnerCurriculum.byPhase(phase).isNotEmpty())
+    }
+
+    val failures = mutableListOf<String>()
+    for (lesson in BeginnerCurriculum.CHAPTERS) {
+      if (lesson.objective.isBlank()) failures.add("${lesson.code} missing objective")
+      if (lesson.procedureSteps.isEmpty()) failures.add("${lesson.code} missing procedureSteps")
+      if (lesson.visualSteps.isEmpty()) failures.add("${lesson.code} missing visualSteps")
+      if (lesson.drills.isEmpty()) failures.add("${lesson.code} missing drills")
+
+      val realBoard = ChessBoard.fromFen(lesson.realGameFen)
+      if (realBoard.generateLegalMoves().isEmpty()) failures.add("${lesson.code} realGameFen has no legal moves")
+
+      lesson.visualSteps.forEachIndexed { idx, step ->
+        val b = ChessBoard.fromFen(step.fen)
+        if (step.recommendedMoveUci != null) {
+          val mv = b.findLegalMoveByUci(step.recommendedMoveUci)
+          if (mv == null) {
+            failures.add("${lesson.code} visual step ${idx + 1} (${step.stepTitle}) move '${step.recommendedMoveUci}' ILLEGAL on ${step.fen}")
+          }
+        }
+      }
+
+      for (drill in lesson.drills) {
+        val b = ChessBoard.fromFen(drill.fen)
+        if (drill.acceptedMovesUci.isEmpty()) failures.add("${drill.id} has no accepted moves")
+        for (uci in drill.acceptedMovesUci) {
+          val mv = b.findLegalMoveByUci(uci)
+          if (mv == null) {
+            failures.add("${lesson.code} drill ${drill.id} move '$uci' ILLEGAL on ${drill.fen}")
+          } else if (drill.requireCheckmate) {
+            val after = b.makeMove(mv)
+            if (after.gameStatus() != GameStatus.CHECKMATE) {
+              failures.add("${lesson.code} drill ${drill.id} move '$uci' did NOT deliver CHECKMATE (status=${after.gameStatus()})")
+            }
+          }
+        }
+      }
+    }
+    assertTrue("Curriculum validation failures:\n${failures.joinToString("\n")}", failures.isEmpty())
   }
 }

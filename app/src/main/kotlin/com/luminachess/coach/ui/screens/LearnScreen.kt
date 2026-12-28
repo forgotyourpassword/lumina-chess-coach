@@ -15,69 +15,79 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import com.luminachess.coach.chess.ChessBoard
 import com.luminachess.coach.coach.BeginnerCurriculum
 import com.luminachess.coach.coach.CurriculumLesson
-import com.luminachess.coach.ui.board.LuminaChessBoard
+import com.luminachess.coach.coach.CurriculumPhase
 import com.luminachess.coach.ui.foldable.FoldableUiInfo
-import com.luminachess.coach.ui.theme.BoardTheme
-import com.luminachess.coach.ui.theme.ShadowPalette
 import com.luminachess.coach.viewmodel.LuminaUiState
 
 @Composable
 fun LearnScreen(
   state: LuminaUiState,
   foldable: FoldableUiInfo,
-  onOpenSpark: (CurriculumLesson) -> Unit,
-  onCloseSpark: () -> Unit,
+  onOpenLesson: (CurriculumLesson) -> Unit,
+  onCloseLesson: () -> Unit,
+  onMarkLessonCompleted: (String) -> Unit,
   onStartChapter: (CurriculumLesson, Boolean) -> Unit,
-  onQuickStartGame: () -> Unit,
 ) {
+  // If user selected a lesson, launch the full interactive Lesson Studio!
+  val openLesson = state.activeLessonDetail
+  if (openLesson != null) {
+    LessonDetailScreen(
+      lesson = openLesson,
+      boardTheme = state.boardTheme,
+      foldable = foldable,
+      isCompleted = openLesson.id in state.completedChapterIds,
+      onBack = onCloseLesson,
+      onMarkCompleted = onMarkLessonCompleted,
+      onStartCoachedGame = onStartChapter,
+    )
+    return
+  }
+
+  var selectedPhase by remember { mutableStateOf<CurriculumPhase?>(null) } // null = Show All 4 Phases
+
   val completedCount = state.completedChapterIds.size
-  val totalChapters = BeginnerCurriculum.CHAPTERS.size
-  val progress = completedCount.toFloat() / totalChapters.toFloat()
-  val columns = if (foldable.isUnfoldedScreen) 2 else 1
+  val totalLessons = BeginnerCurriculum.CHAPTERS.size
+  val progress = completedCount.toFloat() / totalLessons.toFloat()
 
   Column(
     modifier = Modifier
       .fillMaxSize()
-      .padding(horizontal = 16.dp, vertical = 12.dp),
+      .padding(horizontal = 14.dp, vertical = 10.dp),
   ) {
-    // Header Banner
+    // Flight Academy Header Banner
     Surface(
       shape = RoundedCornerShape(18.dp),
       color = Color(0xFF131A26),
@@ -85,7 +95,7 @@ fun LearnScreen(
         .fillMaxWidth()
         .border(1.dp, Color(0xFF26334A), RoundedCornerShape(18.dp)),
     ) {
-      Column(modifier = Modifier.padding(16.dp)) {
+      Column(modifier = Modifier.padding(14.dp)) {
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
@@ -95,331 +105,247 @@ fun LearnScreen(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
               Icon(Icons.Rounded.School, contentDescription = null, tint = Color(0xFF34D399), modifier = Modifier.size(20.dp))
               Text(
-                text = "Beginner Guided Path",
+                text = "Lumina Chess Flight Academy",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
               )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(3.dp))
             Text(
-              text = "Learn progressively through visual spotlights, mini-games, and real games with Maia-3 live coaching.",
+              text = "20 ground-up lessons · Aviation-standard briefings, visual board proofs, interactive drills & beginner winning strategy.",
               fontSize = 12.sp,
               color = Color(0xFF9CA3AF),
-              lineHeight = 17.sp,
+              lineHeight = 16.sp,
             )
           }
-          Spacer(Modifier.width(12.dp))
+          Spacer(Modifier.width(10.dp))
           Surface(
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF0E3A28),
             modifier = Modifier.border(1.dp, Color(0xFF34D399).copy(alpha = 0.4f), RoundedCornerShape(20.dp)),
           ) {
             Text(
-              text = state.maiaStatus,
+              text = "$completedCount / $totalLessons Mastered",
               fontSize = 11.sp,
               color = Color(0xFF6EE7B7),
-              fontWeight = FontWeight.Medium,
+              fontWeight = FontWeight.Bold,
               modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             )
           }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Text(
-            text = "$completedCount of $totalChapters Chapters Mastered",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFFD1D5DB),
-          )
-          Text(
-            text = "${(progress * 100).toInt()}%",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF34D399),
-          )
-        }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
         LinearProgressIndicator(
-          progress = { progress.coerceAtLeast(0.06f) },
+          progress = { progress.coerceAtLeast(0.03f) },
           modifier = Modifier
             .fillMaxWidth()
-            .height(7.dp)
+            .height(6.dp)
             .clip(RoundedCornerShape(4.dp)),
           color = Color(0xFF34D399),
           trackColor = Color(0xFF1F2937),
         )
+
+        Spacer(Modifier.height(10.dp))
+
+        // Phase Filter Strip
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          PhaseFilterChip("All (20)", selectedPhase == null, Modifier.weight(0.8f)) { selectedPhase = null }
+          CurriculumPhase.entries.forEach { ph ->
+            PhaseFilterChip("P${ph.phaseNumber}", selectedPhase == ph, Modifier.weight(1f)) { selectedPhase = ph }
+          }
+        }
       }
     }
 
-    Spacer(Modifier.height(12.dp))
+    Spacer(Modifier.height(10.dp))
 
-    // 6-Chapter Grid
-    LazyVerticalGrid(
-      columns = GridCells.Fixed(columns),
+    val phasesToShow = if (selectedPhase == null) CurriculumPhase.entries else listOf(selectedPhase!!)
+
+    LazyColumn(
       contentPadding = PaddingValues(bottom = 24.dp),
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
       modifier = Modifier.weight(1f),
     ) {
-      items(BeginnerCurriculum.CHAPTERS, key = { it.id }) { chapter ->
-        ChapterCard(
-          chapter = chapter,
-          isCompleted = chapter.id in state.completedChapterIds,
-          onOpenSpark = { onOpenSpark(chapter) },
-          onPlayDrill = { onStartChapter(chapter, true) },
-          onPlayRealGame = { onStartChapter(chapter, false) },
-        )
+      phasesToShow.forEach { phase ->
+        val phaseLessons = BeginnerCurriculum.byPhase(phase)
+        val phaseDone = phaseLessons.count { it.id in state.completedChapterIds }
+
+        item(key = "header_${phase.name}") {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(top = 6.dp, bottom = 2.dp, start = 2.dp, end = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = "${phase.code} · ${phase.title}",
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF93C5FD),
+              )
+              Text(
+                text = phase.subtitle,
+                fontSize = 11.5.sp,
+                color = Color(0xFF9CA3AF),
+              )
+            }
+            Text(
+              text = "$phaseDone/${phaseLessons.size}",
+              fontSize = 12.sp,
+              fontFamily = FontFamily.Monospace,
+              fontWeight = FontWeight.Bold,
+              color = if (phaseDone == phaseLessons.size) Color(0xFF34D399) else Color(0xFF9CA3AF),
+            )
+          }
+        }
+
+        if (foldable.isUnfoldedScreen) {
+          val rows = phaseLessons.chunked(2)
+          items(rows, key = { "row_${it.first().id}" }) { pair ->
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+              pair.forEach { lesson ->
+                LessonCatalogCard(
+                  lesson = lesson,
+                  isCompleted = lesson.id in state.completedChapterIds,
+                  onOpenLesson = { onOpenLesson(lesson) },
+                  onPlayCoached = { onStartChapter(lesson, true) },
+                  modifier = Modifier.weight(1f),
+                )
+              }
+              if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+          }
+        } else {
+          items(phaseLessons, key = { it.id }) { lesson ->
+            LessonCatalogCard(
+              lesson = lesson,
+              isCompleted = lesson.id in state.completedChapterIds,
+              onOpenLesson = { onOpenLesson(lesson) },
+              onPlayCoached = { onStartChapter(lesson, true) },
+              modifier = Modifier.fillMaxWidth(),
+            )
+          }
+        }
       }
     }
-  }
-
-  // Visual Spark Interactive Spotlight Modal
-  val sparkChapter = state.sparkPreviewChapter
-  if (sparkChapter != null) {
-    VisualSparkDialog(
-      chapter = sparkChapter,
-      boardTheme = state.boardTheme,
-      onDismiss = onCloseSpark,
-      onStartDrill = { onStartChapter(sparkChapter, true) },
-      onStartRealGame = { onStartChapter(sparkChapter, false) },
-    )
   }
 }
 
 @Composable
-private fun ChapterCard(
-  chapter: CurriculumLesson,
+private fun PhaseFilterChip(
+  label: String,
+  selected: Boolean,
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) {
+  Surface(
+    shape = RoundedCornerShape(10.dp),
+    color = if (selected) Color(0xFF2563EB) else Color(0xFF1A2232),
+    modifier = modifier
+      .border(1.dp, if (selected) Color(0xFF60A5FA) else Color(0xFF29344B), RoundedCornerShape(10.dp))
+      .clickable { onClick() },
+  ) {
+    Box(modifier = Modifier.padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+      Text(
+        text = label,
+        fontSize = 11.sp,
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        color = if (selected) Color.White else Color(0xFF9CA3AF),
+      )
+    }
+  }
+}
+
+@Composable
+private fun LessonCatalogCard(
+  lesson: CurriculumLesson,
   isCompleted: Boolean,
-  onOpenSpark: () -> Unit,
-  onPlayDrill: () -> Unit,
-  onPlayRealGame: () -> Unit,
+  onOpenLesson: () -> Unit,
+  onPlayCoached: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
   Surface(
     shape = RoundedCornerShape(16.dp),
     color = Color(0xFF131722),
-    modifier = Modifier
-      .fillMaxWidth()
+    modifier = modifier
       .border(
         width = 1.dp,
-        color = if (isCompleted) Color(0xFF34D399).copy(alpha = 0.5f) else Color(0xFF232B3D),
+        color = if (isCompleted) Color(0xFF34D399).copy(alpha = 0.55f) else Color(0xFF232B3D),
         shape = RoundedCornerShape(16.dp),
-      ),
+      )
+      .clickable { onOpenLesson() },
   ) {
-    Column(modifier = Modifier.padding(14.dp)) {
+    Column(modifier = Modifier.padding(13.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
           Box(
             modifier = Modifier
-              .size(32.dp)
+              .size(30.dp)
               .clip(CircleShape)
-              .background(if (isCompleted) Color(0xFF10B981) else Color(0xFF1E293B)),
+              .background(if (isCompleted) Color(0xFF10B981) else Color(0xFF1B2538)),
             contentAlignment = Alignment.Center,
           ) {
             if (isCompleted) {
-              Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF042214), modifier = Modifier.size(20.dp))
+              Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF042214), modifier = Modifier.size(18.dp))
             } else {
-              Text(
-                text = "${chapter.chapterNumber}",
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = Color(0xFF60A5FA),
-              )
+              Text(lesson.code, fontSize = 9.5.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.ExtraBold, color = Color(0xFF60A5FA))
             }
           }
           Column {
+            Text(lesson.title, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = Color.White, maxLines = 1)
             Text(
-              text = chapter.title,
-              fontWeight = FontWeight.Bold,
-              fontSize = 14.sp,
-              color = Color.White,
-            )
-            Text(
-              text = "Maia Sparring ~${chapter.sparringElo.toInt()} Elo",
-              fontSize = 11.sp,
+              text = "${lesson.visualSteps.size} Visual Proofs · ${lesson.drills.size} Drills · Maia ~${lesson.sparringElo.toInt()}",
+              fontSize = 10.5.sp,
               color = Color(0xFF60A5FA),
             )
           }
         }
       }
 
-      Spacer(Modifier.height(8.dp))
+      Spacer(Modifier.height(6.dp))
       Text(
-        text = chapter.subtitle,
-        fontSize = 12.sp,
+        text = lesson.subtitle,
+        fontSize = 11.5.sp,
         color = Color(0xFF9CA3AF),
-        lineHeight = 17.sp,
+        lineHeight = 16.sp,
+        maxLines = 2,
       )
 
-      Spacer(Modifier.height(12.dp))
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        OutlinedButton(
-          onClick = onOpenSpark,
-          contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-          shape = RoundedCornerShape(10.dp),
-          modifier = Modifier.weight(1f),
-        ) {
-          Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFFFBBF24))
-          Spacer(Modifier.width(4.dp))
-          Text("Visual Spark", fontSize = 11.sp, color = Color(0xFFFDE68A))
-        }
+      Spacer(Modifier.height(10.dp))
+      Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(
-          onClick = onPlayDrill,
+          onClick = onOpenLesson,
           contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
           shape = RoundedCornerShape(10.dp),
           colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(1.25f),
         ) {
-          Text("Mini-Game", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.SemiBold)
+          Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(13.dp), tint = Color(0xFFFDE68A))
+          Spacer(Modifier.width(4.dp))
+          Text("Briefing & Drills", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
         }
-        Button(
-          onClick = onPlayRealGame,
+        OutlinedButton(
+          onClick = onPlayCoached,
           contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
           shape = RoundedCornerShape(10.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.weight(0.85f),
         ) {
-          Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFF042214))
-          Text("Real Game", fontSize = 11.sp, color = Color(0xFF042214), fontWeight = FontWeight.Bold)
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun VisualSparkDialog(
-  chapter: CurriculumLesson,
-  boardTheme: BoardTheme,
-  onDismiss: () -> Unit,
-  onStartDrill: () -> Unit,
-  onStartRealGame: () -> Unit,
-) {
-  val sparkBoard = remember(chapter.sparkFen) { ChessBoard.fromFen(chapter.sparkFen) }
-
-  Dialog(
-    onDismissRequest = onDismiss,
-    properties = DialogProperties(usePlatformDefaultWidth = false),
-  ) {
-    Surface(
-      shape = RoundedCornerShape(22.dp),
-      color = Color(0xFF111622),
-      modifier = Modifier
-        .padding(16.dp)
-        .widthIn(max = 520.dp)
-        .border(1.dp, Color(0xFF2E3A54), RoundedCornerShape(22.dp)),
-    ) {
-      Column(
-        modifier = Modifier
-          .verticalScroll(rememberScrollState())
-          .padding(18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = "CHAPTER ${chapter.chapterNumber} · 60-SEC VISUAL SPARK",
-              fontSize = 11.sp,
-              fontWeight = FontWeight.Bold,
-              color = Color(0xFFFBBF24),
-            )
-            Text(
-              text = chapter.sparkTitle,
-              fontSize = 17.sp,
-              fontWeight = FontWeight.Bold,
-              color = Color.White,
-            )
-          }
-          IconButton(onClick = onDismiss) {
-            Icon(Icons.Rounded.Close, contentDescription = "Close", tint = Color(0xFF9CA3AF))
-          }
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        LuminaChessBoard(
-          board = sparkBoard,
-          theme = boardTheme,
-          highlights = chapter.sparkHighlights,
-          arrows = chapter.sparkArrows,
-          spotlightDimEnabled = true,
-          interactive = false,
-          modifier = Modifier
-            .fillMaxWidth()
-            .widthIn(max = 360.dp),
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        // Shadow Legend Chips
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          chapter.sparkHighlights.take(3).forEach { hl ->
-            val accent = ShadowPalette.brightAccent(hl.color)
-            Surface(
-              shape = RoundedCornerShape(8.dp),
-              color = ShadowPalette.cardBg(hl.color),
-              modifier = Modifier.border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(8.dp)),
-            ) {
-              Text(
-                text = hl.legendLabel ?: "",
-                fontSize = 11.sp,
-                color = accent,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-              )
-            }
-          }
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        Text(
-          text = chapter.sparkExplanation,
-          fontSize = 13.sp,
-          lineHeight = 19.sp,
-          color = Color(0xFFE5E7EB),
-        )
-
-        Spacer(Modifier.height(16.dp))
-
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          Button(
-            onClick = onStartDrill,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f),
-          ) {
-            Text("Practice Mini-Game", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-          }
-          Button(
-            onClick = onStartRealGame,
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF10B981)),
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.weight(1f),
-          ) {
-            Text("Play Coached Game", color = Color(0xFF042214), fontWeight = FontWeight.Bold, fontSize = 12.sp)
-          }
+          Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(13.dp), tint = Color(0xFF34D399))
+          Spacer(Modifier.width(2.dp))
+          Text("Play", fontSize = 11.sp, color = Color(0xFF6EE7B7), fontWeight = FontWeight.SemiBold)
         }
       }
     }

@@ -4,9 +4,10 @@ An offline, native Android chess learning and playing app designed specifically 
 
 ## Key Features
 
-* **Progressive 6-Chapter Beginner Curriculum** (grounded in the *Steps Method* & adult beginner pedagogy):
-  * *Visual Sparks* (60-second spotlight boards), scaffolded *Mini-Games*, and *Coached Real Games*.
-  * Covers Board Vision & Piece Values, Check/Checkmate/Stalemate, Blunder-Proof **CCA** (Checks, Captures, Attacks) habits, Opening Principles, Core Tactics (Forks & Pins), and Winning Endgames.
+* **20-Lesson Ground-Up Beginner Flight Academy** (inspired by Lichess Chess Basics & Steps Method, written to **Aviation Technical Writing Standards / ASD-STE100 & FAA Handbook format**):
+  * **4 Progressive Phases:** *Phase I: Ground School (Board & All 6 Pieces)* → *Phase II: Combat Fundamentals (Values, Protection, Check Escapes, Mate-in-1, Castling/En Passant/Stalemate)* → *Phase III: Winning Strategy vs. Beginners (Golden Opening Preflight, Refuting Scholar's Mate, 4-Step LPDO/CCA Checklist, Trading & 7th-Rank Invasions)* → *Phase IV: Decisive Tactics & Endgame Conversion (Forks, Pins, Skewers, Discovered Checks, Removing the Defender, Ladder Mate & Queen+King Box Mate)*.
+  * Every lesson features an **Aviation Briefing** (Objective, Completion Standard, preceding WARNING/CAUTION/NOTE callouts, numbered Operational Procedure, Common Errors & Corrective Actions), **Interactive Multi-Step Visual Proofs** on the board with shadow highlights & move animation, and **40+ Hands-On Interactive Drills**.
+* **Auto-Maximizing Pixel 11 Pro Fold Coach Layout:** Dynamically solves board geometry on the 8.0" near-square inner screen (`2076 × 2152`) to maximize chessboard size (~600dp+) with a wide 2-column Live Coach Console underneath, automatically switching to side-by-side on wide displays or hinge-split in 105° Tabletop posture.
 * **Live Move Explanations with Dimensional Shadow Highlights:**
   * Explains *why* good moves shine and *why* mistakes/blunders are risky in plain English.
   * **Shadow-Highlighted Squares** (`Emerald` = Great/Safe, `Amber` = Center/Stronger Option, `Crimson` = Blunder/Hanging/Danger, `Sapphire` = Attacker/Defender) paired with **Spotlight Dimming** and translucent arrows.
@@ -37,4 +38,5 @@ The installable APK is generated at:
 2. **Direct Sideload:** Copy `app-debug.apk` to your Pixel 11 Pro Fold (via USB, Quick Share, or Google Drive) and tap it in the Files app to install.
 
 ## Attribution & Licensing
+* Curriculum structure and select foundational drill patterns inspired by [lichess-org/lila](https://github.com/lichess-org/lila) (AGPL-3.0).
 * Includes `maia3-23m.fp16.onnx` from [bqrio/maia3-onnx](https://huggingface.co/bqrio/maia3-onnx) / [UofTCSSLab/Maia3-23M](https://huggingface.co/UofTCSSLab/Maia3-23M) (*Chessformer: A Unified Architecture for Chess Modeling*, ICLR 2026), licensed under AGPL-3.0.

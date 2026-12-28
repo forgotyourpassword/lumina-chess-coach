@@ -82,7 +82,7 @@ data class LuminaUiState(
   val maiaStatus: String = "Initializing Maia-3 23M...",
   val selectedLevel: DifficultyLevel = DifficultyLevels.byNumber(3),
   val activeChapter: CurriculumLesson? = BeginnerCurriculum.CHAPTERS.first(),
-  val sparkPreviewChapter: CurriculumLesson? = null,
+  val activeLessonDetail: CurriculumLesson? = null,
   val completedChapterIds: Set<String> = emptySet(),
   val boardTheme: BoardTheme = BoardTheme.WALNUT,
   // Local PvP options
@@ -118,15 +118,19 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
       startLocalPvp()
       return
     }
-    _uiState.update { it.copy(activeTab = tab, sparkPreviewChapter = null) }
+    _uiState.update { it.copy(activeTab = tab, activeLessonDetail = null) }
   }
 
-  fun openSparkPreview(chapter: CurriculumLesson) {
-    _uiState.update { it.copy(sparkPreviewChapter = chapter) }
+  fun openLessonDetail(chapter: CurriculumLesson) {
+    _uiState.update { it.copy(activeLessonDetail = chapter) }
   }
 
-  fun closeSparkPreview() {
-    _uiState.update { it.copy(sparkPreviewChapter = null) }
+  fun closeLessonDetail() {
+    _uiState.update { it.copy(activeLessonDetail = null) }
+  }
+
+  fun completeLessonFromDrills(chapterId: String) {
+    markChapterCompleted(chapterId)
   }
 
   fun setBoardTheme(theme: BoardTheme) {
@@ -165,32 +169,34 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     _uiState.update { it.copy(ccaRadarActive = next, ccaHighlights = highlights) }
   }
 
-  fun startGuidedChapter(chapter: CurriculumLesson, useDrillPosition: Boolean) {
+  fun startGuidedChapter(chapter: CurriculumLesson, useDrillPosition: Boolean = false) {
     aiJob?.cancel()
     stopGhost()
-    val startFen = if (useDrillPosition) chapter.drillFen else ChessBoard.STARTING_FEN
+    val startFen = if (useDrillPosition) chapter.realGameFen else ChessBoard.STARTING_FEN
     val board = ChessBoard.fromFen(startFen)
+    val firstStep = chapter.visualSteps.firstOrNull()
     val welcomeFeedback = CoachFeedback(
       verdict = MoveVerdict.LESSON_TIP,
-      conceptTag = "Ch. ${chapter.chapterNumber}: ${chapter.conceptTag}",
-      moveSan = if (useDrillPosition) chapter.drillTitle else "Coached Real Game",
+      conceptTag = "${chapter.code}: ${chapter.conceptTag}",
+      moveSan = chapter.title,
       evalLabel = "Ready",
       evalCpWhite = 0,
-      explanation = if (useDrillPosition) chapter.drillGoal else "Play a real game against Maia (~${chapter.sparringElo.toInt()} Elo). Focus on ${chapter.title}—I'll highlight great moves and mistakes in real time!",
-      highlights = if (useDrillPosition && chapter.drillFen == chapter.sparkFen) chapter.sparkHighlights else emptyList(),
-      arrows = if (useDrillPosition && chapter.drillFen == chapter.sparkFen) chapter.sparkArrows else emptyList(),
+      explanation = if (useDrillPosition) chapter.realGameGoal else "Coached game vs. Maia-3 (~${chapter.sparringElo.toInt()} Elo). Focus on ${chapter.title}—I'll highlight great moves and mistakes in real time!",
+      highlights = if (useDrillPosition && firstStep != null && chapter.realGameFen == firstStep.fen) firstStep.highlights else emptyList(),
+      arrows = if (useDrillPosition && firstStep != null && chapter.realGameFen == firstStep.fen) firstStep.arrows else emptyList(),
     )
+    val humanColor = board.sideToMove
     _uiState.update {
       it.copy(
         activeTab = AppTab.PLAY,
         playMode = PlayMode.GUIDED_LESSON,
         activeChapter = chapter,
-        sparkPreviewChapter = null,
+        activeLessonDetail = null,
         board = board,
         history = emptyList(),
         moveSanHistory = emptyList(),
-        playerColor = PieceColor.WHITE,
-        boardFlipped = false,
+        playerColor = humanColor,
+        boardFlipped = humanColor == PieceColor.BLACK,
         selectedSquare = null,
         legalMovesForSelected = emptyList(),
         pendingPromotion = null,

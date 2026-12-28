@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Psychology
@@ -87,10 +88,10 @@ fun LuminaApp(
         AppTab.LEARN -> LearnScreen(
           state = state,
           foldable = foldable,
-          onOpenSpark = viewModel::openSparkPreview,
-          onCloseSpark = viewModel::closeSparkPreview,
+          onOpenLesson = viewModel::openLessonDetail,
+          onCloseLesson = viewModel::closeLessonDetail,
+          onMarkLessonCompleted = viewModel::completeLessonFromDrills,
           onStartChapter = viewModel::startGuidedChapter,
-          onQuickStartGame = { viewModel.selectTab(AppTab.PLAY) },
         )
 
         AppTab.FREE_PLAY_SETUP -> FreePlaySetupScreen(
@@ -128,7 +129,7 @@ fun LuminaApp(
     }
   }
 
-  // Adaptive Navigation: NavigationRail on Pixel 11 Pro Fold Unfolded 8.0", BottomBar on 6.5" Cover!
+  // Adaptive Navigation: Sleek 64dp NavigationRail on Pixel 11 Pro Fold Unfolded 8.0" (leaves max canvas for board!), BottomBar on 6.5" Cover!
   if (foldable.isUnfoldedScreen) {
     Row(
       modifier = Modifier
@@ -139,16 +140,18 @@ fun LuminaApp(
       NavigationRail(
         containerColor = Color(0xFF0E131D),
         contentColor = Color.White,
-        modifier = Modifier.fillMaxHeight(),
+        modifier = Modifier
+          .width(64.dp)
+          .fillMaxHeight(),
       ) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
         NAV_DESTINATIONS.forEach { dest ->
           val selected = state.activeTab == dest.tab
           NavigationRailItem(
             selected = selected,
             onClick = { viewModel.selectTab(dest.tab) },
             icon = { Icon(dest.icon, contentDescription = dest.label) },
-            label = { Text(dest.label, fontSize = 11.sp) },
+            label = { Text(dest.label, fontSize = 10.sp) },
             colors = NavigationRailItemDefaults.colors(
               selectedIconColor = Color(0xFF042214),
               selectedTextColor = Color(0xFF34D399),
