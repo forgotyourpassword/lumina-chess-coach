@@ -12,7 +12,7 @@
     {
       "kind": "clip",
       "title": "Every square closed means mate",
-      "text": "The pawns that protected this king now trap him. This is called a back-rank mate: the back rank is the king's home row.",
+      "text": "The pawns that protected this king now trap it. This is called a back-rank mate: the back rank is the king's home row.",
       "clip": {
         "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
         "beats": [
@@ -26,7 +26,7 @@
             }
           },
           {
-            "say": "The rook checks him along the back row.",
+            "say": "The rook gives check along the back row.",
             "move": "e1e8",
             "ray": "e8g8",
             "claims": [
@@ -142,7 +142,7 @@
               ]
             },
             "yes": "Checkmate. The king's own pawns shut every way out.",
-            "no": "That is not mate. Check the king on his own home row."
+            "no": "That is not mate. Check the king on its own home row."
           }
         ]
       }
@@ -286,7 +286,7 @@
     {
       "kind": "clip",
       "title": "A king can be smothered",
-      "text": "A knight's check cannot be blocked. If the king is boxed in by his own pieces, one jump can end it. This is a smothered mate.",
+      "text": "A knight's check cannot be blocked. If the king is boxed in by its own pieces, one jump can end it. This is a smothered mate.",
       "clip": {
         "fen": "6rk/pp4pp/8/6N1/8/8/PP3PPP/5RK1 w - - 0 1",
         "beats": [
@@ -320,7 +320,7 @@
     {
       "kind": "drill",
       "title": "Smother the king yourself",
-      "text": "Black's king sits in the other corner, walled in by his own pieces. One knight jump ends the game.",
+      "text": "Black's king sits in the other corner, walled in by its own pieces. One knight jump ends the game.",
       "drill": {
         "id": "cf04_d3",
         "fen": "kr6/pp3ppp/8/1N6/8/8/PP3PPP/2R3K1 w - - 0 1",
@@ -344,7 +344,7 @@
                 "b5c7:good"
               ]
             },
-            "yes": "Checkmate. His own rook and pawns left him nowhere to go.",
+            "yes": "Checkmate. Its own rook and pawns left the king nowhere to go.",
             "no": "That is not mate. Look for a knight jump that gives check."
           }
         ]
@@ -356,7 +356,7 @@
       "text": "In your next game, look at the enemy king. Which squares are already closed? Then try each check you have.",
       "points": [
         {
-          "text": "A king behind his pawns can be mated along the back row.",
+          "text": "A king behind its pawns can be mated along the back row.",
           "clip": {
             "fen": "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
             "beats": [
@@ -382,7 +382,7 @@
           }
         },
         {
-          "text": "His own pieces can trap him for your knight.",
+          "text": "Its own pieces can trap a king for your knight.",
           "clip": {
             "fen": "6rk/pp4pp/8/6N1/8/8/PP3PPP/5RK1 w - - 0 1",
             "beats": [

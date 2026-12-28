@@ -12,7 +12,7 @@
     {
       "kind": "clip",
       "title": "Castling moves two pieces at once",
-      "text": "The king goes two squares toward a rook, and the rook hops over him. It is one move: the king gets safe and the rook gets busy.",
+      "text": "The king goes two squares toward a rook, and the rook hops over it. It is one move: the king gets safe and the rook gets busy.",
       "clip": {
         "fen": "r3kbnr/pppqpppp/2n5/3p1b2/8/5NP1/PPPPPPBP/RNBQK2R w KQkq - 0 1",
         "beats": [
@@ -337,7 +337,7 @@
     {
       "kind": "drill",
       "title": "Win without stalemating",
-      "text": "Black's king has very little room. Give checkmate, and do not leave him stuck without a check.",
+      "text": "Black's king has very little room. Give checkmate, and do not leave it stuck without a check.",
       "drill": {
         "id": "cf05_d3",
         "fen": "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",

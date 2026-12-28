@@ -5,7 +5,7 @@
     {
       "kind": "art",
       "title": "The rook moves in straight lines",
-      "text": "The rook is the tower-shaped piece. You have two, and they start in the corners. A rook slides forwards, backwards or sideways.",
+      "text": "The rook is the tower-shaped piece. You have two, and they start in the corners. A rook slides forward, backward or sideways.",
       "art": "l02_rook",
       "alt": "A pale wooden rook at the near end of a long straight lane of light across the board."
     },
@@ -181,7 +181,7 @@
                 "g4c4:good"
               ]
             },
-            "yes": "A rook takes sideways as well as forwards. Nothing can take yours back.",
+            "yes": "A rook takes sideways as well as forward. Nothing can take yours back.",
             "no": "Look along your rook's rank for the black rook standing on it.",
             "noFor": {
               "g4g7": "That takes a pawn, but the black king next to it takes your rook."

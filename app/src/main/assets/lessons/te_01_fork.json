@@ -65,7 +65,7 @@
     {
       "kind": "tap",
       "title": "Find the square that forks",
-      "text": "A knight attacks squares of one colour at a time. The black king and rook both stand on light squares. Tap the dark square where the knight would attack both.",
+      "text": "A knight attacks squares of one color at a time. The black king and rook both stand on light squares. Tap the dark square where the knight would attack both.",
       "fen": "8/pp1k3p/2p5/7r/4N3/8/PP3PPP/6K1 w - - 0 1",
       "answer": {
         "squares": [

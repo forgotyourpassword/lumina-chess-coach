@@ -11,7 +11,7 @@
     },
     {
       "kind": "clip",
-      "title": "Put a pawn in the centre",
+      "title": "Put a pawn in the center",
       "text": "Pieces do the most from the middle of the board. A central pawn claims space there and opens doors for the pieces behind it.",
       "clip": {
         "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -344,7 +344,7 @@
       "text": "In your next game, bring out a new piece on each early move, and castle before you attack.",
       "points": [
         {
-          "text": "Start with a pawn in the centre.",
+          "text": "Start with a pawn in the center.",
           "clip": {
             "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
             "beats": [

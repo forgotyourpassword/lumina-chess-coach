@@ -16,29 +16,63 @@
       "clip": {
         "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
         "beats": [
-          { "say": "Here is the knight, on a light square.", "marks": { "e4": "piece" } },
+          {
+            "say": "Here is the knight, on a light square.",
+            "marks": {
+              "e4": "piece"
+            }
+          },
           {
             "say": "Count two squares up, then one to the right.",
-            "marks": { "e4": "piece", "e5": "key", "e6": "key", "f6": "good" },
-            "arrows": ["e4f6:dashed"]
+            "marks": {
+              "e4": "piece",
+              "e5": "key",
+              "e6": "key",
+              "f6": "good"
+            },
+            "arrows": [
+              "e4f6:dashed"
+            ]
           },
-          { "say": "It lands on a dark square.", "move": "e4f6", "marks": { "f6": "good" }, "claims": ["reach:f6:8"] }
+          {
+            "say": "It lands on a dark square.",
+            "move": "e4f6",
+            "marks": {
+              "f6": "good"
+            },
+            "claims": [
+              "reach:f6:8"
+            ]
+          }
         ]
       }
     },
     {
       "kind": "clip",
-      "title": "Every jump changes colour",
+      "title": "Every jump changes color",
       "text": "From a light square a knight reaches only dark ones. Next turn it can only reach light ones.",
       "clip": {
         "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
         "beats": [
-          { "say": "Watch every square it can reach.", "reach": "e4", "claims": ["reach:e4:8"] },
+          {
+            "say": "Watch every square it can reach.",
+            "reach": "e4",
+            "claims": [
+              "reach:e4:8"
+            ]
+          },
           {
             "say": "All eight of them are dark.",
             "marks": {
-              "e4": "piece", "d6": "good", "f6": "good", "g5": "good", "g3": "good",
-              "f2": "good", "d2": "good", "c3": "good", "c5": "good"
+              "e4": "piece",
+              "d6": "good",
+              "f6": "good",
+              "g5": "good",
+              "g3": "good",
+              "f2": "good",
+              "d2": "good",
+              "c3": "good",
+              "c5": "good"
             }
           }
         ]
@@ -49,7 +83,9 @@
       "title": "Find where this knight can go",
       "text": "Tap four of its squares. Count two one way, then one to the side.",
       "fen": "7k/8/8/8/3N4/8/8/6K1 w - - 0 1",
-      "answer": { "reach": "d4" },
+      "answer": {
+        "reach": "d4"
+      },
       "need": 4,
       "wrong": "The knight cannot get there.",
       "done": "You found four. All of them are light, because the knight stands on dark."
@@ -63,15 +99,42 @@
         "beats": [
           {
             "say": "A wall of pawns shuts your pieces in.",
-            "marks": { "a2": "key", "b2": "key", "c2": "key", "d2": "key" },
-            "lock": ["a1"]
+            "marks": {
+              "a2": "key",
+              "b2": "key",
+              "c2": "key",
+              "d2": "key"
+            },
+            "lock": [
+              "a1"
+            ]
           },
-          { "say": "The rook cannot pass its own pawn.", "bump": "a1a3", "marks": { "a2": "key" }, "lock": ["a1"] },
-          { "say": "The knight simply jumps the wall.", "move": "b1c3", "marks": { "c3": "good" } },
+          {
+            "say": "The rook cannot pass its own pawn.",
+            "bump": "a1a3",
+            "marks": {
+              "a2": "key"
+            },
+            "lock": [
+              "a1"
+            ]
+          },
+          {
+            "say": "The knight simply jumps the wall.",
+            "move": "b1c3",
+            "marks": {
+              "c3": "good"
+            }
+          },
           {
             "say": "Now it watches two squares in the middle.",
-            "marks": { "c3": "piece" },
-            "arrows": ["c3d5:dashed", "c3e4:dashed"]
+            "marks": {
+              "c3": "piece"
+            },
+            "arrows": [
+              "c3d5:dashed",
+              "c3e4:dashed"
+            ]
           }
         ]
       }
@@ -86,7 +149,13 @@
         "clip": {
           "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
           "beats": [
-            { "say": "In the middle the knight reaches eight squares.", "reach": "e4", "claims": ["reach:e4:8"] }
+            {
+              "say": "In the middle the knight reaches eight squares.",
+              "reach": "e4",
+              "claims": [
+                "reach:e4:8"
+              ]
+            }
           ]
         }
       },
@@ -96,7 +165,13 @@
         "clip": {
           "fen": "7k/8/8/8/8/8/8/N5K1 w - - 0 1",
           "beats": [
-            { "say": "In the corner it reaches only two.", "reach": "a1", "claims": ["reach:a1:2"] }
+            {
+              "say": "In the corner it reaches only two.",
+              "reach": "a1",
+              "claims": [
+                "reach:a1:2"
+              ]
+            }
           ]
         }
       }
@@ -105,8 +180,14 @@
       "kind": "scale",
       "title": "A knight is worth three pawns",
       "text": "Use this to judge trades. Trading your knight for one pawn loses points. Trading it for a rook gains points.",
-      "left": ["N"],
-      "right": ["p", "p", "p"],
+      "left": [
+        "N"
+      ],
+      "right": [
+        "p",
+        "p",
+        "p"
+      ],
       "leftLabel": "One knight",
       "rightLabel": "Three pawns"
     },
@@ -119,17 +200,32 @@
         "beats": [
           {
             "say": "This pawn attacks two squares ahead of it.",
-            "marks": { "d4": "danger" },
-            "arrows": ["d4c3:danger:dashed", "d4e3:danger:dashed"]
+            "marks": {
+              "d4": "danger"
+            },
+            "arrows": [
+              "d4c3:danger:dashed",
+              "d4e3:danger:dashed"
+            ]
           },
           {
             "say": "The knight jumps onto one of them.",
             "move": "b1c3",
             "grade": "mistake",
             "tally": "c3",
-            "claims": ["tally:c3:1:0", "loose:c3"]
+            "claims": [
+              "tally:c3:1:0",
+              "loose:c3"
+            ]
           },
-          { "say": "The pawn takes it and you are three points down.", "move": "d4c3", "grade": "reply", "marks": { "c3": "danger" } }
+          {
+            "say": "The pawn takes it and you are three points down.",
+            "move": "d4c3",
+            "grade": "reply",
+            "marks": {
+              "c3": "danger"
+            }
+          }
         ]
       }
     },
@@ -142,12 +238,27 @@
         "fen": "6k1/5ppp/8/2q5/2PpP3/3N4/8/7K w - - 0 1",
         "plies": [
           {
-            "accept": ["d3c5"],
-            "nudge": { "square": "d3", "text": "Your knight can jump right over the pawns." },
-            "show": { "marks": { "d3": "piece", "c5": "good" }, "arrows": ["d3c5:good"] },
+            "accept": [
+              "d3c5"
+            ],
+            "nudge": {
+              "square": "d3",
+              "text": "Your knight can jump right over the pawns."
+            },
+            "show": {
+              "marks": {
+                "d3": "piece",
+                "c5": "good"
+              },
+              "arrows": [
+                "d3c5:good"
+              ]
+            },
             "yes": "The knight won a queen worth 9 points.",
             "no": "That leaves the queen on the board. Look for a jump that lands on her.",
-            "noFor": { "e4e5": "The pawn push lets the queen get away. Use the knight." }
+            "noFor": {
+              "e4e5": "The pawn push lets the queen get away. Use the knight."
+            }
           }
         ]
       }
@@ -161,18 +272,46 @@
         "fen": "r3k3/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1",
         "plies": [
           {
-            "accept": ["d5c7"],
-            "nudge": { "square": "d5", "text": "Which jump reaches a square next to both of them?" },
-            "show": { "marks": { "d5": "piece", "c7": "good" }, "arrows": ["d5c7:good"] },
+            "accept": [
+              "d5c7"
+            ],
+            "nudge": {
+              "square": "d5",
+              "text": "Which jump reaches a square next to both of them?"
+            },
+            "show": {
+              "marks": {
+                "d5": "piece",
+                "c7": "good"
+              },
+              "arrows": [
+                "d5c7:good"
+              ]
+            },
             "yes": "Check. The king has to move, and the rook stays behind.",
             "no": "That does not attack both. Find the square that reaches the king and the rook.",
-            "noFor": { "d5f6": "That is check, but it does not reach the rook." },
+            "noFor": {
+              "d5f6": "That is check, but it does not reach the rook."
+            },
             "reply": "e8d7"
           },
           {
-            "accept": ["c7a8"],
-            "nudge": { "square": "c7", "text": "The king left. Now collect what the fork was aiming at." },
-            "show": { "marks": { "c7": "piece", "a8": "good" }, "arrows": ["c7a8:good"] },
+            "accept": [
+              "c7a8"
+            ],
+            "nudge": {
+              "square": "c7",
+              "text": "The king left. Now collect what the fork was aiming at."
+            },
+            "show": {
+              "marks": {
+                "c7": "piece",
+                "a8": "good"
+              },
+              "arrows": [
+                "c7a8:good"
+              ]
+            },
             "yes": "You won the rook, 5 points.",
             "no": "The rook is still there. Take it with the knight."
           }
@@ -188,7 +327,12 @@
           "text": "Two squares, then one to the side.",
           "clip": {
             "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
-            "beats": [ { "say": "Two, then one.", "reach": "e4" } ]
+            "beats": [
+              {
+                "say": "Two, then one.",
+                "reach": "e4"
+              }
+            ]
           }
         },
         {
@@ -196,8 +340,16 @@
           "clip": {
             "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
             "beats": [
-              { "say": "The pawns do not stop it.", "marks": { "b1": "piece" } },
-              { "say": "Over the wall it goes.", "move": "b1c3" }
+              {
+                "say": "The pawns do not stop it.",
+                "marks": {
+                  "b1": "piece"
+                }
+              },
+              {
+                "say": "Over the wall it goes.",
+                "move": "b1c3"
+              }
             ]
           }
         },
@@ -206,9 +358,21 @@
           "clip": {
             "fen": "7k/8/8/8/8/8/8/N5K1 w - - 0 1",
             "beats": [
-              { "say": "Stuck in the corner.", "reach": "a1" },
-              { "say": "Head for the middle.", "move": "a1b3" },
-              { "say": "Now it has more room.", "reach": "b3", "claims": ["reach:b3:6"] }
+              {
+                "say": "Stuck in the corner.",
+                "reach": "a1"
+              },
+              {
+                "say": "Head for the middle.",
+                "move": "a1b3"
+              },
+              {
+                "say": "Now it has more room.",
+                "reach": "b3",
+                "claims": [
+                  "reach:b3:6"
+                ]
+              }
             ]
           }
         }

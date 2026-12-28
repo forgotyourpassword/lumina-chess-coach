@@ -7,7 +7,7 @@
       "title": "Every square has its own name",
       "text": "Chess is a game for two players, called White and Black, on 64 squares. Learn how the squares are named and every later lesson gets easier.",
       "art": "l01_board",
-      "alt": "A close-up of a wooden chessboard with four neighbouring squares glowing amber."
+      "alt": "A close-up of a wooden chessboard with four neighboring squares glowing amber."
     },
     {
       "kind": "clip",
@@ -330,15 +330,15 @@
     {
       "kind": "compare",
       "title": "Pieces do more in the middle",
-      "text": "The four middle squares, marked in amber, are the centre. The horse-shaped knight can reach 8 squares from there, but only 2 from a corner.",
+      "text": "The four middle squares, marked in amber, are the center. The horse-shaped knight can reach 8 squares from there, but only 2 from a corner.",
       "left": {
-        "label": "In the centre",
+        "label": "In the center",
         "good": true,
         "clip": {
           "fen": "6k1/8/8/8/4N3/8/8/6K1 w - - 0 1",
           "beats": [
             {
-              "say": "Here are the four centre squares.",
+              "say": "Here are the four center squares.",
               "marks": {
                 "d4": "key",
                 "d5": "key",
@@ -347,7 +347,7 @@
               }
             },
             {
-              "say": "From the centre this knight reaches 8 squares.",
+              "say": "From the center this knight reaches 8 squares.",
               "marks": {
                 "d4": "key",
                 "d5": "key",
@@ -397,7 +397,7 @@
     },
     {
       "kind": "drill",
-      "title": "Take a piece in the centre",
+      "title": "Take a piece in the center",
       "text": "Tap your knight, then the black rook on d5. When you move onto an enemy piece, it leaves the board. That is a capture.",
       "drill": {
         "id": "gs01_d1",
@@ -420,7 +420,7 @@
                 "c3d5:good"
               ]
             },
-            "yes": "You captured it. Black has a piece fewer and your knight now stands in the centre.",
+            "yes": "You captured it. Black has a piece fewer and your knight now stands in the center.",
             "no": "Move your knight onto the square where the black rook stands."
           }
         ]
@@ -478,7 +478,7 @@
           }
         },
         {
-          "text": "The centre gives your pieces the most room.",
+          "text": "The center gives your pieces the most room.",
           "clip": {
             "fen": "6k1/8/8/8/4N3/8/8/6K1 w - - 0 1",
             "beats": [

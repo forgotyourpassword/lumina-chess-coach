@@ -12,7 +12,7 @@
     {
       "kind": "clip",
       "title": "One square in any direction",
-      "text": "The king can go forwards, backwards, sideways or slanted, but only one square. In a corner it has far fewer choices.",
+      "text": "The king can go forward, backward, sideways or slanted, but only one square. In a corner it has far fewer choices.",
       "clip": {
         "fen": "6k1/8/8/8/8/8/1K6/8 w - - 0 1",
         "beats": [
@@ -152,7 +152,7 @@
             }
           },
           {
-            "say": "Slanting towards it is closed too.",
+            "say": "Slanting toward it is closed too.",
             "bump": "e4d5",
             "marks": {
               "d5": "danger",
@@ -342,7 +342,7 @@
             }
           },
           {
-            "say": "Your king sets off towards it.",
+            "say": "Your king sets off toward it.",
             "move": "c3b4"
           },
           {

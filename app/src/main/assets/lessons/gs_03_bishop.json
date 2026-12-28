@@ -70,8 +70,8 @@
     },
     {
       "kind": "clip",
-      "title": "A bishop never changes colour",
-      "text": "Squares that touch at their corners share a colour. A bishop that starts on a dark square stays on dark squares all game.",
+      "title": "A bishop never changes color",
+      "text": "Squares that touch at their corners share a color. A bishop that starts on a dark square stays on dark squares all game.",
       "clip": {
         "fen": "6k1/8/8/8/8/8/8/2B1K3 w - - 0 1",
         "beats": [
@@ -236,8 +236,8 @@
     },
     {
       "kind": "tap",
-      "title": "Which pieces share its colour?",
-      "text": "This bishop stands on a light square. Tap the two black pieces that stand on its colour.",
+      "title": "Which pieces share its color?",
+      "text": "This bishop stands on a light square. Tap the two black pieces that stand on its color.",
       "fen": "7k/1r6/4nr2/8/3n4/8/8/4KB2 w - - 0 1",
       "answer": {
         "squares": [
@@ -302,7 +302,7 @@
             ],
             "nudge": {
               "square": "g2",
-              "text": "Follow your bishop's long diagonal towards the other side."
+              "text": "Follow your bishop's long diagonal toward the other side."
             },
             "show": {
               "marks": {
@@ -376,8 +376,8 @@
     },
     {
       "kind": "drill",
-      "title": "A bishop takes backwards too",
-      "text": "A black knight has come deep into your side. Look back towards your own pawns.",
+      "title": "A bishop takes backward too",
+      "text": "A black knight has come deep into your side. Look back toward your own pawns.",
       "drill": {
         "id": "gs03_d2",
         "fen": "6k1/1p3p1p/5Bp1/8/P7/8/1n3PPP/6K1 w - - 0 1",
@@ -399,15 +399,15 @@
                 "f6b2:good"
               ]
             },
-            "yes": "Backwards counts. It is easy to forget, and your opponent may forget it too.",
-            "no": "Follow the diagonal from your bishop down towards your own side."
+            "yes": "Backward counts. It is easy to forget, and your opponent may forget it too.",
+            "no": "Follow the diagonal from your bishop down toward your own side."
           }
         ]
       }
     },
     {
       "kind": "clip",
-      "title": "Two bishops cover both colours",
+      "title": "Two bishops cover both colors",
       "text": "You start with one bishop on light squares and one on dark. Together they can get to every square, so look after both.",
       "clip": {
         "fen": "6k1/8/8/8/8/3BB3/8/6K1 w - - 0 1",
@@ -451,7 +451,7 @@
           }
         },
         {
-          "text": "Each bishop keeps to one colour.",
+          "text": "Each bishop keeps to one color.",
           "clip": {
             "fen": "6k1/8/8/8/8/8/8/2B1K3 w - - 0 1",
             "beats": [

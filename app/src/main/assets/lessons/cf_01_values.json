@@ -13,8 +13,14 @@
       "kind": "scale",
       "title": "A queen outweighs three pawns",
       "text": "Players count points: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king has no number, because it is never traded.",
-      "left": ["q"],
-      "right": ["P", "P", "P"],
+      "left": [
+        "q"
+      ],
+      "right": [
+        "P",
+        "P",
+        "P"
+      ],
       "leftLabel": "9 points",
       "rightLabel": "3 points"
     },
@@ -24,7 +30,10 @@
       "text": "Two black pieces on this board are worth three points each. Tap both.",
       "fen": "3q2k1/1r3ppp/2n5/8/1b6/8/5PPP/6K1 w - - 0 1",
       "answer": {
-        "squares": ["c6", "b4"]
+        "squares": [
+          "c6",
+          "b4"
+        ]
       },
       "need": 2,
       "wrong": "The queen is worth nine and a rook five. Which two pieces are worth three?",
@@ -34,15 +43,19 @@
       "kind": "scale",
       "title": "A rook outweighs a bishop",
       "text": "If you give up a bishop and take a rook for it, you come out two points ahead.",
-      "left": ["r"],
-      "right": ["B"],
+      "left": [
+        "r"
+      ],
+      "right": [
+        "B"
+      ],
       "leftLabel": "5 points",
       "rightLabel": "3 points"
     },
     {
       "kind": "clip",
       "title": "Give less than you get",
-      "text": "Trading pieces is fine when the numbers favour you. You do not need the capturing piece to survive.",
+      "text": "Trading pieces is fine when the numbers favor you. You do not need the capturing piece to survive.",
       "clip": {
         "fen": "5rk1/pp3ppp/8/8/8/B7/PP3PPP/6K1 w - - 0 1",
         "beats": [
@@ -161,7 +174,9 @@
         "fen": "6k1/pp3ppp/4b3/1n6/6r1/8/4QPPP/6K1 w - - 0 1",
         "plies": [
           {
-            "accept": ["e2b5"],
+            "accept": [
+              "e2b5"
+            ],
             "nudge": {
               "square": "e2",
               "text": "For each target, ask which black piece could take your queen there."
@@ -171,7 +186,9 @@
                 "e2": "piece",
                 "b5": "good"
               },
-              "arrows": ["e2b5:good"]
+              "arrows": [
+                "e2b5:good"
+              ]
             },
             "yes": "Nothing can take back. The knight was three free points.",
             "no": "Your queen can reach a black piece that nothing protects. Look along every diagonal.",
@@ -245,7 +262,9 @@
         "fen": "5qk1/6pp/4p3/3r4/8/1QN5/5PPP/6K1 w - - 0 1",
         "plies": [
           {
-            "accept": ["c3d5"],
+            "accept": [
+              "c3d5"
+            ],
             "nudge": {
               "square": "c3",
               "text": "Whatever takes the rook can be taken back. Which piece would you miss less?"
@@ -255,7 +274,9 @@
                 "c3": "piece",
                 "d5": "good"
               },
-              "arrows": ["c3d5:good"]
+              "arrows": [
+                "c3d5:good"
+              ]
             },
             "yes": "You gave up three points for five. The queen stays safe.",
             "no": "The black rook is worth taking. Think about which of your pieces should do it.",
@@ -276,7 +297,9 @@
         "fen": "3n2k1/p3pp1p/5r2/8/8/8/1B3PPP/R5K1 w - - 0 1",
         "plies": [
           {
-            "accept": ["b2f6"],
+            "accept": [
+              "b2f6"
+            ],
             "nudge": {
               "square": "b2",
               "text": "A free pawn is one point. What do you gain by trading for the rook?"
@@ -286,7 +309,9 @@
                 "b2": "piece",
                 "f6": "good"
               },
-              "arrows": ["b2f6:good"]
+              "arrows": [
+                "b2f6:good"
+              ]
             },
             "yes": "A rook for a bishop is two points. That beats one free pawn.",
             "no": "Compare the two captures. One wins one point, the other wins two.",
