@@ -1,0 +1,465 @@
+{
+  "id": "te_04_endgame_mates",
+  "minutes": 7,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Two ways to mate a lone king",
+      "text": "You will often win pieces and be left chasing a bare king. These methods end the game, and one trap can spoil it.",
+      "art": "l20_endgame",
+      "alt": "A dark king stands at the edge of a board while two pale rooks close in."
+    },
+    {
+      "kind": "clip",
+      "title": "Two rooks climb like a ladder",
+      "text": "One rook holds a row so the king cannot cross it. The other checks on the next row. Then they take turns, climbing.",
+      "clip": {
+        "fen": "8/8/8/4k3/R7/1R6/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "This rook is a fence. Their king cannot cross.",
+            "ray": "a4h4",
+            "marks": {
+              "a4": "piece"
+            }
+          },
+          {
+            "say": "The other rook checks one row higher.",
+            "move": "b3b5",
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "The king steps back and comes toward your rooks.",
+            "move": "e5d6",
+            "grade": "reply"
+          },
+          {
+            "say": "The lower rook jumps ahead and checks.",
+            "move": "a4a6",
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "Now the king could take your rook on the next row.",
+            "move": "d6c7",
+            "grade": "reply",
+            "marks": {
+              "b7": "danger"
+            },
+            "arrows": [
+              "c7b7:danger"
+            ]
+          },
+          {
+            "say": "So first send that rook to the far side.",
+            "move": "b5h5",
+            "marks": {
+              "h5": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "When the king attacks, run far away",
+      "text": "A king can only catch a rook that is close. Slide the rook to the other end of its row, then carry on climbing.",
+      "clip": {
+        "fen": "8/2k5/R7/7R/8/8/8/6K1 b - - 0 1",
+        "beats": [
+          {
+            "say": "The king steps over and attacks your other rook.",
+            "move": "c7b7",
+            "grade": "reply",
+            "arrows": [
+              "b7a6:danger"
+            ]
+          },
+          {
+            "say": "Slide it far away along the same row.",
+            "move": "a6g6",
+            "marks": {
+              "g6": "good"
+            }
+          },
+          {
+            "say": "The king comes back.",
+            "move": "b7c7",
+            "grade": "reply"
+          },
+          {
+            "say": "Now the ladder climbs again with a check.",
+            "move": "h5h7",
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "Only the last row is left.",
+            "move": "c7d8",
+            "grade": "reply"
+          },
+          {
+            "say": "The other rook checks there. Checkmate.",
+            "move": "g6g8",
+            "escape": true,
+            "claims": [
+              "mate"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Climb the last two rungs",
+      "text": "Your rook on a6 already holds a row. Check their king onto the top row, then finish it.",
+      "drill": {
+        "id": "te04_d1",
+        "fen": "8/3k4/R7/8/8/8/7R/6K1 w - - 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "h2h7"
+            ],
+            "nudge": {
+              "square": "h2",
+              "text": "One rook is the fence. The other one checks on the next row."
+            },
+            "show": {
+              "marks": {
+                "h2": "piece",
+                "h7": "good",
+                "d7": "target"
+              },
+              "arrows": [
+                "h2h7:good"
+              ]
+            },
+            "yes": "That was check. The king has only the top row left.",
+            "no": "Leave one rook blocking the king's way down. Give check with the other.",
+            "reply": "d7d8"
+          },
+          {
+            "accept": [
+              "a6a8"
+            ],
+            "nudge": {
+              "square": "a6",
+              "text": "The rooks swap jobs. Which one checks on the top row?"
+            },
+            "show": {
+              "marks": {
+                "a6": "piece",
+                "a8": "good"
+              },
+              "arrows": [
+                "a6a8:good"
+              ]
+            },
+            "yes": "Checkmate, and your own king never had to move.",
+            "no": "One rook holds the row below. Check with the other on the top row."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Save the rook and keep climbing",
+      "text": "Their king is attacking your rook on b6. Make the rook safe and keep that row closed to the king.",
+      "drill": {
+        "id": "te04_d2",
+        "fen": "8/2k5/1R6/R7/8/8/8/1K6 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "b6h6",
+              "b6g6",
+              "b6f6",
+              "b6e6",
+              "b6a6",
+              "a5a6",
+              "a5b5"
+            ],
+            "nudge": {
+              "square": "b6",
+              "text": "How far along its row can this rook run?"
+            },
+            "show": {
+              "marks": {
+                "b6": "piece",
+                "h6": "good",
+                "c7": "danger"
+              },
+              "arrows": [
+                "c7b6:danger",
+                "b6h6:good"
+              ]
+            },
+            "yes": "Safe, and the row is still yours.",
+            "no": "That loses a rook or lets their king cross the row. Keep a rook on the row, out of the king's reach.",
+            "noFor": {
+              "a5a7": "That is check, but their king then takes your rook on b6.",
+              "b6b5": "The rook is safe there, but now their king can cross the row.",
+              "b6b4": "The rook is safe there, but now their king can cross the row.",
+              "b6b3": "The rook is safe there, but now their king can cross the row.",
+              "b6b2": "The rook is safe there, but now their king can cross the row."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "The queen pushes the king back",
+      "text": "Keep your queen a knight's jump from their king and copy each step it takes, until it is stuck on the edge.",
+      "clip": {
+        "fen": "8/4k3/6Q1/8/8/8/8/6K1 b - - 0 1",
+        "beats": [
+          {
+            "say": "Queen and king are a knight's jump apart.",
+            "marks": {
+              "g6": "piece",
+              "e7": "target"
+            }
+          },
+          {
+            "say": "The king steps to the side.",
+            "move": "e7d7",
+            "grade": "reply"
+          },
+          {
+            "say": "Your queen copies the step.",
+            "move": "g6f6"
+          },
+          {
+            "say": "The king falls back to the top row.",
+            "move": "d7e8",
+            "grade": "reply"
+          },
+          {
+            "say": "Copy again. Now it cannot leave that row.",
+            "move": "f6g7",
+            "escape": true,
+            "claims": [
+              "reach:e8:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "In the corner, copying gives stalemate",
+      "text": "Stalemate means no check and no legal move, and it is a draw. Once their king reaches a corner, stop copying.",
+      "left": {
+        "label": "Queen squeezes",
+        "good": false,
+        "clip": {
+          "fen": "k7/8/8/2Q5/8/8/8/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Their king is already in the corner.",
+              "marks": {
+                "a8": "target"
+              },
+              "arrows": [
+                "c5c7"
+              ]
+            },
+            {
+              "say": "The queen moves in. No check, no square left.",
+              "move": "c5c7",
+              "grade": "mistake",
+              "escape": true,
+              "claims": [
+                "stalemate"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "King comes",
+        "good": true,
+        "clip": {
+          "fen": "k7/8/8/2Q5/8/8/8/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Leave the queen and move your king.",
+              "move": "g1f2"
+            },
+            {
+              "say": "Their king can still move, so play goes on.",
+              "escape": true,
+              "claims": [
+                "reach:a8:2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Count the squares their king has left",
+      "text": "Before a move that is not check, make sure their king can still go somewhere. Tap every square the black king can use.",
+      "fen": "6k1/8/8/5Q2/8/8/8/6K1 w - - 0 1",
+      "answer": {
+        "reach": "g8"
+      },
+      "need": 2,
+      "wrong": "Your queen covers that square, or it is not next to their king.",
+      "done": "Two squares, so it is not stalemate. You have time to bring your king over."
+    },
+    {
+      "kind": "clip",
+      "title": "Then your king does the rest",
+      "text": "The queen holds their king on the edge. Walk your king up close, and then the queen can strike with its support.",
+      "clip": {
+        "fen": "4k3/6Q1/8/8/4K3/8/8/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "The queen stays put. Your king walks in.",
+            "move": "e4d5",
+            "claims": [
+              "reach:e8:1"
+            ]
+          },
+          {
+            "say": "Their king uses the only square it has.",
+            "move": "e8d8",
+            "grade": "reply"
+          },
+          {
+            "say": "One more step toward it.",
+            "move": "d5d6"
+          },
+          {
+            "say": "Their king steps aside.",
+            "move": "d8c8",
+            "grade": "reply"
+          },
+          {
+            "say": "The queen lands next to it. Checkmate.",
+            "move": "g7c7",
+            "escape": true,
+            "claims": [
+              "mate",
+              "guarded:c7"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Finish it without stalemate",
+      "text": "Their king is in the corner. One tempting move only draws. Another forces mate on your next turn.",
+      "drill": {
+        "id": "te04_d3",
+        "fen": "7k/1Q6/8/4K3/8/8/8/8 w - - 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "e5f6"
+            ],
+            "nudge": {
+              "square": "e5",
+              "text": "Leave their king one square, and bring your other piece closer."
+            },
+            "show": {
+              "marks": {
+                "e5": "piece",
+                "f6": "good",
+                "h8": "target"
+              },
+              "arrows": [
+                "e5f6:good"
+              ]
+            },
+            "yes": "They still have one square, and it leads into mate.",
+            "no": "Bring your king closer and leave their king a square.",
+            "noFor": {
+              "b7f7": "That is stalemate. There is no check and no legal move, so it is a draw."
+            },
+            "reply": "h8g8"
+          },
+          {
+            "accept": [
+              "b7g7"
+            ],
+            "nudge": {
+              "square": "b7",
+              "text": "Which check can your king protect?"
+            },
+            "show": {
+              "marks": {
+                "b7": "piece",
+                "g7": "good"
+              },
+              "arrows": [
+                "b7g7:good"
+              ]
+            },
+            "yes": "Checkmate. Their king cannot take the queen, because your king guards it.",
+            "no": "Find a check next to their king that your king protects."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Climb with rooks, box with the queen",
+      "text": "Practice the ladder first, since it needs no help from your king. Then try the queen, counting their squares each move.",
+      "points": [
+        {
+          "text": "One rook holds a row, the other checks.",
+          "clip": {
+            "fen": "8/8/8/4k3/R7/1R6/8/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Check on the next row.",
+                "move": "b3b5"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Queen a knight's jump away, then copy.",
+          "clip": {
+            "fen": "8/3k4/6Q1/8/8/8/8/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Copy the king's step.",
+                "move": "g6f6"
+              }
+            ]
+          }
+        },
+        {
+          "text": "No check and no move means a draw.",
+          "clip": {
+            "fen": "k7/8/8/2Q5/8/8/8/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Stalemate.",
+                "move": "c5c7",
+                "grade": "mistake",
+                "escape": true,
+                "claims": [
+                  "stalemate"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

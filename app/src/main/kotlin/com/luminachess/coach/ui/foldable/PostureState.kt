@@ -20,12 +20,16 @@ enum class DevicePosture {
   BOOK_HALF_OPEN,      // Pixel Fold half-opened vertically
 }
 
+/** Where the fold is, in window pixels. */
+data class HingeBounds(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
 data class FoldableUiInfo(
   val posture: DevicePosture,
   val isUnfoldedScreen: Boolean,
   val screenWidthDp: Int,
   val screenHeightDp: Int,
-  val hingeTopFraction: Float = 0.5f,
+  /** The fold as reported by the window, or null on a screen without one. */
+  val hinge: HingeBounds? = null,
 )
 
 @Composable
@@ -64,5 +68,6 @@ fun rememberFoldableUiInfo(): FoldableUiInfo {
     isUnfoldedScreen = isWide || posture == DevicePosture.TABLETOP_HALF_OPEN || posture == DevicePosture.BOOK_HALF_OPEN,
     screenWidthDp = widthDp,
     screenHeightDp = heightDp,
+    hinge = ff?.bounds?.let { HingeBounds(it.left, it.top, it.right, it.bottom) },
   )
 }

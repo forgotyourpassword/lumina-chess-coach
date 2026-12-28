@@ -25,10 +25,12 @@ fun DrawScope.drawStauntonPiece(
   alpha: Float = 1f,
   rotate180: Boolean = false,
   lifted: Boolean = false,
+  sizeScale: Float = 1f,
+  shadow: Boolean = true,
 ) {
   val cx = topLeft.x + squareSize / 2f
   val cy = topLeft.y + squareSize / 2f
-  val scale = if (lifted) 1.14f else 1.0f
+  val scale = (if (lifted) 1.14f else 1.0f) * sizeScale
 
   val fillMain = if (piece.color == PieceColor.WHITE) Color(0xFFFDF8EE) else Color(0xFF1A1E28)
   val fillShade = if (piece.color == PieceColor.WHITE) Color(0xFFE7DAC2) else Color(0xFF2B3142)
@@ -53,11 +55,13 @@ fun DrawScope.drawStauntonPiece(
     )
 
     // Grounded tactile drop shadow
-    drawOval(
-      color = Color.Black.copy(alpha = (if (lifted) 0.42f else 0.30f) * alpha),
-      topLeft = Offset(s * 0.16f, s * (if (lifted) 0.85f else 0.81f)),
-      size = Size(s * 0.68f, s * 0.14f),
-    )
+    if (shadow) {
+      drawOval(
+        color = Color.Black.copy(alpha = (if (lifted) 0.42f else 0.30f) * alpha),
+        topLeft = Offset(s * 0.16f, s * (if (lifted) 0.85f else 0.81f)),
+        size = Size(s * 0.68f, s * 0.14f),
+      )
+    }
 
     when (piece.type) {
       PieceType.PAWN -> drawPawn(s, fillMain, fillShade, strokeColor, stroke, alpha)
@@ -68,6 +72,20 @@ fun DrawScope.drawStauntonPiece(
       PieceType.KING -> drawKing(s, fillMain, fillShade, strokeColor, detailColor, stroke, thinStroke, alpha)
     }
   }
+}
+
+/**
+ * A shadow on the board on its own, for a piece in the air. [height] from 0 (standing) to 1 (top of a jump)
+ * makes it smaller and fainter.
+ */
+fun DrawScope.drawPieceShadow(topLeft: Offset, squareSize: Float, height: Float, alpha: Float = 1f) {
+  val width = squareSize * 0.68f * (1f - 0.35f * height)
+  val depth = squareSize * 0.14f * (1f - 0.35f * height)
+  drawOval(
+    color = Color.Black.copy(alpha = (0.32f - 0.12f * height) * alpha),
+    topLeft = Offset(topLeft.x + (squareSize - width) / 2f, topLeft.y + squareSize * 0.88f - depth / 2f),
+    size = Size(width, depth),
+  )
 }
 
 private fun DrawScope.drawPawn(
@@ -262,9 +280,9 @@ private fun DrawScope.drawBishop(
   drawPath(mitre, fill, alpha = alpha)
   drawPath(mitre, strokeColor, alpha = alpha, style = stroke)
 
-  // Top finial orb
-  drawCircle(fill, radius = s * 0.055f, center = Offset(s * 0.50f, s * 0.14f), alpha = alpha)
-  drawCircle(strokeColor, radius = s * 0.055f, center = Offset(s * 0.50f, s * 0.14f), alpha = alpha, style = stroke)
+  // Top finial orb, big enough for its fill to show inside the outline
+  drawCircle(fill, radius = s * 0.068f, center = Offset(s * 0.50f, s * 0.14f), alpha = alpha)
+  drawCircle(strokeColor, radius = s * 0.068f, center = Offset(s * 0.50f, s * 0.14f), alpha = alpha, style = stroke)
 
   // Mitre diagonal slash + cross
   drawLine(detail, Offset(s * 0.50f, s * 0.30f), Offset(s * 0.50f, s * 0.46f), strokeWidth = thin.width, alpha = alpha)
@@ -324,8 +342,8 @@ private fun DrawScope.drawQueen(
     Offset(s * 0.82f, s * 0.27f),
   )
   for (pt in tips) {
-    drawCircle(fill, radius = s * 0.044f, center = pt, alpha = alpha)
-    drawCircle(strokeColor, radius = s * 0.044f, center = pt, alpha = alpha, style = thin)
+    drawCircle(fill, radius = s * 0.052f, center = pt, alpha = alpha)
+    drawCircle(strokeColor, radius = s * 0.052f, center = pt, alpha = alpha, style = thin)
   }
 
   drawLine(detail, Offset(s * 0.28f, s * 0.70f), Offset(s * 0.72f, s * 0.70f), strokeWidth = thin.width, alpha = alpha)
@@ -356,9 +374,19 @@ private fun DrawScope.drawKing(
   thin: Stroke,
   alpha: Float,
 ) {
-  // Royal Cross
-  drawLine(strokeColor, Offset(s * 0.50f, s * 0.09f), Offset(s * 0.50f, s * 0.26f), strokeWidth = s * 0.055f, cap = StrokeCap.Round, alpha = alpha)
-  drawLine(strokeColor, Offset(s * 0.41f, s * 0.16f), Offset(s * 0.59f, s * 0.16f), strokeWidth = s * 0.052f, cap = StrokeCap.Round, alpha = alpha)
+  // Royal Cross: filled like the body and rimmed in the outline colour, so that it shows on any square.
+  // Both rims go down first, so no outline crosses the middle.
+  val arms = listOf(
+    Offset(s * 0.50f, s * 0.09f) to Offset(s * 0.50f, s * 0.36f),
+    Offset(s * 0.40f, s * 0.17f) to Offset(s * 0.60f, s * 0.17f),
+  )
+  val core = s * 0.058f
+  for ((from, to) in arms) {
+    drawLine(strokeColor, from, to, strokeWidth = core + stroke.width * 1.6f, cap = StrokeCap.Round, alpha = alpha)
+  }
+  for ((from, to) in arms) {
+    drawLine(fill, from, to, strokeWidth = core, cap = StrokeCap.Round, alpha = alpha)
+  }
 
   val body = Path().apply {
     moveTo(s * 0.22f, s * 0.84f)

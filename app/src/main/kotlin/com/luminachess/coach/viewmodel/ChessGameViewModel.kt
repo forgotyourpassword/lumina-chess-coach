@@ -18,6 +18,7 @@ import com.luminachess.coach.coach.BoardArrow
 import com.luminachess.coach.coach.CoachFeedback
 import com.luminachess.coach.coach.CoachingIntensity
 import com.luminachess.coach.coach.CurriculumLesson
+import com.luminachess.coach.coach.LessonProgress
 import com.luminachess.coach.coach.MoveExplainer
 import com.luminachess.coach.coach.MoveVerdict
 import com.luminachess.coach.coach.ShadowColor
@@ -97,7 +98,7 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
   private val _uiState = MutableStateFlow(
     LuminaUiState(
       boardTheme = BoardTheme.byId(prefs.getString("board_theme", BoardTheme.WALNUT.id)),
-      completedChapterIds = prefs.getStringSet("completed_chapters", emptySet())?.toSet() ?: emptySet(),
+      completedChapterIds = prefs.getStringSet(LessonProgress.COMPLETED_KEY, emptySet())?.toSet() ?: emptySet(),
     ),
   )
   val uiState: StateFlow<LuminaUiState> = _uiState.asStateFlow()
@@ -129,8 +130,9 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     _uiState.update { it.copy(activeLessonDetail = null) }
   }
 
-  fun completeLessonFromDrills(chapterId: String) {
-    markChapterCompleted(chapterId)
+  /** The learner reached the last step of a lesson. It is saved already; this brings the screen up to date. */
+  fun completeLesson(chapterId: String) {
+    if (chapterId !in _uiState.value.completedChapterIds) markChapterCompleted(chapterId)
   }
 
   fun setBoardTheme(theme: BoardTheme) {
@@ -174,16 +176,15 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     stopGhost()
     val startFen = if (useDrillPosition) chapter.realGameFen else ChessBoard.STARTING_FEN
     val board = ChessBoard.fromFen(startFen)
-    val firstStep = chapter.visualSteps.firstOrNull()
     val welcomeFeedback = CoachFeedback(
       verdict = MoveVerdict.LESSON_TIP,
       conceptTag = "Lesson ${chapter.chapterNumber}: ${chapter.conceptTag}",
       moveSan = chapter.title,
       evalLabel = "Ready",
       evalCpWhite = 0,
-      explanation = if (useDrillPosition) chapter.realGameGoal else "Coached game vs. Maia-3 (~${chapter.sparringElo.toInt()} Elo). Focus on ${chapter.title}—I'll highlight great moves and mistakes in real time!",
-      highlights = if (useDrillPosition && firstStep != null && chapter.realGameFen == firstStep.fen) firstStep.highlights else emptyList(),
-      arrows = if (useDrillPosition && firstStep != null && chapter.realGameFen == firstStep.fen) firstStep.arrows else emptyList(),
+      explanation = if (useDrillPosition) chapter.realGameGoal else "Coached game against Maia-3 (about ${chapter.sparringElo.toInt()} Elo). Focus on the lesson \"${chapter.title}\". I'll point out good moves and mistakes as you play.",
+      highlights = openingHighlights(board, startFen),
+      arrows = emptyList(),
     )
     val humanColor = board.sideToMove
     _uiState.update {
@@ -631,9 +632,24 @@ class ChessGameViewModel(application: Application) : AndroidViewModel(applicatio
     return result
   }
 
+  /**
+   * What to light up when a coached game starts: the centre on the opening position, and otherwise any piece
+   * that is free to take or needs protecting.
+   */
+  private fun openingHighlights(board: ChessBoard, fen: String): List<SquareHighlight> =
+    if (fen == ChessBoard.STARTING_FEN) {
+      SquareUtil.CENTER_SQUARES.map {
+        SquareHighlight(it, ShadowColor.AMBER, "${SquareUtil.toAlgebraic(it)}: Center")
+      }
+    } else {
+      computeCcaRadar(board)
+    }
+
   private fun markChapterCompleted(chapterId: String) {
-    val nextSet = _uiState.value.completedChapterIds + chapterId
-    prefs.edit().putStringSet("completed_chapters", nextSet).apply()
+    // The lesson screens write this set too, so what is stored is added to, never replaced.
+    val stored = prefs.getStringSet(LessonProgress.COMPLETED_KEY, null).orEmpty()
+    val nextSet = stored + _uiState.value.completedChapterIds + chapterId
+    prefs.edit().putStringSet(LessonProgress.COMPLETED_KEY, nextSet).apply()
     _uiState.update { it.copy(completedChapterIds = nextSet) }
   }
 

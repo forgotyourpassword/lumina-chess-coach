@@ -1,0 +1,485 @@
+{
+  "id": "te_02_pin_skewer",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Two pieces share one line",
+      "text": "Rooks, bishops and queens attack along lines. When two enemy pieces stand on the same line, the one in front is in trouble.",
+      "art": "l18_pin",
+      "alt": "A knight held by a red pin, with its king standing behind it."
+    },
+    {
+      "kind": "compare",
+      "title": "Pin and skewer are mirror images",
+      "text": "In a pin, the more valuable piece stands behind. In a skewer it stands in front, and here it has to move away.",
+      "left": {
+        "label": "Pin",
+        "good": true,
+        "clip": {
+          "fen": "4k3/8/8/4n3/8/8/8/R5K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The knight stands in front of its king.",
+              "marks": {
+                "e5": "key",
+                "e8": "key"
+              },
+              "labels": {
+                "e5": "In front",
+                "e8": "Behind"
+              }
+            },
+            {
+              "say": "The rook pins it there.",
+              "move": "a1e1",
+              "ray": "e1e8",
+              "claims": [
+                "pin:e5:e1"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Skewer",
+        "good": true,
+        "clip": {
+          "fen": "4n3/8/4k3/8/8/8/8/R5K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Now the king stands in front.",
+              "marks": {
+                "e6": "key",
+                "e8": "key"
+              },
+              "labels": {
+                "e6": "In front",
+                "e8": "Behind"
+              }
+            },
+            {
+              "say": "The rook checks the king. The knight stands behind it.",
+              "move": "a1e1",
+              "ray": "e1e8",
+              "claims": [
+                "check",
+                "skewer:e1:e6:e8"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A pinned piece cannot leave the line",
+      "text": "If the queen left this line, her own king would be in check. The rules do not allow that, so she is pinned.",
+      "clip": {
+        "fen": "6k1/6pp/8/3q4/8/1P6/5PPP/5BK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Queen and king share this diagonal.",
+            "marks": {
+              "d5": "key",
+              "g8": "key"
+            },
+            "arrows": [
+              "f1c4:dashed"
+            ]
+          },
+          {
+            "say": "The bishop pins the queen, and a pawn guards it.",
+            "move": "f1c4",
+            "ray": "c4g8",
+            "marks": {
+              "c4": "piece",
+              "b3": "good"
+            },
+            "claims": [
+              "pin:d5:c4",
+              "guarded:c4"
+            ]
+          },
+          {
+            "say": "The queen may not leave the diagonal.",
+            "bump": "d5d8",
+            "lock": [
+              "d5"
+            ]
+          },
+          {
+            "say": "The best the queen can do is take the bishop.",
+            "move": "d5c4",
+            "grade": "reply"
+          },
+          {
+            "say": "The pawn takes the queen back.",
+            "move": "b3c4",
+            "marks": {
+              "c4": "good"
+            },
+            "claims": [
+              "wins:6"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Spot the pin",
+      "text": "White's bishop is holding one black piece still. Tap that piece, then the king it shields.",
+      "fen": "r3k3/pp3ppp/2n5/1B6/8/8/PP3PPP/4K2R w - - 0 1",
+      "answer": {
+        "squares": [
+          "c6",
+          "e8"
+        ]
+      },
+      "need": 2,
+      "wrong": "Follow the bishop's diagonal to the black king.",
+      "done": "The knight is pinned. If it moved, the bishop would hit the king."
+    },
+    {
+      "kind": "compare",
+      "title": "Guard your pinning square first",
+      "text": "The pinned piece can still capture along the line. Make sure something of yours can take back.",
+      "left": {
+        "label": "No guard",
+        "good": false,
+        "clip": {
+          "fen": "4k3/4q3/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "The king is too far to help.",
+              "marks": {
+                "g1": "key",
+                "e1": "target"
+              }
+            },
+            {
+              "say": "The rook pins the queen anyway.",
+              "move": "d1e1",
+              "grade": "mistake",
+              "ray": "e1e8"
+            },
+            {
+              "say": "The queen takes it and that is checkmate.",
+              "move": "e7e1",
+              "grade": "reply",
+              "claims": [
+                "mate"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Guarded",
+        "good": true,
+        "clip": {
+          "fen": "4k3/4q3/8/8/8/8/5PPP/3R1K2 w - - 0 1",
+          "beats": [
+            {
+              "say": "Here the king stands beside that square.",
+              "marks": {
+                "f1": "good",
+                "e1": "key"
+              }
+            },
+            {
+              "say": "The rook pins the queen safely.",
+              "move": "d1e1",
+              "ray": "e1e8",
+              "claims": [
+                "pin:e7:e1",
+                "guarded:e1"
+              ]
+            },
+            {
+              "say": "If the queen takes the rook, it is check.",
+              "move": "e7e1",
+              "grade": "reply",
+              "claims": [
+                "check"
+              ]
+            },
+            {
+              "say": "Your king takes the queen.",
+              "move": "f1e1",
+              "claims": [
+                "wins:4"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Attack the pinned piece again",
+      "text": "A pinned piece cannot run. Do not trade it off. Add a cheap attacker and win it.",
+      "clip": {
+        "fen": "4k3/1p3ppp/2n5/1B6/3P4/8/5PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The knight is pinned, and one pawn guards it.",
+            "tally": "c6",
+            "labels": {
+              "b7": "Guard"
+            },
+            "claims": [
+              "pin:c6:b5",
+              "tally:c6:1:1"
+            ]
+          },
+          {
+            "say": "A second pawn steps up to attack it.",
+            "move": "d4d5",
+            "tally": "c6",
+            "claims": [
+              "tally:c6:2:1"
+            ]
+          },
+          {
+            "say": "The king steps away, but it is too late.",
+            "move": "e8f8",
+            "grade": "reply"
+          },
+          {
+            "say": "The pawn takes the knight.",
+            "move": "d5c6",
+            "marks": {
+              "c6": "good"
+            },
+            "claims": [
+              "wins:3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Pin the rook, then take it",
+      "text": "Black's rook and king stand on one diagonal. Move your bishop onto it.",
+      "drill": {
+        "id": "te02_d1",
+        "fen": "4k3/3r1ppp/8/8/8/P7/1PB2PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c2a4"
+            ],
+            "nudge": {
+              "square": "c2",
+              "text": "Trace the diagonal from the king, through the rook, and onward."
+            },
+            "show": {
+              "marks": {
+                "c2": "piece",
+                "a4": "good"
+              },
+              "arrows": [
+                "c2a4:good",
+                "a4d7:danger:dashed"
+              ]
+            },
+            "yes": "The rook was pinned to its king. It is still under attack.",
+            "no": "The rook is still free. Find the diagonal that runs through the rook to the king.",
+            "noFor": {
+              "c2f5": "That attacks the rook, but it can simply move away."
+            },
+            "reply": "e8e7"
+          },
+          {
+            "accept": [
+              "a4d7"
+            ],
+            "nudge": {
+              "square": "a4",
+              "text": "The king stepped aside, but it is your turn now."
+            },
+            "show": {
+              "marks": {
+                "a4": "piece",
+                "d7": "good"
+              },
+              "arrows": [
+                "a4d7:good"
+              ]
+            },
+            "yes": "You took a rook, five points. Even if the king takes your bishop, you gain two.",
+            "no": "The rook is waiting. Capture it with the bishop."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A skewer moves the king away",
+      "text": "A skewer is a check or attack on the front piece. When it steps aside, you take what was behind it.",
+      "clip": {
+        "fen": "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The king stands in front of the rook.",
+            "marks": {
+              "e8": "key",
+              "h8": "target"
+            }
+          },
+          {
+            "say": "The rook checks along the back row.",
+            "move": "a1a8",
+            "ray": "a8h8",
+            "claims": [
+              "check",
+              "skewer:a8:e8:h8"
+            ]
+          },
+          {
+            "say": "The squares beside the king on this row are closed.",
+            "escape": true
+          },
+          {
+            "say": "The king has to step off the row.",
+            "move": "e8d7",
+            "grade": "reply"
+          },
+          {
+            "say": "Now the rook behind it is yours.",
+            "move": "a8h8",
+            "marks": {
+              "h8": "good"
+            },
+            "claims": [
+              "wins:5"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Skewer the king to win the rook",
+      "text": "Check the black king so that the rook is left behind on the same diagonal.",
+      "drill": {
+        "id": "te02_d2",
+        "fen": "8/6r1/7p/8/3k4/B7/6PP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "a3b2"
+            ],
+            "nudge": {
+              "square": "a3",
+              "text": "Which diagonal runs through both the king and the rook?"
+            },
+            "show": {
+              "marks": {
+                "a3": "piece",
+                "b2": "good"
+              },
+              "arrows": [
+                "a3b2:good",
+                "b2d4:danger:dashed"
+              ]
+            },
+            "yes": "Check. The king had to leave the diagonal, and the rook is still on it.",
+            "no": "Look for the one diagonal that runs through both the king and the rook.",
+            "noFor": {
+              "a3f8": "That attacks the rook, but it can simply move away."
+            },
+            "reply": "d4e4"
+          },
+          {
+            "accept": [
+              "b2g7"
+            ],
+            "nudge": {
+              "square": "b2",
+              "text": "The king moved. What is left on the diagonal?"
+            },
+            "show": {
+              "marks": {
+                "b2": "piece",
+                "g7": "good"
+              },
+              "arrows": [
+                "b2g7:good"
+              ]
+            },
+            "yes": "The rook is yours.",
+            "no": "Do not let the rook escape. Take it with the bishop."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Look for two pieces on a line",
+      "text": "Try this next: in your coached game, check the lines through the enemy king before every move.",
+      "points": [
+        {
+          "text": "A pinned piece is stuck in front of its king.",
+          "clip": {
+            "fen": "4k3/8/8/4n3/8/8/8/R5K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Pinned.",
+                "move": "a1e1",
+                "ray": "e1e8",
+                "claims": [
+                  "pin:e5:e1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Attack a pinned piece again with a pawn.",
+          "clip": {
+            "fen": "4k3/1p3ppp/2n5/1B6/3P4/8/5PPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Pinned knight.",
+                "lock": [
+                  "c6"
+                ]
+              },
+              {
+                "say": "Pawn joins in.",
+                "move": "d4d5",
+                "tally": "c6"
+              }
+            ]
+          }
+        },
+        {
+          "text": "A skewer takes what hides behind.",
+          "clip": {
+            "fen": "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Check.",
+                "move": "a1a8",
+                "ray": "a8h8"
+              },
+              {
+                "say": "King moves.",
+                "move": "e8d7",
+                "grade": "reply"
+              },
+              {
+                "say": "Rook taken.",
+                "move": "a8h8"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

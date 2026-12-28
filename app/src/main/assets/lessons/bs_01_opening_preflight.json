@@ -1,0 +1,398 @@
+{
+  "id": "bs_01_opening_preflight",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Wake up your pieces first",
+      "text": "At the start your army is asleep on the back row. Whoever gets it moving first usually gets to do the attacking.",
+      "art": "l13_opening",
+      "alt": "A pale knight and bishop step forward from a shadowed back row."
+    },
+    {
+      "kind": "clip",
+      "title": "Put a pawn in the center",
+      "text": "Pieces do the most from the middle of the board. A central pawn claims space there and opens doors for the pieces behind it.",
+      "clip": {
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "beats": [
+          {
+            "say": "The king's pawn takes its share of the middle.",
+            "move": "e2e4",
+            "arrows": [
+              "e4d5:good",
+              "e4f5:good"
+            ]
+          },
+          {
+            "say": "Now the bishop behind it has somewhere to go.",
+            "reach": "f1",
+            "marks": {
+              "f1": "piece"
+            }
+          },
+          {
+            "say": "Black answers in the middle too.",
+            "move": "e7e5",
+            "grade": "reply",
+            "arrows": [
+              "e5d4:danger",
+              "e5f4:danger"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Then bring out your knights",
+      "text": "A good move brings out a new piece and gives it a job. This knight comes out and attacks a pawn at the same time.",
+      "clip": {
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+        "beats": [
+          {
+            "say": "The knight comes out and attacks the black pawn.",
+            "move": "g1f3",
+            "arrows": [
+              "f3e5:target"
+            ],
+            "marks": {
+              "e5": "target"
+            }
+          },
+          {
+            "say": "A black knight comes out to guard it.",
+            "move": "b8c6",
+            "grade": "reply",
+            "arrows": [
+              "c6e5:piece"
+            ],
+            "marks": {
+              "e5": "key"
+            }
+          },
+          {
+            "say": "One attacker, one guard. The pawn is safe for now.",
+            "tally": "e5",
+            "claims": [
+              "tally:e5:1:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Where should this bishop go?",
+      "text": "Your bishop on f1 can come out. Tap the square where it would aim at the black pawn on f7.",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "answer": {
+        "squares": [
+          "c4"
+        ]
+      },
+      "need": 1,
+      "wrong": "Follow the diagonals from f7 until you reach a square your bishop can get to.",
+      "done": "From there it watches a pawn that only the black king guards."
+    },
+    {
+      "kind": "clip",
+      "title": "Bring out the bishop and castle",
+      "text": "The bishop leaves and the way is clear. Castle early: your king gets a safe home and your rook joins the game.",
+      "clip": {
+        "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+        "beats": [
+          {
+            "say": "The bishop steps out and points at Black's weakest pawn.",
+            "move": "f1c4",
+            "arrows": [
+              "c4f7:target"
+            ]
+          },
+          {
+            "say": "Black does the same with a bishop.",
+            "move": "f8c5",
+            "grade": "reply"
+          },
+          {
+            "say": "The way is empty and safe, so the king castles.",
+            "move": "e1g1",
+            "marks": {
+              "g1": "good",
+              "f1": "good"
+            }
+          },
+          {
+            "say": "Black brings out the other knight.",
+            "move": "g8f6",
+            "grade": "reply"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Make the early queen run",
+      "text": "Black's queen came out on move two. Bring out a new piece that also attacks her.",
+      "drill": {
+        "id": "bs01_d1",
+        "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3",
+        "plies": [
+          {
+            "accept": [
+              "b1c3"
+            ],
+            "nudge": {
+              "square": "b1",
+              "text": "Which knight can reach a square that attacks the queen?"
+            },
+            "show": {
+              "marks": {
+                "b1": "piece",
+                "c3": "good",
+                "d5": "target"
+              },
+              "arrows": [
+                "b1c3:good"
+              ]
+            },
+            "yes": "A new knight is out, and Black spends a turn moving the queen again.",
+            "no": "Look for a move that brings out a piece and attacks the queen at once.",
+            "noFor": {
+              "g1f3": "A knight comes out, but the black queen can stay where she is."
+            },
+            "reply": "d5a5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Let your rooks see each other",
+      "text": "Move your queen up a little, not far. Then nothing stands between your rooks, and each one guards the other.",
+      "clip": {
+        "fen": "r1bq1rk1/ppp2ppp/1bnp1n2/4p3/2B1P3/2NPBN2/PPP2PPP/R2Q1RK1 w - - 4 8",
+        "beats": [
+          {
+            "say": "Only the queen still stands between the two rooks.",
+            "marks": {
+              "a1": "piece",
+              "f1": "piece",
+              "d1": "key"
+            }
+          },
+          {
+            "say": "She steps up one square, still close to home.",
+            "move": "d1d2",
+            "marks": {
+              "d2": "good"
+            }
+          },
+          {
+            "say": "Now the rooks guard each other.",
+            "ray": "a1f1",
+            "claims": [
+              "guarded:a1",
+              "guarded:f1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Eight moves can look very different",
+      "text": "White has made eight moves on both boards. Count the knights and bishops that have left home.",
+      "left": {
+        "label": "Pieces out, king safe",
+        "good": true,
+        "clip": {
+          "fen": "r2q1rk1/ppp2ppp/1bnpbn2/4p3/2B1P3/2NPBN2/PPPQ1PPP/R4RK1 w - - 6 9",
+          "beats": [
+            {
+              "say": "All four knights and bishops are out.",
+              "marks": {
+                "c3": "good",
+                "f3": "good",
+                "c4": "good",
+                "e3": "good"
+              }
+            },
+            {
+              "say": "The king has castled and the rooks are joined.",
+              "marks": {
+                "g1": "key"
+              },
+              "ray": "a1f1",
+              "labels": {
+                "g1": "safe"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Mostly edge pawns",
+        "good": false,
+        "clip": {
+          "fen": "r2qr1k1/ppp2ppp/2n2n2/P1bppb1P/8/3PP3/1PP2PP1/RNBQKBNR w KQ - 1 9",
+          "beats": [
+            {
+              "say": "Both white edge pawns are far up the board.",
+              "marks": {
+                "a5": "danger",
+                "h5": "danger"
+              }
+            },
+            {
+              "say": "Every white knight and bishop is still at home.",
+              "marks": {
+                "b1": "key",
+                "c1": "key",
+                "f1": "key",
+                "g1": "key"
+              }
+            },
+            {
+              "say": "Meanwhile Black has four pieces out.",
+              "marks": {
+                "c6": "piece",
+                "f6": "piece",
+                "c5": "piece",
+                "f5": "piece"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Bring out a knight with an attack",
+      "text": "The black queen is out early. Bring out a knight that attacks her from a good square.",
+      "drill": {
+        "id": "bs01_d2",
+        "fen": "rnb1kbnr/pppp1ppp/8/4p1q1/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+        "plies": [
+          {
+            "accept": [
+              "g1f3"
+            ],
+            "nudge": {
+              "square": "g1",
+              "text": "Which knight jump toward the center attacks the queen?"
+            },
+            "show": {
+              "marks": {
+                "g1": "piece",
+                "f3": "good",
+                "g5": "target"
+              },
+              "arrows": [
+                "g1f3:good"
+              ]
+            },
+            "yes": "The knight is out and the queen is attacked. You are ahead in the race.",
+            "no": "Look for a jump toward the center that attacks the queen.",
+            "noFor": {
+              "g2g3": "The pawn is safer, but no new piece has come out.",
+              "g1h3": "That attacks her too, but she takes the pawn on g2 and then your knight is in trouble."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Castle to guard a pawn",
+      "text": "A black knight and bishop both aim at the pawn beside your king. One move guards it and moves your king away.",
+      "drill": {
+        "id": "bs01_d3",
+        "fen": "r1bqk2r/ppp2ppp/2np4/2b1p3/2B1P1n1/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 7",
+        "plies": [
+          {
+            "accept": [
+              "e1g1"
+            ],
+            "nudge": {
+              "square": "e1",
+              "text": "Which move brings your rook next to that pawn?"
+            },
+            "show": {
+              "marks": {
+                "f2": "danger",
+                "e1": "piece",
+                "g1": "good"
+              },
+              "arrows": [
+                "g4f2:danger",
+                "c5f2:danger",
+                "e1g1:good"
+              ]
+            },
+            "yes": "Your rook now guards the pawn, and your king is safe near the corner.",
+            "no": "That does not look after your king. Think of the move that shifts king and rook together.",
+            "noFor": {
+              "c4f7": "That check gives up your bishop. Castling guards the pawn and keeps your pieces."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Play your next opening by these habits",
+      "text": "In your next game, start with a center pawn, bring out your knights and bishops, and castle early.",
+      "points": [
+        {
+          "text": "Start with a pawn in the center.",
+          "clip": {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "beats": [
+              {
+                "say": "Claim the middle.",
+                "move": "e2e4"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Bring out knights and bishops before the queen.",
+          "clip": {
+            "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+            "beats": [
+              {
+                "say": "A new piece with a job.",
+                "move": "g1f3",
+                "arrows": [
+                  "f3e5:target"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Castle early to protect your king.",
+          "clip": {
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+            "beats": [
+              {
+                "say": "Bishop out.",
+                "move": "f1c4"
+              },
+              {
+                "say": "Black moves too.",
+                "move": "f8c5",
+                "grade": "reply"
+              },
+              {
+                "say": "Castle.",
+                "move": "e1g1"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

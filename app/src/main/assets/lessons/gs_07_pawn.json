@@ -1,0 +1,401 @@
+{
+  "id": "gs_07_pawn",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "A small pawn can become a queen",
+      "text": "You start with eight pawns. They look weak and move in their own way. But one that crosses the whole board can become a queen.",
+      "art": "l07_pawn",
+      "alt": "A small pale pawn in a spotlight, casting the shadow of a queen on the wall."
+    },
+    {
+      "kind": "clip",
+      "title": "A pawn moves straight ahead",
+      "text": "Other pieces can go back to where they came from. A pawn cannot, so each pawn move is one you have to live with.",
+      "clip": {
+        "fen": "6k1/5ppp/8/8/4P3/8/5PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "This pawn is looking up the board.",
+            "marks": {
+              "e4": "piece",
+              "e5": "good"
+            },
+            "arrows": [
+              "e4e5:good"
+            ]
+          },
+          {
+            "say": "It steps one square forward.",
+            "move": "e4e5",
+            "marks": {
+              "e5": "good"
+            }
+          },
+          {
+            "say": "The square behind it is now closed to it.",
+            "marks": {
+              "e5": "piece",
+              "e4": "danger"
+            },
+            "labels": {
+              "e4": "no return"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "The first move can be two squares",
+      "text": "A pawn on its starting square may go one or two squares, if both are empty. After that, it goes one square at a time.",
+      "left": {
+        "label": "Not moved yet",
+        "good": true,
+        "clip": {
+          "fen": "6k1/5ppp/8/8/8/8/4PPPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "This pawn is on its starting square.",
+              "marks": {
+                "e2": "piece",
+                "e3": "good",
+                "e4": "good"
+              }
+            },
+            {
+              "say": "Both squares ahead are empty, so it may go two.",
+              "move": "e2e4",
+              "marks": {
+                "e4": "good"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Already moved once",
+        "good": false,
+        "clip": {
+          "fen": "6k1/5ppp/8/8/8/4P3/5PPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "This pawn has left its starting square.",
+              "marks": {
+                "e3": "piece",
+                "e5": "danger"
+              }
+            },
+            {
+              "say": "Two squares are no longer allowed.",
+              "bump": "e3e5",
+              "marks": {
+                "e5": "danger"
+              }
+            },
+            {
+              "say": "One square is all it gets.",
+              "move": "e3e4",
+              "marks": {
+                "e4": "good"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Show where this pawn can go",
+      "text": "One of your pawns stands apart from the rest. Tap every square it can move to.",
+      "fen": "4k3/pp3ppp/8/8/8/8/3P1PPP/6K1 w - - 0 1",
+      "answer": {
+        "reach": "d2"
+      },
+      "need": 2,
+      "wrong": "That pawn is still on its starting square, so look one and two squares straight ahead.",
+      "done": "Yes, one square forward, or two because this is its first move."
+    },
+    {
+      "kind": "clip",
+      "title": "A pawn takes pieces diagonally",
+      "text": "A pawn walks straight but captures one square diagonally forward. It goes diagonally only to capture.",
+      "clip": {
+        "fen": "6k1/5ppp/8/3n4/4P3/8/5PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "It can walk forward or take the knight.",
+            "reach": "e4",
+            "claims": [
+              "reach:e4:2"
+            ]
+          },
+          {
+            "say": "The other diagonal is empty, so it cannot go there.",
+            "bump": "e4f5",
+            "marks": {
+              "f5": "danger"
+            }
+          },
+          {
+            "say": "Diagonally ahead, it takes the knight.",
+            "move": "e4d5",
+            "marks": {
+              "d5": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A piece in front stops a pawn",
+      "text": "A pawn can never capture straight ahead. If any piece stands there, it cannot go forward until the way clears. It may still capture diagonally.",
+      "clip": {
+        "fen": "6k1/5ppp/8/4p3/4P3/8/5PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A black pawn stands right in front.",
+            "marks": {
+              "e4": "piece",
+              "e5": "key"
+            }
+          },
+          {
+            "say": "Your pawn cannot move there or take it.",
+            "bump": "e4e5",
+            "marks": {
+              "e5": "danger"
+            },
+            "claims": [
+              "reach:e4:0"
+            ]
+          },
+          {
+            "say": "Black's pawn is just as stuck.",
+            "lock": [
+              "e4",
+              "e5"
+            ],
+            "claims": [
+              "reach:e5:0"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Capture with a blocked pawn",
+      "text": "A black knight stands in front of your pawn. The pawn can still capture. Make the capture.",
+      "drill": {
+        "id": "gs07_d1",
+        "fen": "6k1/5ppp/8/3rn3/4P3/8/5PPP/1B4K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "e4d5"
+            ],
+            "nudge": {
+              "square": "e4",
+              "text": "Check both diagonals in front of your pawn."
+            },
+            "show": {
+              "marks": {
+                "e4": "piece",
+                "d5": "good"
+              },
+              "arrows": [
+                "e4d5:good"
+              ]
+            },
+            "yes": "Your pawn took a rook. Being blocked in front did not stop it.",
+            "no": "A pawn takes one square diagonally forward. Find the black piece there."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A pawn changes on the last row",
+      "text": "This is called promotion. The pawn leaves the board and you get a queen. You may pick a rook, bishop or knight, but that is rarely better.",
+      "clip": {
+        "fen": "8/6kp/3P2p1/5p2/8/8/5PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "This pawn is close to the far end.",
+            "marks": {
+              "d6": "piece",
+              "d8": "key"
+            },
+            "arrows": [
+              "d6d7:good"
+            ]
+          },
+          {
+            "say": "One more step to go.",
+            "move": "d6d7",
+            "marks": {
+              "d8": "key"
+            }
+          },
+          {
+            "say": "The black king comes over, but too late.",
+            "move": "g7f7",
+            "grade": "reply"
+          },
+          {
+            "say": "It reaches the last row and becomes a queen.",
+            "move": "d7d8q",
+            "marks": {
+              "d8": "good"
+            },
+            "claims": [
+              "wins:8"
+            ]
+          },
+          {
+            "say": "Look how far the new queen can go.",
+            "reach": "d8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Walk your pawn to the end",
+      "text": "Black has a pawn running down the board too. Yours is closer. Push it all the way, starting now.",
+      "drill": {
+        "id": "gs07_d2",
+        "fen": "8/6pp/1P3k2/8/p7/8/5PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "b6b7"
+            ],
+            "nudge": {
+              "square": "b6",
+              "text": "Which of your pawns is nearest to the last row?"
+            },
+            "show": {
+              "marks": {
+                "b6": "piece",
+                "b7": "good"
+              },
+              "arrows": [
+                "b6b7:good"
+              ]
+            },
+            "yes": "One step left. Push it again and make a queen.",
+            "no": "Start with the pawn that is closest to the last row.",
+            "reply": "a4a3"
+          },
+          {
+            "accept": [
+              "b7b8q"
+            ],
+            "nudge": {
+              "square": "b7",
+              "text": "Step onto the last row, then choose the strongest piece."
+            },
+            "show": {
+              "marks": {
+                "b7": "piece",
+                "b8": "good"
+              },
+              "arrows": [
+                "b7b8:good"
+              ]
+            },
+            "yes": "You have a new queen, while Black's pawn still needs two moves.",
+            "no": "Finish the run. Move the pawn onto the last row and choose a queen."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Capture and promote at once",
+      "text": "A knight blocks your pawn. One move gets past it, takes a rook and makes a queen.",
+      "drill": {
+        "id": "gs07_d3",
+        "fen": "rn4k1/1P3ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "b7a8q"
+            ],
+            "nudge": {
+              "square": "b7",
+              "text": "Straight ahead is blocked. Look at the diagonal."
+            },
+            "show": {
+              "marks": {
+                "b7": "piece",
+                "a8": "good"
+              },
+              "arrows": [
+                "b7a8:good"
+              ]
+            },
+            "yes": "One pawn move won a rook and gave you a queen.",
+            "no": "The rook in the corner sits diagonally ahead of your pawn. Take it and choose a queen."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Pawns only go forward",
+      "text": "In your next game, open with a middle pawn going two squares. Before each pawn move, remember that it cannot come back.",
+      "points": [
+        {
+          "text": "Moves straight ahead, two squares only from the start.",
+          "clip": {
+            "fen": "6k1/5ppp/8/8/8/8/4PPPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Two squares on the first move.",
+                "move": "e2e4",
+                "marks": {
+                  "e4": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Captures one square diagonally forward.",
+          "clip": {
+            "fen": "6k1/5ppp/8/3n4/4P3/8/5PPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Diagonally, to take.",
+                "move": "e4d5",
+                "marks": {
+                  "d5": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "On the last row it becomes a stronger piece, usually a queen.",
+          "clip": {
+            "fen": "8/3P2kp/6p1/5p2/8/8/5PPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "A new queen arrives.",
+                "move": "d7d8q",
+                "marks": {
+                  "d8": "good"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

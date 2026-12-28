@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
@@ -29,6 +30,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,10 +43,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.luminachess.coach.R
+import com.luminachess.coach.coach.BeginnerCurriculum
 import com.luminachess.coach.ui.foldable.rememberFoldableUiInfo
+import com.luminachess.coach.ui.lesson.LessonActions
+import com.luminachess.coach.ui.lesson.LessonPlayerScreen
 import com.luminachess.coach.ui.theme.BoardTheme
+import com.luminachess.coach.ui.theme.LessonColors
 import com.luminachess.coach.viewmodel.AppTab
 import com.luminachess.coach.viewmodel.ChessGameViewModel
+import com.luminachess.coach.viewmodel.LessonViewModel
 import com.luminachess.coach.viewmodel.PlayMode
 
 private data class NavDest(
@@ -63,9 +70,23 @@ private val NAV_DESTINATIONS = listOf(
 @Composable
 fun LuminaApp(
   viewModel: ChessGameViewModel = viewModel(),
+  lessonViewModel: LessonViewModel = viewModel(),
 ) {
   val state by viewModel.uiState.collectAsStateWithLifecycle()
+  val lessonList by lessonViewModel.list.collectAsStateWithLifecycle()
+  val lessonPlayer by lessonViewModel.player.collectAsStateWithLifecycle()
   val foldable = rememberFoldableUiInfo()
+  // Held here so the list is where it was left after a lesson or a game.
+  val lessonListScroll = rememberLazyListState()
+
+  val openLesson = state.activeLessonDetail?.takeIf { state.activeTab == AppTab.LEARN }
+  LaunchedEffect(openLesson?.id) {
+    if (openLesson == null) lessonViewModel.close() else lessonViewModel.open(openLesson.id)
+  }
+  val finishedLesson = lessonPlayer?.takeIf { it.finished }?.lessonId
+  LaunchedEffect(finishedLesson) {
+    finishedLesson?.let(viewModel::completeLesson)
+  }
 
   val cycleTheme: () -> Unit = {
     val themes = BoardTheme.entries
@@ -90,16 +111,47 @@ fun LuminaApp(
     return
   }
 
+  // An open lesson has the whole screen: no rail and no bottom bar.
+  if (openLesson != null) {
+    val chapters = BeginnerCurriculum.CHAPTERS
+    val next = chapters.getOrNull(chapters.indexOfFirst { it.id == openLesson.id } + 1)
+    Box(
+      modifier = Modifier
+        .fillMaxSize()
+        .background(LessonColors.page)
+        .safeDrawingPadding(),
+    ) {
+      LessonPlayerScreen(
+        lesson = openLesson,
+        player = lessonPlayer,
+        theme = state.boardTheme,
+        foldable = foldable,
+        actions = LessonActions(
+          onClose = viewModel::closeLessonDetail,
+          onGoTo = lessonViewModel::goTo,
+          onStartAgain = lessonViewModel::startAgain,
+          onDrill = lessonViewModel::drill,
+          onResetDrill = lessonViewModel::resetDrill,
+          onTap = lessonViewModel::tap,
+          onPlayCoached = { viewModel.startGuidedChapter(openLesson, true) },
+          onNextLesson = next?.let { { viewModel.openLessonDetail(it) } },
+        ),
+      )
+    }
+    return
+  }
+
   val content: @Composable (Modifier) -> Unit = { mod ->
     Box(modifier = mod.background(Color(0xFF0B0E14))) {
       when (state.activeTab) {
         AppTab.LEARN -> LearnScreen(
-          state = state,
+          list = lessonList,
+          completedIds = state.completedChapterIds,
+          boardTheme = state.boardTheme,
           foldable = foldable,
+          listState = lessonListScroll,
           onOpenLesson = viewModel::openLessonDetail,
-          onCloseLesson = viewModel::closeLessonDetail,
-          onMarkLessonCompleted = viewModel::completeLessonFromDrills,
-          onStartChapter = viewModel::startGuidedChapter,
+          onPlayCoached = { viewModel.startGuidedChapter(it, true) },
         )
 
         AppTab.FREE_PLAY_SETUP -> FreePlaySetupScreen(

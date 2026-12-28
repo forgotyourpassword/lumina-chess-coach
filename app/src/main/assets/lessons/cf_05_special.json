@@ -1,0 +1,423 @@
+{
+  "id": "cf_05_special",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Three rules that surprise new players",
+      "text": "Two pieces can move at once. A pawn can be taken where it no longer stands. And a game you are winning can end level.",
+      "art": "l12_castling",
+      "alt": "A pale king and rook stand side by side with faint light trails, as if they had just passed each other."
+    },
+    {
+      "kind": "clip",
+      "title": "Castling moves two pieces at once",
+      "text": "The king goes two squares toward a rook, and the rook hops over it. It is one move: the king gets safe and the rook gets busy.",
+      "clip": {
+        "fen": "r3kbnr/pppqpppp/2n5/3p1b2/8/5NP1/PPPPPPBP/RNBQK2R w KQkq - 0 1",
+        "beats": [
+          {
+            "say": "Nothing stands between the white king and this rook.",
+            "marks": {
+              "e1": "piece",
+              "h1": "piece",
+              "f1": "good",
+              "g1": "good"
+            }
+          },
+          {
+            "say": "Short castling: the king tucks in beside the corner.",
+            "move": "e1g1",
+            "marks": {
+              "g1": "good",
+              "f1": "good"
+            }
+          },
+          {
+            "say": "Black has three empty squares on the other side.",
+            "marks": {
+              "e8": "piece",
+              "a8": "piece",
+              "d8": "good",
+              "c8": "good",
+              "b8": "good"
+            }
+          },
+          {
+            "say": "Long castling: two steps left, and the rook hops over.",
+            "move": "e8c8",
+            "grade": "reply",
+            "marks": {
+              "c8": "good",
+              "d8": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "The king cannot pass through danger",
+      "text": "You also cannot castle while in check, or land in check. Both pieces must be unmoved, with only empty squares between them.",
+      "clip": {
+        "fen": "rn1qkbnr/p1pp1ppp/bp2p3/8/3PP3/1B3N2/PPP2PPP/RNBQK2R w KQkq - 0 1",
+        "beats": [
+          {
+            "say": "The squares between this king and rook are empty.",
+            "marks": {
+              "f1": "good",
+              "g1": "good"
+            }
+          },
+          {
+            "say": "But a black bishop is watching one of them.",
+            "marks": {
+              "a6": "danger",
+              "f1": "danger"
+            },
+            "arrows": [
+              "a6f1:danger"
+            ]
+          },
+          {
+            "say": "The king may not step there, or cross it.",
+            "bump": "e1f1",
+            "arrows": [
+              "a6f1:danger"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find what stops short castling",
+      "text": "White would like to castle short, toward the rook on h1. Tap the square that stops it today.",
+      "fen": "5rk1/ppp3pp/8/8/8/8/PPP3PP/R3K2R w KQ - 0 1",
+      "answer": {
+        "squares": [
+          "f1"
+        ]
+      },
+      "need": 1,
+      "wrong": "Look at the squares the king would cross. Which one can a black piece reach?",
+      "done": "The black rook looks down the open line, so the king cannot cross that square."
+    },
+    {
+      "kind": "drill",
+      "title": "Castle long and give check",
+      "text": "The black rook has no guard. Castle long so your rook gives check, then take the black rook.",
+      "drill": {
+        "id": "cf05_d1",
+        "fen": "3k4/5ppp/8/8/8/8/1r3PPP/R3K3 w Q - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "e1c1"
+            ],
+            "nudge": {
+              "square": "e1",
+              "text": "Where does your rook land if the king goes left?"
+            },
+            "show": {
+              "marks": {
+                "e1": "piece",
+                "c1": "good",
+                "d1": "good"
+              },
+              "arrows": [
+                "e1c1:good"
+              ]
+            },
+            "yes": "That was check from the rook. Your king now attacks the black rook too.",
+            "no": "Castle long: tap your king, then the square two steps to the left.",
+            "reply": "d8c7"
+          },
+          {
+            "accept": [
+              "c1b2"
+            ],
+            "nudge": {
+              "square": "c1",
+              "text": "Which black piece is next to your king with no guard?"
+            },
+            "show": {
+              "marks": {
+                "b2": "good"
+              },
+              "arrows": [
+                "c1b2:good"
+              ]
+            },
+            "yes": "One special move won you a whole rook.",
+            "no": "The black rook beside your king has no guard. Take it."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Take a passing pawn",
+      "text": "This is en passant, French for in passing. You take the pawn as if it had stopped after one square.",
+      "clip": {
+        "fen": "rnbqkbnr/pppp1ppp/4p3/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+        "beats": [
+          {
+            "say": "Your pawn has reached the fifth row.",
+            "marks": {
+              "e5": "piece",
+              "d7": "key"
+            }
+          },
+          {
+            "say": "A black pawn jumps two squares and lands beside yours.",
+            "move": "d7d5",
+            "grade": "reply",
+            "marks": {
+              "d5": "target",
+              "d6": "key"
+            }
+          },
+          {
+            "say": "Your pawn steps to the skipped square and takes it.",
+            "move": "e5d6",
+            "marks": {
+              "d6": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "En passant works only right away",
+      "text": "The chance lasts for one move. Play something else first, and it is gone for good.",
+      "left": {
+        "label": "Take it now",
+        "good": true,
+        "clip": {
+          "fen": "rnbqkbnr/pppp1ppp/4p3/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "beats": [
+            {
+              "say": "Black's pawn jumps past.",
+              "move": "d7d5",
+              "grade": "reply"
+            },
+            {
+              "say": "Take it at once. This is allowed.",
+              "move": "e5d6",
+              "marks": {
+                "d6": "good"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "One move too late",
+        "good": false,
+        "clip": {
+          "fen": "rnbqkbnr/pppp1ppp/4p3/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+          "beats": [
+            {
+              "say": "Black's pawn jumps past.",
+              "move": "d7d5",
+              "grade": "reply"
+            },
+            {
+              "say": "You bring out a knight instead.",
+              "move": "g1f3"
+            },
+            {
+              "say": "Black brings out a bishop.",
+              "move": "c8d7",
+              "grade": "reply"
+            },
+            {
+              "say": "Now your pawn may not take it.",
+              "bump": "e5d6",
+              "marks": {
+                "d5": "key"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Mate by taking en passant",
+      "text": "Black has just jumped a pawn two squares to block your bishop's check. Take it en passant and give checkmate.",
+      "drill": {
+        "id": "cf05_d2",
+        "fen": "r4bkr/pp4pp/2p5/3pP3/8/1B6/PPP2PPP/4R1K1 w - d6 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "e5d6"
+            ],
+            "nudge": {
+              "square": "e5",
+              "text": "The blocking pawn landed right beside one of yours."
+            },
+            "show": {
+              "marks": {
+                "e5": "piece",
+                "d5": "target",
+                "d6": "good"
+              },
+              "arrows": [
+                "e5d6:good"
+              ]
+            },
+            "yes": "Checkmate. The blocker is gone and your bishop reaches the king again.",
+            "no": "That is not mate. Your pawn can take the blocking pawn as it passes.",
+            "noFor": {
+              "b3d5": "That is check, but the pawn on c6 takes your bishop."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Stalemate is a draw, not a win",
+      "text": "Stalemate means the player to move is not in check but has no legal move. Nobody wins, however far ahead you were.",
+      "left": {
+        "label": "Check and no escape",
+        "good": true,
+        "clip": {
+          "fen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+          "beats": [
+            {
+              "say": "White has a whole queen more.",
+              "marks": {
+                "f7": "piece",
+                "h8": "target"
+              }
+            },
+            {
+              "say": "The queen gives check and every square is closed.",
+              "move": "f7g7",
+              "escape": true,
+              "claims": [
+                "mate"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "No check, only draw",
+        "good": false,
+        "clip": {
+          "fen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+          "beats": [
+            {
+              "say": "The same position, and the king moves instead.",
+              "marks": {
+                "f6": "piece",
+                "h8": "target"
+              }
+            },
+            {
+              "say": "No check, and no square to go to.",
+              "move": "f6g6",
+              "grade": "mistake",
+              "escape": true,
+              "claims": [
+                "stalemate"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Win without stalemating",
+      "text": "Black's king has very little room. Give checkmate, and do not leave it stuck without a check.",
+      "drill": {
+        "id": "cf05_d3",
+        "fen": "7k/8/6K1/8/8/8/8/5Q2 w - - 0 1",
+        "mate": true,
+        "plies": [
+          {
+            "accept": [
+              "f1f8"
+            ],
+            "nudge": {
+              "square": "f1",
+              "text": "Which queen move gives check along the king's own row?"
+            },
+            "show": {
+              "marks": {
+                "f1": "piece",
+                "f8": "good"
+              },
+              "arrows": [
+                "f1f8:good"
+              ]
+            },
+            "yes": "Checkmate. The check is what turns a draw into a win.",
+            "no": "That is not mate. Look for a check the king cannot get out of.",
+            "noFor": {
+              "f1f7": "That is stalemate. There is no check and Black cannot move, so it is a draw."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Look before you use a special rule",
+      "text": "In your next game, try to castle early. When you are far ahead, check that your opponent still has a move.",
+      "points": [
+        {
+          "text": "Castle with an unmoved king and rook, over empty, safe squares.",
+          "clip": {
+            "fen": "r3kbnr/pppqpppp/2n5/3p1b2/8/5NP1/PPPPPPBP/RNBQK2R w KQkq - 0 1",
+            "beats": [
+              {
+                "say": "King and rook move together.",
+                "move": "e1g1"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Take en passant at once or not at all.",
+          "clip": {
+            "fen": "rnbqkbnr/pppp1ppp/4p3/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+            "beats": [
+              {
+                "say": "The pawn jumps.",
+                "move": "d7d5",
+                "grade": "reply"
+              },
+              {
+                "say": "Take it now.",
+                "move": "e5d6"
+              }
+            ]
+          }
+        },
+        {
+          "text": "No check and no move is only a draw.",
+          "clip": {
+            "fen": "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+            "beats": [
+              {
+                "say": "Stalemate.",
+                "move": "f6g6",
+                "grade": "mistake",
+                "escape": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,446 @@
+{
+  "id": "cf_02_protection",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "An attacked piece can often be saved",
+      "text": "When Black attacks one of your pieces, you have four ways out: take the attacker, move away, add a guard, or block the line.",
+      "art": "l09_guards",
+      "alt": "A pale knight with a pawn standing guard on each side and a dark bishop behind."
+    },
+    {
+      "kind": "tap",
+      "title": "Find your piece with no guard",
+      "text": "A guard is a friendly piece that could take back. Tap your piece that is attacked and has no guard.",
+      "fen": "3r2k1/5ppp/8/8/3N2b1/5B2/5PPP/6K1 w - - 0 1",
+      "answer": {
+        "loose": "white"
+      },
+      "need": 1,
+      "wrong": "For each of your pieces, ask what attacks it and what could take back.",
+      "done": "Yes. The black rook attacks that knight and nothing could take back."
+    },
+    {
+      "kind": "clip",
+      "title": "You can take the attacker",
+      "text": "Look for this first. If you can take the attacking piece safely, the danger is gone and you win points too.",
+      "clip": {
+        "fen": "6k1/5pp1/4b2p/8/8/2n5/1P3PPP/3R2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black knight attacks your rook.",
+            "marks": {
+              "c3": "danger",
+              "d1": "piece"
+            },
+            "arrows": [
+              "c3d1:danger"
+            ]
+          },
+          {
+            "say": "Your pawn takes the knight.",
+            "move": "b2c3",
+            "marks": {
+              "c3": "good"
+            },
+            "claims": [
+              "wins:3"
+            ]
+          },
+          {
+            "say": "Your rook is safe, and you are a knight up.",
+            "marks": {
+              "d1": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "You can move away",
+      "text": "Moving is the simplest rescue. Before you land, check that no black piece can take you on the new square.",
+      "clip": {
+        "fen": "6k1/5ppp/8/3p4/4N3/8/5PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A black pawn attacks your knight.",
+            "tally": "e4",
+            "marks": {
+              "e4": "piece"
+            },
+            "claims": [
+              "tally:e4:1:0"
+            ]
+          },
+          {
+            "say": "The knight jumps to a new square.",
+            "move": "e4c5",
+            "marks": {
+              "c5": "good"
+            }
+          },
+          {
+            "say": "Nothing attacks it here.",
+            "tally": "c5",
+            "claims": [
+              "tally:c5:0:0"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Save your rook the best way",
+      "text": "A black bishop attacks your rook. Moving the rook saves it, but another move does even better.",
+      "drill": {
+        "id": "cf02_d1",
+        "fen": "5rk1/5ppp/8/b7/2N5/8/3R1PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c4a5"
+            ],
+            "nudge": {
+              "square": "c4",
+              "text": "Can any of your pieces take the bishop?"
+            },
+            "show": {
+              "marks": {
+                "c4": "piece",
+                "a5": "good"
+              },
+              "arrows": [
+                "c4a5:good"
+              ]
+            },
+            "yes": "The attacker is gone and you are a bishop ahead.",
+            "no": "You can do better than that. Look at the piece that is attacking your rook."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "You can add a guard",
+      "text": "A guard does not stop the capture. It makes Black pay for it. A knight for a bishop is a fair trade.",
+      "clip": {
+        "fen": "6k1/pp3ppp/5b2/8/3N4/8/PPP2PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A bishop attacks your knight, and nothing guards it.",
+            "tally": "d4",
+            "claims": [
+              "tally:d4:1:0"
+            ]
+          },
+          {
+            "say": "A pawn steps up to guard it.",
+            "move": "c2c3",
+            "tally": "d4",
+            "claims": [
+              "tally:d4:1:1"
+            ]
+          },
+          {
+            "say": "Suppose the bishop takes anyway.",
+            "move": "f6d4",
+            "grade": "reply",
+            "marks": {
+              "d4": "danger"
+            }
+          },
+          {
+            "say": "Your pawn takes back. Three points each.",
+            "move": "c3d4",
+            "marks": {
+              "d4": "good"
+            },
+            "claims": [
+              "wins:0"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "You can block the line",
+      "text": "Rooks, bishops and queens attack along lines, so a piece can stand in the way. Use a cheap blocker that has a guard.",
+      "clip": {
+        "fen": "6k1/5pp1/7p/8/6b1/8/5PPP/3R2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The bishop looks down the diagonal at your rook.",
+            "arrows": [
+              "g4d1:danger"
+            ],
+            "marks": {
+              "d1": "piece",
+              "f3": "key"
+            }
+          },
+          {
+            "say": "A pawn steps into the line, with a guard behind it.",
+            "move": "f2f3",
+            "arrows": [
+              "g2f3:good"
+            ],
+            "claims": [
+              "guarded:f3"
+            ]
+          },
+          {
+            "say": "Your rook is safe, and the pawn attacks the bishop.",
+            "arrows": [
+              "f3g4:good"
+            ],
+            "marks": {
+              "d1": "good",
+              "g4": "target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "A guard cannot stop a cheaper attacker",
+      "text": "The pawn is worth one and your rook five. Taking back one point does not pay for losing five.",
+      "left": {
+        "label": "Adding a guard",
+        "good": false,
+        "clip": {
+          "fen": "6k1/1n3pp1/7p/4p3/3R4/8/2P2PPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "A pawn attacks your rook.",
+              "tally": "d4",
+              "claims": [
+                "tally:d4:1:0"
+              ]
+            },
+            {
+              "say": "You add a guard.",
+              "move": "c2c3",
+              "grade": "mistake",
+              "tally": "d4",
+              "claims": [
+                "tally:d4:1:1"
+              ]
+            },
+            {
+              "say": "Black takes the rook anyway.",
+              "move": "e5d4",
+              "grade": "reply",
+              "marks": {
+                "d4": "danger"
+              }
+            },
+            {
+              "say": "You get one point back for five.",
+              "move": "c3d4",
+              "marks": {
+                "d4": "key"
+              }
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Moving the rook",
+        "good": true,
+        "clip": {
+          "fen": "6k1/1n3pp1/7p/4p3/3R4/8/2P2PPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "A pawn attacks your rook.",
+              "tally": "d4",
+              "claims": [
+                "tally:d4:1:0"
+              ]
+            },
+            {
+              "say": "The rook slides out of reach.",
+              "move": "d4a4",
+              "marks": {
+                "a4": "good"
+              }
+            },
+            {
+              "say": "Nothing attacks it, and you keep five points.",
+              "tally": "a4",
+              "claims": [
+                "tally:a4:0:0"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Keep your bishop from the pawn",
+      "text": "A black pawn attacks your bishop. A bishop is worth more than a pawn. Find the move that keeps it.",
+      "drill": {
+        "id": "cf02_d2",
+        "fen": "5bk1/5ppp/p1n5/1p6/B7/5N2/PPP2PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "a4b3"
+            ],
+            "nudge": {
+              "square": "a4",
+              "text": "Which square could your bishop reach where nothing can take it?"
+            },
+            "show": {
+              "marks": {
+                "a4": "piece",
+                "b3": "good"
+              },
+              "arrows": [
+                "a4b3:good"
+              ]
+            },
+            "yes": "The bishop is out of the pawn's reach and still on the board.",
+            "no": "Your bishop is still going to be lost. Move it somewhere safe.",
+            "noFor": {
+              "b2b3": "That guards the bishop, but the pawn still takes it: three points for one.",
+              "a4b5": "Another pawn takes your bishop back: three points for one."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Count attackers, then count guards",
+      "text": "Count the pieces attacking and guarding. Here two attack and only one guards, so the last capture belongs to you.",
+      "clip": {
+        "fen": "r5k1/5pp1/5n1p/3p4/8/2N4P/5PP1/3R2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Two of your pieces attack. One black piece guards.",
+            "tally": "d5",
+            "claims": [
+              "tally:d5:2:1"
+            ]
+          },
+          {
+            "say": "Your knight takes the pawn first.",
+            "move": "c3d5",
+            "marks": {
+              "d5": "good"
+            }
+          },
+          {
+            "say": "The black knight takes back.",
+            "move": "f6d5",
+            "grade": "reply",
+            "marks": {
+              "d5": "danger"
+            }
+          },
+          {
+            "say": "Your rook takes last. You have won a pawn.",
+            "move": "d1d5",
+            "marks": {
+              "d5": "good"
+            },
+            "claims": [
+              "wins:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Add a second guard",
+      "text": "Two black pieces attack your knight and only one of yours guards it. Even up the count.",
+      "drill": {
+        "id": "cf02_d3",
+        "fen": "3r2k1/5pp1/5b1p/8/3N4/7P/2P2PP1/3R2K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c2c3"
+            ],
+            "nudge": {
+              "square": "c2",
+              "text": "Which pawn can step up to protect the knight?"
+            },
+            "show": {
+              "marks": {
+                "c2": "piece",
+                "d4": "key",
+                "c3": "good"
+              },
+              "arrows": [
+                "c2c3:good"
+              ]
+            },
+            "yes": "Two attack and two guard, so Black leaves your knight alone.",
+            "no": "Leave the knight where it is and guard it a second time. A pawn can do that.",
+            "reply": "d8a8"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Ask what their move attacks",
+      "text": "In your next game, after every black move, find what it attacks now. Then pick one of the four rescues.",
+      "points": [
+        {
+          "text": "Take the attacker, move away, guard, or block.",
+          "clip": {
+            "fen": "6k1/5pp1/4b2p/8/8/2n5/1P3PPP/3R2K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Take the attacker.",
+                "move": "b2c3",
+                "marks": {
+                  "c3": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Count the attackers and the guards.",
+          "clip": {
+            "fen": "r5k1/5pp1/5n1p/3p4/8/2N4P/5PP1/3R2K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Two against one.",
+                "tally": "d5",
+                "claims": [
+                  "tally:d5:2:1"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "A guard cannot save you from a cheaper attacker.",
+          "clip": {
+            "fen": "6k1/1n3pp1/7p/4p3/3R4/8/2P2PPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Move the rook instead.",
+                "move": "d4a4",
+                "marks": {
+                  "a4": "good"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

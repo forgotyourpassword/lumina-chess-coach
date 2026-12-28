@@ -1,0 +1,379 @@
+{
+  "id": "cf_01_values",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Pieces are not all worth the same",
+      "text": "A queen can do far more than a pawn. Knowing what each piece is worth tells you which captures help you and which hurt.",
+      "art": "l08_values",
+      "alt": "A brass balance scale with a dark queen on the low side and three pale pawns on the high side."
+    },
+    {
+      "kind": "scale",
+      "title": "A queen outweighs three pawns",
+      "text": "Players count points: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king has no number, because it is never traded.",
+      "left": [
+        "q"
+      ],
+      "right": [
+        "P",
+        "P",
+        "P"
+      ],
+      "leftLabel": "One queen",
+      "rightLabel": "Three pawns"
+    },
+    {
+      "kind": "tap",
+      "title": "Find the pieces worth three points",
+      "text": "Two black pieces on this board are worth three points each. Tap both.",
+      "fen": "3q2k1/1r3ppp/2n5/8/1b6/8/5PPP/6K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "c6",
+          "b4"
+        ]
+      },
+      "need": 2,
+      "wrong": "The queen is worth nine and a rook five. Which two pieces are worth three?",
+      "done": "Yes, the knight and the bishop. Each is worth three."
+    },
+    {
+      "kind": "scale",
+      "title": "A rook outweighs a bishop",
+      "text": "Trading a bishop for a rook gains you two points.",
+      "left": [
+        "r"
+      ],
+      "right": [
+        "B"
+      ],
+      "leftLabel": "One rook",
+      "rightLabel": "One bishop"
+    },
+    {
+      "kind": "clip",
+      "title": "Give less than you get",
+      "text": "Trading pieces is fine when the numbers favor you. You do not need the capturing piece to survive.",
+      "clip": {
+        "fen": "5rk1/pp3ppp/8/8/8/B7/PP3PPP/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Your bishop can take the rook, but the king guards it.",
+            "marks": {
+              "a3": "piece",
+              "f8": "target"
+            },
+            "labels": {
+              "a3": "3",
+              "f8": "5"
+            },
+            "arrows": [
+              "a3f8:target",
+              "g8f8:danger"
+            ],
+            "claims": [
+              "guarded:f8"
+            ]
+          },
+          {
+            "say": "Take the rook anyway.",
+            "move": "a3f8",
+            "marks": {
+              "f8": "good"
+            }
+          },
+          {
+            "say": "The king takes your bishop back.",
+            "move": "g8f8",
+            "grade": "reply",
+            "marks": {
+              "f8": "danger"
+            }
+          },
+          {
+            "say": "You gave three points and got five.",
+            "labels": {
+              "f8": "+2"
+            },
+            "claims": [
+              "wins:2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Look for a guard before you take",
+      "text": "It is the same capture on both boards. One black bishop turns a free rook into a lost queen.",
+      "left": {
+        "label": "Nothing guards the rook",
+        "good": true,
+        "clip": {
+          "fen": "6k1/b4pp1/7p/8/6r1/8/4QPPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "No black piece protects this rook.",
+              "tally": "g4",
+              "claims": [
+                "tally:g4:1:0",
+                "loose:g4"
+              ]
+            },
+            {
+              "say": "The queen takes it for free.",
+              "move": "e2g4",
+              "marks": {
+                "g4": "good"
+              },
+              "claims": [
+                "wins:5"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "A bishop guards it",
+        "good": false,
+        "clip": {
+          "fen": "6k1/5ppp/4b3/8/6r1/8/4QPPP/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "This bishop protects the rook.",
+              "tally": "g4",
+              "claims": [
+                "tally:g4:1:1"
+              ]
+            },
+            {
+              "say": "The queen takes the rook anyway.",
+              "move": "e2g4",
+              "grade": "mistake"
+            },
+            {
+              "say": "The bishop takes your queen. You lost nine for five.",
+              "move": "e6g4",
+              "grade": "reply",
+              "marks": {
+                "g4": "danger"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Take the piece with no guard",
+      "text": "Your queen can take three black pieces. Only one of them is free. Take that one.",
+      "drill": {
+        "id": "cf01_d1",
+        "fen": "6k1/pp3ppp/4b3/1n6/6r1/8/4QPPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "e2b5"
+            ],
+            "nudge": {
+              "square": "e2",
+              "text": "For each target, ask which black piece could take your queen there."
+            },
+            "show": {
+              "marks": {
+                "e2": "piece",
+                "b5": "good"
+              },
+              "arrows": [
+                "e2b5:good"
+              ]
+            },
+            "yes": "Nothing can take back. The knight was three free points.",
+            "no": "Your queen can reach a black piece that nothing protects. Look along every diagonal.",
+            "noFor": {
+              "e2g4": "The bishop guards that rook, so you would give nine points to get five.",
+              "e2e6": "A pawn guards that bishop, so you would give nine points to get three."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A guarded queen is still worth taking",
+      "text": "A guard can take back, so count both captures. Here you give a knight, three points, and win a queen, nine.",
+      "clip": {
+        "fen": "5rk1/5ppp/4p3/3q4/8/2N5/5PPP/3R2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A pawn guards the black queen.",
+            "marks": {
+              "c3": "piece",
+              "d5": "target",
+              "e6": "key"
+            },
+            "labels": {
+              "c3": "3",
+              "d5": "9"
+            },
+            "arrows": [
+              "e6d5:key"
+            ],
+            "claims": [
+              "guarded:d5"
+            ]
+          },
+          {
+            "say": "Your knight takes the queen.",
+            "move": "c3d5",
+            "marks": {
+              "d5": "good"
+            }
+          },
+          {
+            "say": "The pawn takes the knight back.",
+            "move": "e6d5",
+            "grade": "reply",
+            "marks": {
+              "d5": "danger"
+            }
+          },
+          {
+            "say": "Your rook then takes the pawn too.",
+            "move": "d1d5",
+            "marks": {
+              "d5": "good"
+            },
+            "claims": [
+              "wins:7"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Take with your cheaper piece",
+      "text": "Your knight and your queen can both take the black rook. A pawn guards it. Choose which one goes.",
+      "drill": {
+        "id": "cf01_d2",
+        "fen": "5qk1/6pp/4p3/3r4/8/1QN5/5PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c3d5"
+            ],
+            "nudge": {
+              "square": "c3",
+              "text": "Whatever takes the rook can be taken back. Which piece would you miss less?"
+            },
+            "show": {
+              "marks": {
+                "c3": "piece",
+                "d5": "good"
+              },
+              "arrows": [
+                "c3d5:good"
+              ]
+            },
+            "yes": "A knight for a rook gains you two points, and your queen stays safe.",
+            "no": "The black rook is worth taking. Think about which of your pieces should do it.",
+            "noFor": {
+              "b3d5": "The pawn takes your queen back, so you give nine points to get five."
+            },
+            "reply": "e6d5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Pick the capture that pays most",
+      "text": "You can take a free pawn or a guarded rook. Count both before you choose.",
+      "drill": {
+        "id": "cf01_d3",
+        "fen": "3n2k1/p3pp1p/5r2/8/8/8/1B3PPP/R5K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "b2f6"
+            ],
+            "nudge": {
+              "square": "b2",
+              "text": "A free pawn is one point. What do you gain by trading for the rook?"
+            },
+            "show": {
+              "marks": {
+                "b2": "piece",
+                "f6": "good"
+              },
+              "arrows": [
+                "b2f6:good"
+              ]
+            },
+            "yes": "A rook for a bishop is two points. That beats one free pawn.",
+            "no": "Compare the two captures. One wins one point, the other wins two.",
+            "noFor": {
+              "a1a7": "That pawn is free, but it is only one point. Something bigger is on offer."
+            },
+            "reply": "e7f6"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Count before you capture",
+      "text": "In your next game, before each capture, check what guards that square. Then compare what you take with what you give.",
+      "points": [
+        {
+          "text": "Pawn 1, knight 3, bishop 3, rook 5, queen 9.",
+          "clip": {
+            "fen": "5rk1/5ppp/4p3/3q4/8/2N5/5PPP/3R2K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "A knight takes a queen.",
+                "move": "c3d5",
+                "labels": {
+                  "d5": "+9"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Look for pieces with no guard that you can take.",
+          "clip": {
+            "fen": "6k1/b4pp1/7p/8/6r1/8/4QPPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "The queen takes the rook for free.",
+                "move": "e2g4",
+                "marks": {
+                  "g4": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "If it is guarded, get more than you give.",
+          "clip": {
+            "fen": "5rk1/pp3ppp/8/8/8/B7/PP3PPP/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Give three points, take five.",
+                "move": "a3f8",
+                "labels": {
+                  "f8": "+5"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

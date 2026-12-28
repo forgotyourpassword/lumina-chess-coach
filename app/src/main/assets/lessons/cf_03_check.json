@@ -1,0 +1,408 @@
+{
+  "id": "cf_03_check",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Check means your king is attacked",
+      "text": "When a black piece attacks your king, you are in check. You must deal with it at once, and there are only three ways.",
+      "art": "l10_check",
+      "alt": "A pale king in a narrow red spotlight with a dark rook behind it."
+    },
+    {
+      "kind": "clip",
+      "title": "Check has to be answered now",
+      "text": "You cannot carry on with your own plan first. A move is only allowed if your king is safe after it.",
+      "clip": {
+        "fen": "6k1/5ppp/8/8/3R4/8/P4P1P/r5K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black rook attacks your king.",
+            "marks": {
+              "g1": "piece",
+              "a1": "danger"
+            },
+            "arrows": [
+              "a1g1:danger"
+            ],
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "Moving a far pawn is not allowed.",
+            "bump": "a2a3",
+            "marks": {
+              "a2": "danger"
+            }
+          },
+          {
+            "say": "The king steps to a safe square.",
+            "move": "g1g2",
+            "marks": {
+              "g2": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find the piece giving check",
+      "text": "Your king is in check. Tap the black piece that is attacking it.",
+      "fen": "r4rk1/bq3ppp/8/8/8/2n5/PP4PP/5RK1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "a7"
+        ]
+      },
+      "need": 1,
+      "wrong": "Follow each line out from your king, and then look for knight jumps.",
+      "done": "Yes. The bishop is far away, but its diagonal runs straight to your king."
+    },
+    {
+      "kind": "clip",
+      "title": "You can take the checking piece",
+      "text": "Here is the first of three answers to one check. Your knight can reach the bishop.",
+      "clip": {
+        "fen": "4k2r/5ppp/8/p7/1b6/8/N1P2PPP/4K2R w - - 0 1",
+        "beats": [
+          {
+            "say": "The black bishop checks your king.",
+            "marks": {
+              "e1": "piece",
+              "b4": "danger"
+            },
+            "arrows": [
+              "b4e1:danger"
+            ],
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "Your knight takes the bishop.",
+            "move": "a2b4",
+            "marks": {
+              "b4": "good"
+            }
+          },
+          {
+            "say": "A pawn takes back, but the check is gone.",
+            "move": "a5b4",
+            "grade": "reply",
+            "claims": [
+              "wins:0"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "You can block the line",
+      "text": "This is the second way. A piece that stands between the attacker and your king stops the check.",
+      "clip": {
+        "fen": "4k2r/5ppp/8/p7/1b6/8/N1P2PPP/4K2R w - - 0 1",
+        "beats": [
+          {
+            "say": "The bishop's line runs all the way to your king.",
+            "ray": "b4e1",
+            "marks": {
+              "c3": "key"
+            }
+          },
+          {
+            "say": "A pawn steps into the line, guarded by your knight.",
+            "move": "c2c3",
+            "marks": {
+              "c3": "good"
+            },
+            "arrows": [
+              "a2c3:good"
+            ],
+            "claims": [
+              "guarded:c3"
+            ]
+          },
+          {
+            "say": "The pawn also attacks the bishop, so it leaves.",
+            "move": "b4d6",
+            "grade": "reply"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "You can move your king",
+      "text": "This is the third way. Pick a square that no black piece attacks. Here all three answers work well.",
+      "clip": {
+        "fen": "4k2r/5ppp/8/p7/1b6/8/N1P2PPP/4K2R w - - 0 1",
+        "beats": [
+          {
+            "say": "See which squares around your king are open.",
+            "escape": true
+          },
+          {
+            "say": "The king steps off the bishop's line.",
+            "move": "e1e2",
+            "marks": {
+              "e2": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Answer the check the best way",
+      "text": "The black bishop checks your king. You have more than one answer. Find the one that wins a piece.",
+      "drill": {
+        "id": "cf03_d1",
+        "fen": "6k1/5ppp/4n3/8/1b6/8/1R3PPP/4K3 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "b2b4"
+            ],
+            "nudge": {
+              "square": "b2",
+              "text": "Can anything take the bishop? Check whether it has a guard."
+            },
+            "show": {
+              "marks": {
+                "b2": "piece",
+                "b4": "good"
+              },
+              "arrows": [
+                "b2b4:good"
+              ]
+            },
+            "yes": "The check is gone and the bishop had no guard, so it was free.",
+            "no": "That is not the best answer. Look for a way to take the bishop.",
+            "noFor": {
+              "b2d2": "That blocks the check, but the bishop takes the rook: five points for three."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Look for a capture before running",
+      "text": "Both moves get out of check. Only one of them also removes a black bishop from the board.",
+      "left": {
+        "label": "Taking the checker",
+        "good": true,
+        "clip": {
+          "fen": "7k/5ppp/4n3/8/1b6/8/1R3PPP/4K3 w - - 0 1",
+          "beats": [
+            {
+              "say": "Nothing guards the checking bishop.",
+              "tally": "b4",
+              "claims": [
+                "tally:b4:1:0",
+                "check"
+              ]
+            },
+            {
+              "say": "The rook takes it, and you are safe.",
+              "move": "b2b4",
+              "marks": {
+                "b4": "good"
+              },
+              "claims": [
+                "wins:3"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Running away",
+        "good": false,
+        "clip": {
+          "fen": "7k/5ppp/4n3/8/1b6/8/1R3PPP/4K3 w - - 0 1",
+          "beats": [
+            {
+              "say": "The king can also step aside.",
+              "move": "e1f1",
+              "grade": "mistake"
+            },
+            {
+              "say": "Now the bishop slips away to safety.",
+              "move": "b4d6",
+              "grade": "reply",
+              "marks": {
+                "d6": "key"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A knight's check cannot be blocked",
+      "text": "A knight jumps over pieces, so nothing can stand in its way. Take the knight or move your king.",
+      "clip": {
+        "fen": "4k2r/5ppp/8/8/8/3n4/5PPP/R1B1K3 w - - 0 1",
+        "beats": [
+          {
+            "say": "The black knight checks your king.",
+            "marks": {
+              "e1": "piece",
+              "d3": "danger"
+            },
+            "arrows": [
+              "d3e1:danger"
+            ],
+            "claims": [
+              "check"
+            ]
+          },
+          {
+            "say": "A bishop stepping in close changes nothing.",
+            "bump": "c1d2",
+            "marks": {
+              "d2": "danger"
+            }
+          },
+          {
+            "say": "Nothing can take the knight, so look for open squares.",
+            "escape": true
+          },
+          {
+            "say": "The king moves out of the knight's reach.",
+            "move": "e1d2",
+            "marks": {
+              "d2": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Deal with the knight",
+      "text": "The black knight checks your king. Blocking is not possible. Find the best of the other two answers.",
+      "drill": {
+        "id": "cf03_d2",
+        "fen": "2r3k1/5ppp/8/8/8/3n4/2P2PPP/R1B1K3 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c2d3"
+            ],
+            "nudge": {
+              "square": "c2",
+              "text": "Pawns capture diagonally. Which pawn can reach the knight?"
+            },
+            "show": {
+              "marks": {
+                "c2": "piece",
+                "d3": "good"
+              },
+              "arrows": [
+                "c2d3:good"
+              ]
+            },
+            "yes": "A pawn took a knight, and the check went with it.",
+            "no": "That is not the best answer. One of your pawns can take the knight.",
+            "noFor": {
+              "e1f1": "Your king gets out of check, but the knight can get away. Take it with your pawn."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Block with a piece that is guarded",
+      "text": "Your king has no free square, and nothing can take the rook. Choose the safe way to block.",
+      "drill": {
+        "id": "cf03_d3",
+        "fen": "6k1/5ppp/2n5/8/4R3/3B4/5PPP/r5K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d3f1"
+            ],
+            "nudge": {
+              "square": "d3",
+              "text": "Which blocking square is right next to your king?"
+            },
+            "show": {
+              "marks": {
+                "d3": "piece",
+                "f1": "good"
+              },
+              "arrows": [
+                "d3f1:good"
+              ]
+            },
+            "yes": "Your king guards the bishop, so taking it would cost Black the rook.",
+            "no": "Find a square between the rook and your king where your king can protect the blocker.",
+            "noFor": {
+              "d3b1": "Nothing guards the bishop there. The rook takes it and checks you again.",
+              "e4e1": "That square has no guard, so the black rook just takes your rook."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Take, block or run",
+      "text": "In your next game, when you are in check, look for a capture first, then a block, then a king move.",
+      "points": [
+        {
+          "text": "Take the piece that is giving check.",
+          "clip": {
+            "fen": "7k/5ppp/4n3/8/1b6/8/1R3PPP/4K3 w - - 0 1",
+            "beats": [
+              {
+                "say": "Take it.",
+                "move": "b2b4",
+                "marks": {
+                  "b4": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Block the line. A knight's check has no line.",
+          "clip": {
+            "fen": "4k2r/5ppp/8/p7/1b6/8/N1P2PPP/4K2R w - - 0 1",
+            "beats": [
+              {
+                "say": "Block it.",
+                "move": "c2c3",
+                "marks": {
+                  "c3": "good"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "text": "Move the king to a square nothing attacks.",
+          "clip": {
+            "fen": "4k2r/5ppp/8/8/8/3n4/5PPP/R1B1K3 w - - 0 1",
+            "beats": [
+              {
+                "say": "Run.",
+                "move": "e1d2",
+                "marks": {
+                  "d2": "good"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "id": "bs_04_winning_strategy",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "Being ahead is not yet winning",
+      "text": "When your pieces are worth more, make the game simple. Swap evenly, then send a rook deep among their pawns.",
+      "art": "l16_seventh",
+      "alt": "A pale rook pushes through a row of dark pawns that tip over."
+    },
+    {
+      "kind": "scale",
+      "title": "One extra rook, with queens still on",
+      "text": "You have a whole rook more, not counting pawns. But their queen is still on the board, and a queen can cause a lot of trouble.",
+      "left": [
+        "Q",
+        "R",
+        "R"
+      ],
+      "right": [
+        "q",
+        "r"
+      ],
+      "leftLabel": "You",
+      "rightLabel": "Black"
+    },
+    {
+      "kind": "scale",
+      "title": "The same lead now counts for more",
+      "text": "Swap queens, one for one. You are still five points ahead, but now you have twice as much as they do.",
+      "left": [
+        "R",
+        "R"
+      ],
+      "right": [
+        "r"
+      ],
+      "leftLabel": "You",
+      "rightLabel": "Black"
+    },
+    {
+      "kind": "tap",
+      "title": "Find the two even swaps",
+      "text": "A swap, or trade, is even when you give one piece and get one worth the same. Tap the two black pieces you can swap evenly.",
+      "fen": "3r2k1/pp2qppp/2n5/1B2p3/4P3/2N2N2/PPP1QPPP/3R2K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "c6",
+          "d8"
+        ]
+      },
+      "need": 2,
+      "wrong": "That is not an even swap. Compare what you would give with what you would get.",
+      "done": "Bishop for knight is three for three. Rook for rook is five for five."
+    },
+    {
+      "kind": "compare",
+      "title": "Swapping queens shuts down their best piece",
+      "text": "Watch how far their strongest piece can go, with queens and without. Less reach means less that can go wrong for you.",
+      "left": {
+        "label": "Queens stay",
+        "good": false,
+        "clip": {
+          "fen": "5rk1/pp3ppp/4p3/3q4/3Q4/8/PP3PPP/R3R1K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Their queen can go to all these squares.",
+              "reach": "d5",
+              "claims": [
+                "reach:d5:18"
+              ]
+            },
+            {
+              "say": "It already attacks two pawns and your queen.",
+              "marks": {
+                "d5": "danger"
+              },
+              "arrows": [
+                "d5a2:danger",
+                "d5d4:danger",
+                "d5g2:danger"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Queens swapped",
+        "good": true,
+        "clip": {
+          "fen": "5rk1/pp3ppp/4p3/3q4/3Q4/8/PP3PPP/R3R1K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "Your queen takes theirs.",
+              "move": "d4d5"
+            },
+            {
+              "say": "A pawn takes back. Queen for queen.",
+              "move": "e6d5",
+              "grade": "reply",
+              "claims": [
+                "wins:0"
+              ]
+            },
+            {
+              "say": "Now their best piece has only these squares.",
+              "reach": "f8",
+              "claims": [
+                "reach:f8:5"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Offer a swap when you cannot take",
+      "text": "Nothing can be taken yet, so make the offer. If they take, you take back. If they step away, you keep the line.",
+      "clip": {
+        "fen": "3r2k1/5ppp/8/8/8/8/5PPP/2R2RK1 w - - 0 1",
+        "beats": [
+          {
+            "say": "You have two rooks and they have one.",
+            "marks": {
+              "c1": "piece",
+              "f1": "piece",
+              "d8": "target"
+            }
+          },
+          {
+            "say": "Move one rook to face theirs.",
+            "move": "f1d1",
+            "marks": {
+              "d1": "good"
+            }
+          },
+          {
+            "say": "Your other rook guards it.",
+            "arrows": [
+              "c1d1:good"
+            ],
+            "claims": [
+              "guarded:d1"
+            ]
+          },
+          {
+            "say": "They would rather not swap, so they step aside.",
+            "move": "d8e8",
+            "grade": "reply"
+          },
+          {
+            "say": "Now the open line belongs to you.",
+            "ray": "d1d8",
+            "marks": {
+              "d1": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Swap queens to end their attack",
+      "text": "You have an extra rook. But their queen and bishop both aim at g2, next to your king. Make the swap that ends the danger.",
+      "drill": {
+        "id": "bs04_d1",
+        "fen": "r5k1/pb3pp1/8/3q3p/3Q4/8/PP3PPP/R1B1R1K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d4d5"
+            ],
+            "nudge": {
+              "square": "d4",
+              "text": "Which of your pieces can take their queen?"
+            },
+            "show": {
+              "marks": {
+                "d4": "piece",
+                "d5": "good",
+                "g2": "danger"
+              },
+              "arrows": [
+                "d5g2:danger",
+                "d4d5:good"
+              ]
+            },
+            "yes": "Queen for queen, and you still have the extra rook.",
+            "no": "There is a better move. Find the one that takes their queen off the board.",
+            "noFor": {
+              "f2f3": "That blocks the line, but their queen can then take yours.",
+              "d4g7": "That is check, but their king simply takes your queen."
+            },
+            "reply": "b7d5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "A rook on the seventh rank feasts",
+      "text": "A rank is a row. The seventh is where their pawns start. A rook there attacks sideways, and their rook cannot guard everything.",
+      "clip": {
+        "fen": "5r1k/pp3ppp/8/8/8/P5P1/1P3P1P/3R2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Slide your rook up the open line.",
+            "move": "d1d7",
+            "marks": {
+              "d7": "good"
+            }
+          },
+          {
+            "say": "Now it looks along the row of pawns.",
+            "ray": "d7a7",
+            "arrows": [
+              "d7b7:danger",
+              "d7f7:danger"
+            ],
+            "claims": [
+              "loose:b7"
+            ]
+          },
+          {
+            "say": "Their rook hurries to guard one pawn.",
+            "move": "f8b8",
+            "grade": "reply",
+            "marks": {
+              "b7": "key",
+              "f7": "target"
+            }
+          },
+          {
+            "say": "So you take the other one.",
+            "move": "d7f7",
+            "marks": {
+              "f7": "good"
+            },
+            "claims": [
+              "wins:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "See what the rook attacks",
+      "text": "A rook stops at the first piece in its way. Tap the two black pawns your rook on d7 attacks along the row.",
+      "fen": "r5k1/p2R1ppp/8/8/8/8/PP3PPP/6K1 w - - 0 1",
+      "answer": {
+        "squares": [
+          "a7",
+          "f7"
+        ]
+      },
+      "need": 2,
+      "wrong": "The rook does not reach that along the row. Look left, then right.",
+      "done": "It presses on both sides at once. That is why the seventh rank is so strong."
+    },
+    {
+      "kind": "drill",
+      "title": "Reach the seventh, then take",
+      "text": "Your rook can get in among their pawns. Find the move, then see which pawn their king leaves behind.",
+      "drill": {
+        "id": "bs04_d2",
+        "fen": "4r2k/pp3p1p/8/4p3/8/P5P1/1P3P1P/2R3K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "c1c7"
+            ],
+            "nudge": {
+              "square": "c1",
+              "text": "The line in front of your rook is empty. How far should it go?"
+            },
+            "show": {
+              "marks": {
+                "c1": "piece",
+                "c7": "good"
+              },
+              "arrows": [
+                "c1c7:good"
+              ]
+            },
+            "yes": "Your rook now attacks two pawns on the same row.",
+            "no": "Look for the move that lands your rook on the row with their pawns.",
+            "reply": "h8g7"
+          },
+          {
+            "accept": [
+              "c7b7"
+            ],
+            "nudge": {
+              "square": "c7",
+              "text": "Their king guards one of the two pawns your rook attacks. Which one has no guard?"
+            },
+            "show": {
+              "marks": {
+                "c7": "piece",
+                "b7": "good"
+              },
+              "arrows": [
+                "c7b7:good"
+              ]
+            },
+            "yes": "A free pawn, and your rook stays on the seventh to take more.",
+            "no": "One pawn beside your rook has no guard. Take that one."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Swap pieces, then invade with a rook",
+      "text": "In your next game, add up the points. If you are ahead, look for an even swap. Keep your pawns for later.",
+      "points": [
+        {
+          "text": "Ahead? Take even swaps, queens first.",
+          "clip": {
+            "fen": "5rk1/pp3ppp/4p3/3q4/3Q4/8/PP3PPP/R3R1K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Queen takes queen.",
+                "move": "d4d5"
+              },
+              {
+                "say": "An even swap.",
+                "move": "e6d5",
+                "grade": "reply"
+              }
+            ]
+          }
+        },
+        {
+          "text": "No capture? Offer one with a guarded piece.",
+          "clip": {
+            "fen": "3r2k1/5ppp/8/8/8/8/5PPP/2R2RK1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Rook faces rook.",
+                "move": "f1d1",
+                "arrows": [
+                  "c1d1:good"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Put a rook on the seventh rank.",
+          "clip": {
+            "fen": "5r1k/pp3ppp/8/8/8/P5P1/1P3P1P/3R2K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Two pawns under attack.",
+                "move": "d1d7",
+                "arrows": [
+                  "d7b7:danger",
+                  "d7f7:danger"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

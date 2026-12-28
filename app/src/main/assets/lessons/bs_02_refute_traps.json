@@ -1,0 +1,404 @@
+{
+  "id": "bs_02_refute_traps",
+  "minutes": 6,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "A quick checkmate you can stop",
+      "text": "Many new players try to mate you in four moves with a queen and a bishop. It is called Scholar's mate.",
+      "art": "l14_trap",
+      "alt": "A pale queen stands on a set wooden mousetrap."
+    },
+    {
+      "kind": "clip",
+      "title": "This is how the trap works",
+      "text": "You are Black. Queen and bishop both aim at the pawn next to your king. One careless move and the game is over.",
+      "clip": {
+        "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+        "view": "black",
+        "beats": [
+          {
+            "say": "The white queen comes out very early.",
+            "move": "d1h5",
+            "grade": "reply",
+            "arrows": [
+              "h5e5:target"
+            ]
+          },
+          {
+            "say": "You guard your pawn with a knight.",
+            "move": "b8c6"
+          },
+          {
+            "say": "A bishop joins the queen.",
+            "move": "f1c4",
+            "grade": "reply",
+            "arrows": [
+              "c4f7:target",
+              "h5f7:target"
+            ]
+          },
+          {
+            "say": "Two attackers, and only your king guards it.",
+            "tally": "f7",
+            "claims": [
+              "tally:f7:2:1"
+            ]
+          },
+          {
+            "say": "A careless move: the knight attacks the queen instead.",
+            "move": "g8f6",
+            "grade": "mistake",
+            "marks": {
+              "f7": "danger"
+            }
+          },
+          {
+            "say": "The queen takes the pawn. Checkmate.",
+            "move": "h5f7",
+            "grade": "reply",
+            "escape": true,
+            "claims": [
+              "mate"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Spot the threat before you move",
+      "text": "White threatens mate. Tap the two white pieces that attack your pawn on f7.",
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "view": "black",
+      "answer": {
+        "squares": [
+          "c4",
+          "h5"
+        ]
+      },
+      "need": 2,
+      "wrong": "Look along the diagonals that lead to that pawn.",
+      "done": "Queen and bishop. When both point there, deal with it at once."
+    },
+    {
+      "kind": "clip",
+      "title": "Guard, block, then bring the knight",
+      "text": "The order matters. Guard your middle pawn first, block the queen second, and bring out your other knight third.",
+      "clip": {
+        "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+        "view": "black",
+        "beats": [
+          {
+            "say": "First the knight guards the pawn under attack.",
+            "move": "b8c6",
+            "arrows": [
+              "c6e5:piece"
+            ]
+          },
+          {
+            "say": "White adds the bishop and threatens mate.",
+            "move": "f1c4",
+            "grade": "reply",
+            "arrows": [
+              "h5f7:danger"
+            ]
+          },
+          {
+            "say": "Now this pawn blocks the queen and attacks her.",
+            "move": "g7g6",
+            "arrows": [
+              "g6h5:good"
+            ]
+          },
+          {
+            "say": "She steps back and aims again.",
+            "move": "h5f3",
+            "grade": "reply",
+            "arrows": [
+              "f3f7:danger:dashed"
+            ]
+          },
+          {
+            "say": "Your second knight stands in the way.",
+            "move": "g8f6",
+            "marks": {
+              "f6": "good"
+            }
+          },
+          {
+            "say": "One attacker, one guard. That pawn is safe now.",
+            "tally": "f7",
+            "claims": [
+              "tally:f7:1:1"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Punish a careless queen",
+      "text": "Your knight is already out, and White still brings the queen forward. Look at what your knight can do.",
+      "drill": {
+        "id": "bs02_d1",
+        "fen": "rnbqkb1r/pppp1ppp/5n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "view": "black",
+        "plies": [
+          {
+            "accept": [
+              "f6h5"
+            ],
+            "nudge": {
+              "square": "f6",
+              "text": "What is the best thing your knight can take?"
+            },
+            "show": {
+              "marks": {
+                "f6": "piece",
+                "h5": "target"
+              },
+              "arrows": [
+                "f6h5:good"
+              ]
+            },
+            "yes": "You won the queen. Always check whether the attacker can be taken.",
+            "no": "A much bigger prize is waiting. Look at what your knight attacks.",
+            "noFor": {
+              "g7g6": "That chases the queen, but your knight could simply take her."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Guard two things with one move",
+      "text": "The white queen attacks your pawn on e5 and threatens mate on f7. Find one move that guards both.",
+      "drill": {
+        "id": "bs02_d2",
+        "fen": "rnbqk1nr/pppp1ppp/8/2b1p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "view": "black",
+        "plies": [
+          {
+            "accept": [
+              "d8e7",
+              "d8f6"
+            ],
+            "nudge": {
+              "square": "d8",
+              "text": "Which of your pieces can stand near both pawns?"
+            },
+            "show": {
+              "marks": {
+                "e5": "key",
+                "f7": "key",
+                "e7": "good"
+              },
+              "arrows": [
+                "d8e7:good"
+              ]
+            },
+            "yes": "Your queen guards both pawns, so both threats are gone.",
+            "no": "One of the two pawns is still in danger. Your queen can look after both.",
+            "noFor": {
+              "g7g6": "That blocks the mate, but the queen takes your middle pawn with check."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "See what an early g6 gives away",
+      "text": "You pushed g6 before guarding e5, and the queen took that pawn. Tap the two pieces on your back row that she attacks.",
+      "fen": "rnbqkbnr/pppp1p1p/6p1/4Q3/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 0 3",
+      "view": "black",
+      "answer": {
+        "squares": [
+          "e8",
+          "h8"
+        ]
+      },
+      "need": 2,
+      "wrong": "Follow the queen's straight and diagonal lines all the way to your back row.",
+      "done": "King and rook at once. You must answer the check, so the rook is lost."
+    },
+    {
+      "kind": "compare",
+      "title": "Guard first, then push g6",
+      "text": "The same pawn move is strong one moment and a blunder the next. A blunder is a move that loses a lot.",
+      "left": {
+        "label": "Knight first, then g6",
+        "good": true,
+        "clip": {
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "view": "black",
+          "beats": [
+            {
+              "say": "Your knight already guards the middle pawn.",
+              "arrows": [
+                "c6e5:piece"
+              ],
+              "claims": [
+                "guarded:e5"
+              ]
+            },
+            {
+              "say": "So this pawn can block and attack.",
+              "move": "g7g6",
+              "arrows": [
+                "g6h5:good"
+              ]
+            },
+            {
+              "say": "The queen steps back.",
+              "move": "h5f3",
+              "grade": "reply"
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "g6 on move two",
+        "good": false,
+        "clip": {
+          "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+          "view": "black",
+          "beats": [
+            {
+              "say": "Nothing guards your middle pawn yet.",
+              "marks": {
+                "e5": "danger"
+              }
+            },
+            {
+              "say": "The pawn goes forward too soon.",
+              "move": "g7g6",
+              "grade": "mistake"
+            },
+            {
+              "say": "The queen takes with check.",
+              "move": "h5e5",
+              "grade": "reply",
+              "claims": [
+                "check",
+                "fork:e5:e8,h8"
+              ]
+            },
+            {
+              "say": "You block the check with your queen.",
+              "move": "d8e7"
+            },
+            {
+              "say": "And your rook is gone.",
+              "move": "e5h8",
+              "grade": "reply",
+              "marks": {
+                "h8": "danger"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Stop the queen on her new square",
+      "text": "White tries the same idea with the queen on f3. Stop the mate with your knight, or with your queen beside the king.",
+      "drill": {
+        "id": "bs02_d3",
+        "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+        "view": "black",
+        "plies": [
+          {
+            "accept": [
+              "g8f6",
+              "d8e7"
+            ],
+            "nudge": {
+              "square": "g8",
+              "text": "What can you put between the queen and the pawn she wants?"
+            },
+            "show": {
+              "marks": {
+                "f3": "danger",
+                "f7": "key",
+                "f6": "good"
+              },
+              "arrows": [
+                "g8f6:good"
+              ]
+            },
+            "yes": "The mate is stopped. You can block the line or add a guard.",
+            "no": "Use your knight to block the line, or your queen to guard the pawn from beside your king.",
+            "noFor": {
+              "f7f6": "That blocks the line, but it leaves your king open to a check."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Meet an early queen calmly",
+      "text": "In your next game as Black, when the queen comes out early, find what she attacks before you move.",
+      "points": [
+        {
+          "text": "Guard the middle pawn first.",
+          "clip": {
+            "fen": "rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2",
+            "view": "black",
+            "beats": [
+              {
+                "say": "Knight out.",
+                "move": "b8c6",
+                "arrows": [
+                  "c6e5:piece"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Then block the queen and bring out the other knight.",
+          "clip": {
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+            "view": "black",
+            "beats": [
+              {
+                "say": "Block.",
+                "move": "g7g6"
+              },
+              {
+                "say": "She retreats.",
+                "move": "h5f3",
+                "grade": "reply"
+              },
+              {
+                "say": "Knight in the way.",
+                "move": "g8f6"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Count who attacks the pawn next to your king.",
+          "clip": {
+            "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+            "view": "black",
+            "beats": [
+              {
+                "say": "Two against one.",
+                "tally": "f7",
+                "claims": [
+                  "tally:f7:2:1"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

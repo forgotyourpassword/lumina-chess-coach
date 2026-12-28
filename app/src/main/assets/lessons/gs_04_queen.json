@@ -1,0 +1,455 @@
+{
+  "id": "gs_04_queen",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "The queen is your strongest piece",
+      "text": "She is the tall piece with a crown, beside your king at the start. She moves like a rook and a bishop put together.",
+      "art": "l04_queen",
+      "alt": "A pale wooden queen with rays of light spreading out from her base."
+    },
+    {
+      "kind": "clip",
+      "title": "Rook and bishop in one piece",
+      "text": "No other piece can reach so far. From the middle of an open board, the queen has 27 squares to choose from.",
+      "clip": {
+        "fen": "4k3/8/8/8/3Q4/8/7K/8 w - - 0 1",
+        "beats": [
+          {
+            "say": "She moves straight, the way a rook does.",
+            "marks": {
+              "d1": "key",
+              "d2": "key",
+              "d3": "key",
+              "d5": "key",
+              "d6": "key",
+              "d7": "key",
+              "d8": "key",
+              "a4": "key",
+              "b4": "key",
+              "c4": "key",
+              "e4": "key",
+              "f4": "key",
+              "g4": "key",
+              "h4": "key"
+            }
+          },
+          {
+            "say": "She moves slanted, the way a bishop does.",
+            "marks": {
+              "a1": "piece",
+              "b2": "piece",
+              "c3": "piece",
+              "e5": "piece",
+              "f6": "piece",
+              "g7": "piece",
+              "h8": "piece",
+              "a7": "piece",
+              "b6": "piece",
+              "c5": "piece",
+              "e3": "piece",
+              "f2": "piece",
+              "g1": "piece"
+            }
+          },
+          {
+            "say": "Together that makes 27 squares.",
+            "reach": "d4",
+            "claims": [
+              "reach:d4:27"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Show where the queen can go",
+      "text": "Tap eight squares this queen can reach. Use straight lines and slanted ones.",
+      "fen": "7k/8/8/8/8/1Q6/8/6K1 w - - 0 1",
+      "answer": {
+        "reach": "b3"
+      },
+      "need": 8,
+      "wrong": "Follow one straight or slanted line out from the queen. She cannot bend or jump.",
+      "done": "Yes. Rook moves and bishop moves are both open to her."
+    },
+    {
+      "kind": "clip",
+      "title": "Even the queen cannot jump",
+      "text": "Her long reach ends at the first piece in the way, the same as a rook or a bishop.",
+      "clip": {
+        "fen": "6k1/5ppp/3r4/8/3P4/8/5PPP/3Q2K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A black rook stands behind your own pawn.",
+            "marks": {
+              "d1": "piece",
+              "d4": "key",
+              "d6": "target"
+            }
+          },
+          {
+            "say": "Her line to the rook runs through the pawn.",
+            "ray": "d1d6",
+            "marks": {
+              "d4": "key",
+              "d6": "target"
+            }
+          },
+          {
+            "say": "She cannot jump over to take it.",
+            "bump": "d1d6",
+            "marks": {
+              "d4": "key"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "She can attack two pieces",
+      "text": "With eight directions to use, one queen move can point at two pieces. Your opponent gets one turn, and often saves only one.",
+      "clip": {
+        "fen": "6k1/p3bppp/8/7r/8/7P/3Q1PP1/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "A black bishop and a black rook are unprotected.",
+            "marks": {
+              "d2": "piece",
+              "e7": "target",
+              "h5": "target"
+            }
+          },
+          {
+            "say": "One move, and the queen attacks both.",
+            "move": "d2e2",
+            "marks": {
+              "e2": "good"
+            },
+            "arrows": [
+              "e2e7:target",
+              "e2h5:target"
+            ],
+            "claims": [
+              "fork:e2:e7,h5",
+              "loose:e7",
+              "loose:h5"
+            ]
+          },
+          {
+            "say": "Black can only move one of them.",
+            "move": "h5d5",
+            "grade": "reply",
+            "marks": {
+              "e7": "target"
+            }
+          },
+          {
+            "say": "So the queen takes the bishop.",
+            "move": "e2e7",
+            "marks": {
+              "e7": "good"
+            },
+            "claims": [
+              "wins:3"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Attack two pieces at once",
+      "text": "Move your queen to a safe square where she attacks the black rook and the black bishop. Then take whatever is left.",
+      "drill": {
+        "id": "gs04_d1",
+        "fen": "6k1/p3rppp/8/8/b7/7P/3Q1PP1/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d2b4"
+            ],
+            "nudge": {
+              "square": "d2",
+              "text": "Find a square that shares one line with the rook and another with the bishop."
+            },
+            "show": {
+              "marks": {
+                "d2": "piece",
+                "b4": "good"
+              },
+              "arrows": [
+                "d2b4:good"
+              ]
+            },
+            "yes": "Your queen attacked the rook on a slanted line and the bishop along the rank.",
+            "no": "That does not attack both pieces safely. Look for one straight line and one slanted line.",
+            "reply": "e7e6"
+          },
+          {
+            "accept": [
+              "b4a4"
+            ],
+            "nudge": {
+              "square": "b4",
+              "text": "The rook got away. Look along the rank."
+            },
+            "show": {
+              "marks": {
+                "b4": "piece",
+                "a4": "good"
+              },
+              "arrows": [
+                "b4a4:good"
+              ]
+            },
+            "yes": "You won a bishop, and it cost you nothing.",
+            "no": "The bishop on a4 is still on your queen's rank. Take it."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Look before you take",
+      "text": "The queen is worth far more than a knight. Before she captures, see whether anything can take her on that square.",
+      "left": {
+        "label": "Nothing protects it",
+        "good": true,
+        "clip": {
+          "fen": "r5k1/5ppp/8/3n4/8/7P/5PP1/3Q2K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "No black piece protects this knight.",
+              "marks": {
+                "d1": "piece",
+                "d5": "target"
+              }
+            },
+            {
+              "say": "The queen takes it and stays safe.",
+              "move": "d1d5",
+              "marks": {
+                "d5": "good"
+              },
+              "claims": [
+                "wins:3"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "A pawn protects it",
+        "good": false,
+        "clip": {
+          "fen": "r5k1/5ppp/4p3/3n4/8/7P/5PP1/3Q2K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "This time a black pawn protects the knight.",
+              "marks": {
+                "d5": "target",
+                "e6": "danger"
+              },
+              "arrows": [
+                "e6d5:danger"
+              ]
+            },
+            {
+              "say": "The queen takes the knight anyway.",
+              "move": "d1d5",
+              "grade": "mistake"
+            },
+            {
+              "say": "The pawn takes your queen. A terrible trade.",
+              "move": "e6d5",
+              "grade": "reply",
+              "marks": {
+                "d5": "danger"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Take the piece that is safe",
+      "text": "Your queen can take a bishop or a knight. One of them is protected by a pawn. Take the other one.",
+      "drill": {
+        "id": "gs04_d2",
+        "fen": "6k1/pp3ppp/2p5/3b3n/8/8/5PPP/3Q2K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d1h5"
+            ],
+            "nudge": {
+              "square": "d1",
+              "text": "For each black piece, look for a pawn that could take your queen back."
+            },
+            "show": {
+              "marks": {
+                "d1": "piece",
+                "h5": "good",
+                "c6": "danger"
+              },
+              "arrows": [
+                "d1h5:good",
+                "c6d5:danger"
+              ]
+            },
+            "yes": "Nothing protects the knight, so you keep your queen and gain a piece.",
+            "no": "Capture the black piece that no pawn protects.",
+            "noFor": {
+              "d1d5": "The pawn on c6 protects that bishop. It would take your queen."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "An early queen gets chased",
+      "text": "Black brings the queen out at once. Attack her with a new piece. She has to move again while your pieces keep coming out.",
+      "clip": {
+        "fen": "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+        "beats": [
+          {
+            "say": "The black queen comes out to take a pawn.",
+            "move": "d8d5",
+            "grade": "reply",
+            "marks": {
+              "d5": "target"
+            }
+          },
+          {
+            "say": "Your knight comes out and attacks her.",
+            "move": "b1c3",
+            "marks": {
+              "c3": "good",
+              "d5": "target"
+            },
+            "arrows": [
+              "c3d5:good"
+            ]
+          },
+          {
+            "say": "She has to move a second time.",
+            "move": "d5a5",
+            "grade": "reply",
+            "marks": {
+              "a5": "target"
+            }
+          },
+          {
+            "say": "You bring out your other knight.",
+            "move": "g1f3",
+            "marks": {
+              "f3": "good"
+            }
+          },
+          {
+            "say": "Two of your pieces are out. Black has one.",
+            "marks": {
+              "c3": "good",
+              "f3": "good",
+              "a5": "target"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Chase the black queen",
+      "text": "The black queen is in the middle of the board. Bring out a knight that attacks her.",
+      "drill": {
+        "id": "gs04_d3",
+        "fen": "rnb1kbnr/ppp1pppp/8/3q4/3P4/8/PP2PPPP/RNBQKBNR w KQkq - 0 4",
+        "plies": [
+          {
+            "accept": [
+              "b1c3"
+            ],
+            "nudge": {
+              "square": "b1",
+              "text": "Which of your knights can jump to a square that attacks the queen?"
+            },
+            "show": {
+              "marks": {
+                "b1": "piece",
+                "c3": "good"
+              },
+              "arrows": [
+                "b1c3:good",
+                "c3d5:target:dashed"
+              ]
+            },
+            "yes": "Your knight is in the game and Black has to spend a turn saving the queen.",
+            "no": "Look for a knight move that attacks the black queen."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Use your queen with care",
+      "text": "In your next game, bring out a few other pieces before your queen.",
+      "points": [
+        {
+          "text": "She moves straight and slanted.",
+          "clip": {
+            "fen": "4k3/8/8/8/3Q4/8/7K/8 w - - 0 1",
+            "beats": [
+              {
+                "say": "Rook and bishop together.",
+                "reach": "d4",
+                "claims": [
+                  "reach:d4:27"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "One move can attack two pieces.",
+          "clip": {
+            "fen": "6k1/p3bppp/8/7r/8/7P/3Q1PP1/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Two targets at once.",
+                "move": "d2e2",
+                "arrows": [
+                  "e2e7:target",
+                  "e2h5:target"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Before she captures, check what could take her.",
+          "clip": {
+            "fen": "r5k1/5ppp/4p3/3n4/8/7P/5PP1/3Q2K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "That pawn protects the knight.",
+                "marks": {
+                  "d5": "target",
+                  "e6": "danger"
+                },
+                "arrows": [
+                  "e6d5:danger"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

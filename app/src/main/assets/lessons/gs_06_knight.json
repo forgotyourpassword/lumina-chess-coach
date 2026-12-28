@@ -1,0 +1,382 @@
+{
+  "id": "gs_06_knight",
+  "minutes": 5,
+  "steps": [
+    {
+      "kind": "art",
+      "title": "The knight is the jumper",
+      "text": "It is worth about 3 points. It moves like no other piece, so it catches many beginners by surprise.",
+      "art": "l06_knight",
+      "alt": "A chess knight in mid jump over a row of pawns."
+    },
+    {
+      "kind": "clip",
+      "title": "Two squares, then one to the side",
+      "text": "That bent path works in every direction, and nothing on the way can stop it. Only the landing square matters.",
+      "clip": {
+        "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Here is the knight, on a light square.",
+            "marks": {
+              "e4": "piece"
+            }
+          },
+          {
+            "say": "Count two squares up, then one to the right.",
+            "marks": {
+              "e4": "piece",
+              "e5": "key",
+              "e6": "key",
+              "f6": "good"
+            },
+            "arrows": [
+              "e4f6:dashed"
+            ]
+          },
+          {
+            "say": "It lands on a dark square.",
+            "move": "e4f6",
+            "marks": {
+              "f6": "good"
+            },
+            "claims": [
+              "reach:f6:8"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "clip",
+      "title": "Every jump changes color",
+      "text": "From a light square a knight reaches only dark ones. After it moves, it can reach only light ones.",
+      "clip": {
+        "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "Watch every square it can reach.",
+            "reach": "e4",
+            "claims": [
+              "reach:e4:8"
+            ]
+          },
+          {
+            "say": "All eight of them are dark.",
+            "marks": {
+              "e4": "piece",
+              "d6": "good",
+              "f6": "good",
+              "g5": "good",
+              "g3": "good",
+              "f2": "good",
+              "d2": "good",
+              "c3": "good",
+              "c5": "good"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tap",
+      "title": "Find where this knight can go",
+      "text": "Tap four of its squares. Count two one way, then one to the side.",
+      "fen": "7k/8/8/8/3N4/8/8/6K1 w - - 0 1",
+      "answer": {
+        "reach": "d4"
+      },
+      "need": 4,
+      "wrong": "The knight cannot get there.",
+      "done": "You found four. All of them are light, because the knight stands on dark."
+    },
+    {
+      "kind": "clip",
+      "title": "It jumps over anything in the way",
+      "text": "Rooks and bishops have to wait for a path to open. A knight can come out on the very first move.",
+      "clip": {
+        "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "beats": [
+          {
+            "say": "A wall of pawns shuts your pieces in.",
+            "marks": {
+              "a2": "key",
+              "b2": "key",
+              "c2": "key",
+              "d2": "key"
+            },
+            "lock": [
+              "a1"
+            ]
+          },
+          {
+            "say": "The rook cannot pass its own pawn.",
+            "bump": "a1a3",
+            "marks": {
+              "a2": "key"
+            },
+            "lock": [
+              "a1"
+            ]
+          },
+          {
+            "say": "The knight simply jumps the wall.",
+            "move": "b1c3",
+            "marks": {
+              "c3": "good"
+            }
+          },
+          {
+            "say": "Now it watches two squares in the middle.",
+            "marks": {
+              "c3": "piece"
+            },
+            "arrows": [
+              "c3d5:dashed",
+              "c3e4:dashed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "compare",
+      "title": "Knights are strongest near the middle",
+      "text": "More squares means more choices and more threats. Bring your knights toward the middle.",
+      "left": {
+        "label": "Middle",
+        "good": true,
+        "clip": {
+          "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "In the middle the knight reaches eight squares.",
+              "reach": "e4",
+              "claims": [
+                "reach:e4:8"
+              ]
+            }
+          ]
+        }
+      },
+      "right": {
+        "label": "Corner",
+        "good": false,
+        "clip": {
+          "fen": "7k/8/8/8/8/8/8/N5K1 w - - 0 1",
+          "beats": [
+            {
+              "say": "In the corner it reaches only two.",
+              "reach": "a1",
+              "claims": [
+                "reach:a1:2"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "scale",
+      "title": "A knight is worth three pawns",
+      "text": "Use this to judge trades. Trading your knight for one pawn loses points. Trading it for a rook gains points.",
+      "left": [
+        "N"
+      ],
+      "right": [
+        "p",
+        "p",
+        "p"
+      ],
+      "leftLabel": "One knight",
+      "rightLabel": "Three pawns"
+    },
+    {
+      "kind": "clip",
+      "title": "Look before you land",
+      "text": "A knight can jump straight into danger. Before you move it, check which black pieces attack the landing square.",
+      "clip": {
+        "fen": "6k1/5ppp/8/8/3p4/8/5PPP/1N4K1 w - - 0 1",
+        "beats": [
+          {
+            "say": "This pawn attacks the two squares diagonally ahead of it.",
+            "marks": {
+              "d4": "danger"
+            },
+            "arrows": [
+              "d4c3:danger:dashed",
+              "d4e3:danger:dashed"
+            ]
+          },
+          {
+            "say": "The knight jumps onto one of them.",
+            "move": "b1c3",
+            "grade": "mistake",
+            "tally": "c3",
+            "claims": [
+              "tally:c3:1:0",
+              "loose:c3"
+            ]
+          },
+          {
+            "say": "The pawn takes it. You lost three points.",
+            "move": "d4c3",
+            "grade": "reply",
+            "marks": {
+              "c3": "danger"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Jump the wall and take the queen",
+      "text": "Black's queen has no defender. Find the knight jump that wins it.",
+      "drill": {
+        "id": "gs06_d1",
+        "fen": "6k1/5ppp/8/2q5/2PpP3/3N4/8/7K w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d3c5"
+            ],
+            "nudge": {
+              "square": "d3",
+              "text": "Your knight can jump right over the pawns."
+            },
+            "show": {
+              "marks": {
+                "d3": "piece",
+                "c5": "good"
+              },
+              "arrows": [
+                "d3c5:good"
+              ]
+            },
+            "yes": "The knight won a queen worth 9 points.",
+            "no": "That leaves the queen on the board. Look for a jump that lands on her.",
+            "noFor": {
+              "e4e5": "The pawn push lets the queen get away. Use the knight."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "drill",
+      "title": "Attack the king and rook together",
+      "text": "A fork is one piece attacking two at once. Find one jump that attacks the king, called check, and the rook.",
+      "drill": {
+        "id": "gs06_d2",
+        "fen": "r3k3/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1",
+        "plies": [
+          {
+            "accept": [
+              "d5c7"
+            ],
+            "nudge": {
+              "square": "d5",
+              "text": "From which square would the knight attack both of them?"
+            },
+            "show": {
+              "marks": {
+                "d5": "piece",
+                "c7": "good"
+              },
+              "arrows": [
+                "d5c7:good"
+              ]
+            },
+            "yes": "That was check, so the king had to move. The rook is still attacked.",
+            "no": "That does not attack both. Find the square that reaches the king and the rook.",
+            "noFor": {
+              "d5f6": "That is check, but it does not reach the rook."
+            },
+            "reply": "e8d7"
+          },
+          {
+            "accept": [
+              "c7a8"
+            ],
+            "nudge": {
+              "square": "c7",
+              "text": "The king left. Now collect what the fork was aiming at."
+            },
+            "show": {
+              "marks": {
+                "c7": "piece",
+                "a8": "good"
+              },
+              "arrows": [
+                "c7a8:good"
+              ]
+            },
+            "yes": "You won the rook, 5 points.",
+            "no": "The rook is still there. Take it with the knight."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "recap",
+      "title": "Three things about the knight",
+      "text": "Try this next: in your coached game, bring both knights out toward the middle in your first moves.",
+      "points": [
+        {
+          "text": "Two squares, then one to the side.",
+          "clip": {
+            "fen": "7k/8/8/8/4N3/8/8/6K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Two, then one.",
+                "reach": "e4"
+              }
+            ]
+          }
+        },
+        {
+          "text": "It jumps over anything in the way.",
+          "clip": {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "beats": [
+              {
+                "say": "The pawns do not stop it.",
+                "marks": {
+                  "b1": "piece"
+                }
+              },
+              {
+                "say": "Over the wall it goes.",
+                "move": "b1c3"
+              }
+            ]
+          }
+        },
+        {
+          "text": "Middle squares give it the most choices.",
+          "clip": {
+            "fen": "7k/8/8/8/8/8/8/N5K1 w - - 0 1",
+            "beats": [
+              {
+                "say": "Few choices in the corner.",
+                "reach": "a1"
+              },
+              {
+                "say": "Head for the middle.",
+                "move": "a1b3"
+              },
+              {
+                "say": "Now it has more room.",
+                "reach": "b3",
+                "claims": [
+                  "reach:b3:6"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
