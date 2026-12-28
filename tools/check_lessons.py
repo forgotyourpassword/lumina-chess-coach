@@ -35,7 +35,15 @@ COLORS = {"piece", "good", "key", "target", "danger"}
 VIEWS = {"white", "black"}
 GRADES = {"good", "mistake", "reply"}
 SQUARE = re.compile(r"[a-h][1-8]")
-TEXT_SQUARE = re.compile(r"\b[a-h][1-8]\b", re.IGNORECASE | re.ASCII)
+TEXT_MOVE = re.compile(
+    r"\b(?:[a-h][1-8][a-h][1-8][qrbn]?|"
+    r"(?:[kqrbn](?:[a-h][1-8]|[a-h]|[1-8])?x?|[a-h]x)?[a-h][1-8](?:=?[qrbn])?)\b",
+    re.IGNORECASE | re.ASCII,
+)
+TEXT_PIECE = re.compile(
+    r"\b(?:(white|black)\s+)?(pawn|knight|bishop|rook|queen|king)\s+on\s+([a-h][1-8])\b",
+    re.IGNORECASE | re.ASCII,
+)
 UCI = re.compile(r"[a-h][1-8][a-h][1-8][qrbn]?")
 PIECE_VALUES = dict(zip(range(1, 7), (1, 3, 3, 5, 9, 0)))
 
@@ -87,6 +95,15 @@ def exchange(board, move):
         board.pop()
 
 
+def best_capture(board):
+    return max(0, max((exchange(board, move) for move in board.generate_legal_captures()), default=0))
+
+
+def material_gain(board, start, side):
+    gain = material(board, side) - material(start, side)
+    return gain - best_capture(board) if board.turn != side else gain
+
+
 def captures_of(board, square):
     captures = list(legal_moves(board, to_mask=chess.BB_SQUARES[square]))
     if board.ep_square is not None:
@@ -94,6 +111,28 @@ def captures_of(board, square):
         if victim == square:
             captures.extend(board.generate_legal_ep())
     return captures
+
+
+def capture_lines(board, square):
+    """Return the direct attackers and defenders that can capture or recapture."""
+    piece = board.piece_at(square)
+    attackers = turn_for(board, not piece.color)
+    if piece.piece_type == chess.KING:
+        # A king is checked rather than captured.
+        return (board.attackers(not piece.color, square), board.attackers(piece.color, square))
+    captures = captures_of(attackers, square)
+    sources = chess.SquareSet(move.from_square for move in captures if move.to_square == square)
+    defenders = chess.SquareSet()
+    for move in captures:
+        if move.to_square == square:
+            after = after_move(attackers, move)
+            defenders.update(reply.from_square for reply in captures_of(after, square))
+    if not sources:
+        # Test protection even when nobody can take the piece in this position.
+        position = turn_for(board, piece.color)
+        position.set_piece_at(square, chess.Piece(chess.PAWN, not piece.color))
+        defenders.update(move.from_square for move in captures_of(position, square))
+    return sources, defenders & board.attackers(piece.color, square)
 
 
 def open_shape(piece, source, target, *, ray=False):
@@ -111,16 +150,37 @@ def open_shape(piece, source, target, *, ray=False):
     return target in empty.attacks(source)
 
 
+def castle_shape(board, move):
+    piece = board.piece_at(move.from_square)
+    if piece is None or piece.piece_type != chess.KING or move.promotion is not None:
+        return False
+    rank = 0 if piece.color == chess.WHITE else 7
+    if move.from_square != chess.square(4, rank):
+        return False
+    for king_file, rook_file in ((2, 0), (6, 7)):
+        if move.to_square == chess.square(king_file, rank):
+            return board.piece_at(chess.square(rook_file, rank)) == chess.Piece(chess.ROOK, piece.color)
+    return False
+
+
+def win_target(claim):
+    match = re.fullmatch(r"wins:([0-9]+)", claim)
+    if match:
+        target = match[1].lstrip("0") or "0"
+        if len(target) <= 3:
+            return int(target)
+    return None
+
+
 def claim_holds(claim, board, start):
     states = {"check": board.is_check, "mate": board.is_checkmate,
               "stalemate": board.is_stalemate}
     if claim in states:
         return states[claim]()
     name, *args = claim.split(":")
-    if name == "wins" and len(args) == 1 and re.fullmatch(r"[0-9]+", args[0]):
-        gain = material(board, start.turn) - material(start, start.turn)
-        target = args[0].lstrip("0") or "0"
-        return len(target) <= 3 and gain >= int(target)
+    if name == "wins":
+        target = win_target(claim)
+        return target is not None and material_gain(board, start, start.turn) >= target
     if not args or not SQUARE.fullmatch(args[0]):
         return False
     square = chess.parse_square(args[0])
@@ -128,8 +188,8 @@ def claim_holds(claim, board, start):
     if piece is None:
         return False
     if name in ("loose", "guarded") and len(args) == 1:
-        attackers, defenders = counts(board, square)
-        return attackers > 0 and defenders == 0 if name == "loose" else defenders > 0
+        _, defenders = capture_lines(board, square)
+        return bool(board.attackers(not piece.color, square)) and not defenders if name == "loose" else bool(defenders)
     if name in ("tally", "reach"):
         expected = counts(board, square) if name == "tally" else (len(reach(board, square)),)
         return len(args) == len(expected) + 1 and all(
@@ -144,8 +204,16 @@ def claim_holds(claim, board, start):
         attacked_enemies = board.attacks(square) & chess.SquareSet(board.occupied_co[not piece.color])
         if targets - attacked_enemies:
             return False
+        position = turn_for(board, piece.color)
+        reachable = reach(position, square)
+        king = position.king(not piece.color)
+        if king in targets and king in position.pin(piece.color, square):
+            reachable.add(king)
+        if targets - reachable:
+            return False
         position = turn_for(board, not piece.color)
-        return not any(exchange(position, move) > 0 for move in captures_of(position, square))
+        return not any(exchange(position, move) >= (0 if move.from_square in targets else 1)
+                       for move in captures_of(position, square))
     if name == "pin" and len(args) == 2 and SQUARE.fullmatch(args[1]):
         slider = chess.parse_square(args[1])
         king = board.king(piece.color)
@@ -169,6 +237,7 @@ class EngineCheck:
     moves: tuple
     grade: str
     quiet_demo: bool = False
+    implicit_moves: frozenset = frozenset()
 
 
 class Lesson:
@@ -183,6 +252,7 @@ class Lesson:
         self.id = None
         self.clips = set()
         self.drills = []
+        self.clip_moves = []
 
     @property
     def where(self):
@@ -269,10 +339,20 @@ class Lesson:
             self.error(f"invalid FEN position ({board.status().name})")
         return None
 
-    def text_squares(self, value, visible, field):
-        names = {match.lower() for match in TEXT_SQUARE.findall(value)}
+    def board_text(self, value, visible, positions, field):
+        if not positions:
+            return
+        names = {square for match in TEXT_MOVE.findall(value)
+                 for square in SQUARE.findall(match.lower())}
         for name in sorted(names - {chess.square_name(square) for square in visible}):
             self.error(f"{field} names {name}, which is not shown on the board")
+        for color, kind, name in TEXT_PIECE.findall(value.lower()):
+            square = chess.parse_square(name)
+            if not any(board.piece_type_at(square) == chess.PIECE_NAMES.index(kind)
+                       and (not color or board.color_at(square) == (color == "white"))
+                       for board in positions):
+                description = " ".join(filter(None, (color, kind, "on", name)))
+                self.error(f"{field} names a {description}, which is not shown on the board")
 
     def mark_map(self, obj, key):
         table = self.typed(obj, key, dict)
@@ -291,7 +371,7 @@ class Lesson:
                 self.choice(table, name, COLORS)
         return squares
 
-    def arrows(self, obj, before, after):
+    def arrows(self, obj, before, after, accepted=None):
         arrows = []
         for value in self.array(obj, "arrows"):
             if not isinstance(value, str) or not re.fullmatch(
@@ -300,6 +380,8 @@ class Lesson:
                 continue
             source = chess.parse_square(value[:2])
             target = chess.parse_square(value[2:4])
+            if accepted is not None and value.split(":")[1:2] == ["good"] and (source, target) not in accepted:
+                self.error(f"show arrow {value!r} does not point to an accepted move")
             arrows.append((source, target, value.endswith(":dashed"), value))
         if before is not None:
             future = defaultdict(list)
@@ -322,7 +404,16 @@ class Lesson:
                 self.error(f"arrow {value!r} is not a move, attack or defence")
         return {square for source, target, _, _ in arrows for square in (source, target)}
 
-    def beat(self, beat, board, start):
+    def check_tally(self, board, square):
+        piece = board.piece_at(square)
+        attackers, defenders = capture_lines(board, square)
+        for role, color, usable in (("attacker", not piece.color, attackers),
+                                    ("defender", piece.color, defenders)):
+            for source in board.attackers(color, square) - usable:
+                self.error(f"tally {chess.square_name(square)} shows {role} "
+                           f"on {chess.square_name(source)}, which cannot take there")
+
+    def beat(self, beat, board, win_claims):
         if not self.fields(beat, "say", BEAT_FIELDS, "beat"):
             return board, set()
         say = self.prose(beat, "say", 14)
@@ -340,17 +431,21 @@ class Lesson:
                 continue
             if key == "bump":
                 piece = before.piece_at(move.from_square)
-                if not open_shape(piece, move.from_square, move.to_square):
+                if not (open_shape(piece, move.from_square, move.to_square) or castle_shape(before, move)):
                     self.error(f"bump {move} is outside the piece's movement shape")
                 elif move.to_square in reach(before, move.from_square):
                     self.error(f"bump {move} is legal")
-            elif before.is_legal(move):
-                board = before.copy(stack=False)
-                board.push(move)
+            elif before.is_legal(move) and (not before.is_castling(move) or castle_shape(before, move)):
+                board = after_move(before, move)
+                self.clips.add(position_key(board))
+                self.clip_moves.append((before, move, grade, self.where))
                 demo = self.id and re.match(r"gs_0[1-7](?:_|$)", self.id)
                 quiet = (demo and before.occupied.bit_count() < 6
                          and not before.is_capture(move) and not move.promotion and not board.is_check())
-                self.engine_checks.append(EngineCheck(self.where, before, (move,), grade, bool(quiet)))
+                if demo and grade != "mistake" and board.is_stalemate():
+                    self.error(f"{grade} move {before.san(move)} gives stalemate")
+                else:
+                    self.engine_checks.append(EngineCheck(self.where, before, (move,), grade, bool(quiet)))
             else:
                 self.error(f"illegal move {move}")
         if board is not None:
@@ -358,6 +453,7 @@ class Lesson:
         visible.update(self.mark_map(beat, "marks"))
         visible.update(self.mark_map(beat, "labels"))
         visible.update(self.arrows(beat, before, board))
+        tallies = set()
         for key in ("reach", "tally", "lock"):
             values = self.array(beat, key) if key == "lock" else [beat[key]] if key in beat else []
             for value in values:
@@ -366,6 +462,8 @@ class Lesson:
                     visible.add(square)
                     if board is not None and board.piece_at(square) is None:
                         self.error(f"{key} square {value} must hold a piece")
+                    elif board is not None and key == "tally":
+                        tallies.add(square)
         if "ray" in beat:
             ray = beat["ray"]
             if not isinstance(ray, str) or not re.fullmatch(r"[a-h][1-8][a-h][1-8]", ray):
@@ -379,41 +477,64 @@ class Lesson:
         for claim in self.array(beat, "claims"):
             if not isinstance(claim, str):
                 self.error("claim must be a string")
-            elif board is not None and not claim_holds(claim, board, start):
-                self.error(f"claim fails: {claim}")
-        if start is not None:
-            self.text_squares(say, visible, "say")
+            elif board is not None:
+                target = win_target(claim)
+                if target is not None:
+                    win_claims.append((self.where, board, claim, target))
+                elif not claim_holds(claim, board, before):
+                    self.error(f"claim fails: {claim}")
+                if claim.startswith("tally:"):
+                    name = claim.split(":", 2)[1]
+                    if SQUARE.fullmatch(name) and board.piece_at(chess.parse_square(name)):
+                        tallies.add(chess.parse_square(name))
+        for square in sorted(tallies):
+            self.check_tally(board, square)
+        self.board_text(say, visible, (before, board) if before is not None else (), "say")
         return board, visible
 
     def clip(self, data):
         visible = set()
+        positions = []
         if not self.fields(data, "fen beats", "view", "clip"):
-            return visible
-        self.choice(data, "view", VIEWS)
+            return visible, positions
+        view = self.choice(data, "view", VIEWS, "white")
         start = board = self.board(data)
         if start is not None:
             self.clips.add(position_key(start))
             visible.update(chess.scan_forward(start.occupied))
+            positions.append(start)
+        win_claims = []
+        first_move = len(self.clip_moves)
         detail = self.detail
         for index, beat in enumerate(self.array(data, "beats", 1, 6), 1):
             self.detail = f"{detail} beat {index}"
-            board, squares = self.beat(beat, board, start)
+            board, squares = self.beat(beat, board, win_claims)
+            if board is not None and board is not positions[-1]:
+                positions.append(board)
             visible.update(squares)
         self.detail = detail
-        return visible
+        learner = next((before.turn for before, _, grade, _ in self.clip_moves[first_move:] if grade == "good"),
+                       view == "white")
+        for where, after, claim, target in win_claims:
+            gain = material_gain(after, start, learner)
+            if gain < target:
+                self.problems.append(f"{where}: claim fails: {claim} (net material gain is {gain})")
+        return visible, positions
 
     def tap(self, step):
         self.choice(step, "view", VIEWS)
+        feedback = {}
         for key in ("wrong", "done"):
-            feedback = self.prose(step, key, 25, nonempty=True)
-            if len(re.findall(r"[.!?]+[\"')]*(?=\s+\S)", feedback)) > 1:
+            feedback[key] = self.prose(step, key, 25, nonempty=True)
+            if len(re.findall(r"[.!?]+[\"')]*(?=\s+\S)", feedback[key])) > 1:
                 self.error(f"{key} must be one or two sentences")
         board = self.board(step)
+        positions = [board] if board is not None else []
         visible = set(chess.scan_forward(board.occupied)) if board is not None else set()
         need = self.typed(step, "need", int)
         answer = step.get("answer")
         if "answer" not in step or not self.fields(answer, "", "reach squares loose", "answer"):
-            return visible
+            return visible, positions
         if len(answer.keys() & {"reach", "squares", "loose"}) != 1:
             self.error("answer must specify exactly one of reach, squares or loose")
         answers = set()
@@ -428,7 +549,8 @@ class Lesson:
         if "loose" in answer:
             color = self.choice(answer, "loose", VIEWS)
             if board is not None and color is not None:
-                answers.update(square for square in chess.scan_forward(board.occupied_co[color == "white"])
+                pieces = board.occupied_co[color == "white"] & ~board.kings
+                answers.update(square for square in chess.scan_forward(pieces)
                                if claim_holds(f"loose:{chess.square_name(square)}", board, board))
         for value in self.array(answer, "squares"):
             square = self.square(value, "answer")
@@ -441,12 +563,16 @@ class Lesson:
                 self.error(f"need must be between 1 and the number of answers ({len(answers)})")
         elif need is not None and need < 1:
             self.error("need must be at least 1")
-        return visible | answers
+        visible.update(answers)
+        for key, value in feedback.items():
+            self.board_text(value, visible, positions, key)
+        return visible, positions
 
     def drill(self, data):
         visible = set()
+        shown = []
         if not self.fields(data, "id fen plies", "mate view", "drill"):
-            return visible
+            return visible, shown
         self.choice(data, "view", VIEWS)
         identifier = self.typed(data, "id", str)
         if identifier == "":
@@ -462,28 +588,28 @@ class Lesson:
             self.drills.append((position_key(board), self.where))
             visible.update(chess.scan_forward(board.occupied))
             positions.append(board)
+            shown.append(board)
         plies = self.array(data, "plies", 1, 2)
         for index, ply in enumerate(plies, 1):
             self.detail = f" ply {index}"
-            positions, squares = self.drill_ply(ply, positions, index == len(plies), mate)
+            positions, squares = self.drill_ply(ply, positions, index == len(plies), mate, shown)
             visible.update(squares)
         self.detail = ""
-        return visible
+        return visible, shown
 
-    def drill_ply(self, ply, positions, last, mate):
+    def drill_ply(self, ply, positions, last, mate, shown):
         visible = set()
         if not self.fields(ply, "accept nudge show yes no" + ("" if last else " reply"),
                            "noFor reply" if last else "noFor", "ply"):
             return [], visible
-        self.prose(ply, "yes", nonempty=True)
-        self.prose(ply, "no", nonempty=True)
+        feedback = [(key, self.prose(ply, key, nonempty=True)) for key in ("yes", "no")]
         accepted = [move for value in self.array(ply, "accept", 1)
                     if (move := self.move(value, "accept")) is not None]
         if len(set(accepted)) != len(accepted):
             self.error("accept contains duplicate moves")
         rejected = set()
         for value in self.typed(ply, "noFor", dict) or {}:
-            self.prose(ply["noFor"], value)
+            feedback.append((f"noFor[{value}]", self.prose(ply["noFor"], value)))
             move = self.move(value, "noFor")
             if move is not None:
                 rejected.add(move)
@@ -496,7 +622,7 @@ class Lesson:
         square = None
         if "nudge" in ply and self.fields(ply["nudge"], "square text", name="nudge"):
             nudge = ply["nudge"]
-            self.prose(nudge, "text", nonempty=True)
+            feedback.append(("nudge.text", self.prose(nudge, "text", nonempty=True)))
             if "square" in nudge:
                 square = self.square(nudge["square"], "nudge")
                 if square is not None:
@@ -509,38 +635,56 @@ class Lesson:
         else:
             show = {}
         next_positions = {}
+        ply_positions = list(positions)
         for board in positions:
             visible.update(chess.scan_forward(board.occupied))
-            visible.update(self.arrows(show, board, board))
             if square is not None and board.color_at(square) != board.turn:
                 self.error(f"nudge square {chess.square_name(square)} must hold a piece of the side to move")
             legal = set(board.legal_moves)
             for move in sorted((set(accepted) | rejected) - legal, key=chess.Move.uci):
                 field = "accept" if move in accepted else "noFor"
                 self.error(f"illegal {field} move {move}")
-            if mate and last:
-                for move in sorted(legal - set(accepted), key=chess.Move.uci):
-                    if after_move(board, move).is_checkmate():
-                        self.error(f"mating move {board.san(move)} must be accepted")
+            mates = mating_moves(board) if mate else set()
+            for move in sorted((mates & rejected) - set(accepted), key=chess.Move.uci):
+                self.error(f"mating move {board.san(move)} also appears in noFor")
             candidates = tuple(dict.fromkeys(move for move in accepted if move in legal))
-            if candidates:
-                self.engine_checks.append(EngineCheck(self.where, board, candidates, "accept"))
-            for move in candidates:
+            valid_show = set(candidates) | mates
+            pairs = {(move.from_square, move.to_square) for move in valid_show}
+            visible.update(self.arrows(show, board, board, accepted=pairs))
+            landings = {target for _, target in pairs}
+            for move in valid_show:
+                if board.is_castling(move):
+                    after = after_move(board, move)
+                    landings.update(after.pieces(chess.ROOK, board.turn) - board.pieces(chess.ROOK, board.turn))
+            marks = show.get("marks")
+            if isinstance(marks, dict):
+                for name, color in marks.items():
+                    if SQUARE.fullmatch(name) and color == "good" and chess.parse_square(name) not in landings:
+                        self.error(f"show mark {name} is not a landing square of an accepted move")
+            if candidates and not (mate and last):
+                self.engine_checks.append(EngineCheck(self.where, board, candidates, "accept",
+                                                      implicit_moves=frozenset(mates)))
+            for move in dict.fromkeys((*candidates, *sorted(mates, key=chess.Move.uci))):
                 after = after_move(board, move)
+                ply_positions.append(after)
                 visible.update(chess.scan_forward(after.occupied))
-                if mate and last and not after.is_checkmate():
+                if mate and last and move not in mates:
                     self.error(f"accepted move {move} does not give mate")
                 if after.is_stalemate():
                     self.error(f"accepted move {move} gives stalemate")
-                if reply is None:
+                if reply is None or move in mates:
                     continue
-                if not after.is_legal(reply):
+                if not after.is_legal(reply) or after.is_castling(reply) and not castle_shape(after, reply):
                     self.error(f"illegal reply {reply} after {move}")
                     continue
                 self.engine_checks.append(EngineCheck(self.where, after, (reply,), "reply"))
                 continuation = after_move(after, reply)
+                ply_positions.append(continuation)
                 visible.update(chess.scan_forward(continuation.occupied))
                 next_positions[continuation.fen()] = continuation
+        for field, value in feedback:
+            self.board_text(value, visible, ply_positions, field)
+        shown.extend(ply_positions)
         return list(next_positions.values()), visible
 
     def check_step(self, step):
@@ -558,16 +702,17 @@ class Lesson:
         allowed = extra | ({"view"} if kind == "tap" else set())
         for key in sorted(step.keys() & (all_extra - allowed)):
             self.error(f"unknown {kind} step key {key!r}")
-        visible = None
+        visible, positions = set(), []
+        self.clip_moves.clear()
         if kind == "art":
             self.typed(step, "art", str)
             self.prose(step, "alt")
         elif kind == "clip" and "clip" in step:
-            visible = self.clip(step["clip"])
+            visible, positions = self.clip(step["clip"])
         elif kind == "tap":
-            visible = self.tap(step)
+            visible, positions = self.tap(step)
         elif kind == "drill" and "drill" in step:
-            visible = self.drill(step["drill"])
+            visible, positions = self.drill(step["drill"])
         elif kind == "scale":
             for side in ("left", "right"):
                 self.prose(step, f"{side}Label", 5)
@@ -579,21 +724,36 @@ class Lesson:
                 self.detail = f" {side}"
                 if side in step and self.fields(step[side], "label good clip", name="pane"):
                     pane = step[side]
-                    self.prose(pane, "label", 5)
+                    label = self.prose(pane, "label", 5)
                     self.typed(pane, "good", bool)
                     if "clip" in pane:
-                        self.clip(pane["clip"])
+                        squares, boards = self.clip(pane["clip"])
+                        self.board_text(label, squares, boards, "label")
+                        visible.update(squares)
+                        positions.extend(boards)
         elif kind == "recap":
             for index, point in enumerate(self.array(step, "points", 3, 3), 1):
                 self.detail = f" point {index}"
                 if self.fields(point, "text clip", name="point"):
-                    self.prose(point, "text", 35)
+                    point_text = self.prose(point, "text", 35)
                     if "clip" in point:
-                        self.clip(point["clip"])
+                        squares, boards = self.clip(point["clip"])
+                        self.board_text(point_text, squares, boards, "text")
         self.detail = ""
-        if visible is not None:
-            self.text_squares(body, visible, "text")
+        self.board_text(body, visible, positions, "text")
+        self.check_clip_mates()
         return kind
+
+    def check_clip_mates(self):
+        shown = {position_key(board) for board, move, _, _ in self.clip_moves
+                 if after_move(board, move).is_checkmate()}
+        for board, move, grade, where in self.clip_moves:
+            if grade != "good" or position_key(board) in shown:
+                continue
+            mates = mating_moves(board)
+            if mates:
+                alternatives = ", ".join(sorted(board.san(mate) for mate in mates))
+                self.problems.append(f"{where}: good move {board.san(move)} misses mate in one ({alternatives})")
 
     def json_object(self, pairs):
         result = {}
@@ -650,6 +810,11 @@ def after_move(board, move):
     return after
 
 
+def mating_moves(board):
+    return {move for move in board.legal_moves
+            if board.gives_check(move) and after_move(board, move).is_checkmate()}
+
+
 FAST = 0.15
 CONFIRM = 1.0
 
@@ -704,9 +869,12 @@ class PositionAnalysis:
             if ply >= 3 and quiet_plies >= 2:
                 break
         # The engine line may stop before a profitable capture or recapture.
-        extra = max((exchange(board, move) for move in board.generate_legal_captures()), default=0)
+        extra = best_capture(board)
         balance = material(board, self.board.turn)
-        return balance + (1 if board.turn == self.board.turn else -1) * max(0, extra)
+        return balance + (1 if board.turn == self.board.turn else -1) * extra
+
+    def immediate_material(self, move):
+        return material_gain(after_move(self.board, move), self.board, self.board.turn)
 
     def grade_issue(self, check, move, seconds):
         actual = self.line(move, seconds)
@@ -726,26 +894,35 @@ class PositionAnalysis:
         actual_mate = self.score(actual).mate()
         avoidable_mate = actual_mate is not None and actual_mate < 0 and best_mate is None
         if check.grade == "mistake":
-            if loss < self.threshold(150) and not avoidable_mate:
-                return f"mistake {san} is not clearly worse than {self.board.san(best['pv'][0])}"
+            if loss >= self.threshold(150) or avoidable_mate:
+                return None
+            # A forced-mate PV can ignore a capture that wins material but gives up a faster mate.
+            immediate_loss = self.immediate_material(best["pv"][0]) - self.immediate_material(move)
+            if max(immediate_loss, self.quiet_material(best) - self.quiet_material(actual)) >= 2:
+                return None
+            return f"mistake {san} is not clearly worse than {self.board.san(best['pv'][0])}"
         elif loss > self.threshold(90) or avoidable_mate:
             return f"{check.grade} move {san} is clearly worse than {self.board.san(best['pv'][0])}"
-        elif check.grade in ("good", "accept"):
+        else:
             saturated = best_expectation < 0.1 or min(best_expectation, actual_expectation) > 0.9
             fast_mate = (actual_mate is not None and actual_mate > 0
                          and (best_mate is None or best_mate <= 0 or actual_mate <= best_mate))
             if saturated and not fast_mate:
                 # Near the ends of the WDL scale, use material to distinguish comparable lines.
                 actual_balance = self.quiet_material(actual)
+                actual_immediate = self.immediate_material(move) if check.grade == "reply" else None
                 lines = {line["pv"][0]: line for line in (*self.lines(seconds, count=3), best)}
-                balance, reference = max(
-                    ((self.quiet_material(line), line) for root, line in lines.items()
-                     if root != move and best_expectation - self.expectation(self.score(line)) <= self.threshold(90)
-                     and (best_mate is not None or not self.score(line).is_mate())),
-                    key=lambda candidate: candidate[0], default=(actual_balance, actual),
-                )
-                points = balance - actual_balance
-                if points >= 1:
+                points, reference = 0, actual
+                for root, line in lines.items():
+                    if (root == move or best_expectation - self.expectation(self.score(line)) > self.threshold(90)
+                            or best_mate is None and self.score(line).is_mate()):
+                        continue
+                    difference = self.quiet_material(line) - actual_balance
+                    if actual_immediate is not None:
+                        difference = max(difference, self.immediate_material(root) - actual_immediate)
+                    if difference > points:
+                        points, reference = difference, line
+                if points >= (3 if check.grade == "reply" else 1):
                     return (f"{check.grade} move {san} ends {points} material point(s) worse than "
                             f"{self.board.san(reference['pv'][0])}")
         return None
@@ -778,7 +955,8 @@ class PositionAnalysis:
         return max((self.line(move, seconds) for move in moves), key=rank)
 
     def missing_moves(self, check):
-        roots = tuple(move for move in self.board.legal_moves if move not in check.moves)
+        roots = tuple(move for move in self.board.legal_moves
+                      if move not in check.moves and move not in check.implicit_moves)
         if not roots:
             return
         accepted = self.accepted_line(check.moves, FAST)

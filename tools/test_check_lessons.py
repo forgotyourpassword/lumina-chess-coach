@@ -258,7 +258,7 @@ class LessonTests(unittest.TestCase):
     def test_drill_mate_and_feedback(self):
         self.ply.update(accept=["d1e1", "d1h5"], noFor={"g1g3": "Try again."},
                         nudge={"square": "g8", "text": " "}, yes="", no="")
-        self.assert_problems("does not give mate", "mating move Rd8# must be accepted",
+        self.assert_problems("does not give mate",
                              "illegal accept move", "illegal noFor move", "side to move",
                              "text must not be empty", "yes must not be empty", "no must not be empty")
 
@@ -287,8 +287,146 @@ class LessonTests(unittest.TestCase):
         _, checks = check_lessons([self.write()])
         self.assertEqual(["good"], [check.grade for check in checks if " right " in check.where])
 
+    def test_wins_counts_net_material_and_uses_learner_side(self):
+        self.clip["fen"] = "3r2k1/5ppp/3r4/8/8/8/5PPP/3R2K1 w - - 0 1"
+        self.beat.clear()
+        self.beat.update(say="Watch the board.", move="d1d6", claims=["wins:5"])
+        self.assert_problems("claim fails: wins:5 (net material gain is 0)")
+        self.beat["claims"] = ["wins:0"]
+        self.assertEqual([], check_lessons([self.write()])[0])
+        self.clip.update(fen="6k1/5ppp/8/3r4/8/8/5PPP/3Q2K1 b - - 0 1", view="black", beats=[
+            {"say": "Watch the board.", "move": "d5d2", "grade": "mistake"},
+            {"say": "Watch the board.", "move": "d1d2", "claims": ["wins:5"]},
+        ])
+        self.assertEqual([], check_lessons([self.write()])[0])
+        self.clip["beats"][1]["grade"] = "reply"
+        self.assert_problems("net material gain is -5")
+        self.clip["view"] = "white"
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_text_squares_in_move_notation(self):
+        self.clip["beats"] = [{"say": "Now Qxh7 and Nxc7 win."}]
+        self.steps[1]["text"] = "Play Bxf6 then e2e4."
+        self.assert_problems("say names h7", "say names c7", "text names f6", "text names e2", "text names e4")
+        self.clip["beats"][0]["marks"] = dict.fromkeys(("h7", "c7", "f6", "e2", "e4"), "key")
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_text_piece_name_and_color(self):
+        self.steps[1].update(clip=clip("6k1/5ppp/8/3n4/8/8/5PPP/3R2K1 w - - 0 1",
+                                       say="The queen on d5 has no defender."),
+                             text="Take the rook on d5.")
+        self.assert_problems("say names a queen on d5", "text names a rook on d5")
+        beat = self.steps[1]["clip"]["beats"][0]
+        beat["say"] = "The white knight on d5 has no defender."
+        self.assert_problems("say names a white knight on d5")
+        self.steps[1]["text"] = "Take the knight on d5."
+        beat.update(say="The black knight on d5 falls to the white rook on d5.", move="d1d5")
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_text_squares_in_labels_recap_and_feedback(self):
+        self.steps[2]["left"]["label"] = "Jump to e5"
+        self.steps[2]["right"]["clip"]["beats"][0]["marks"] = {"e5": "key"}
+        points = self.steps[-1]["points"]
+        points[0]["text"] = "Remember the square e5."
+        points[1]["clip"]["beats"][0]["marks"] = {"e5": "key"}
+        self.ply.update(yes="Your queen on e5 wins.", no="Try e5.", noFor={"d1d7": "Try e5."})
+        self.ply["nudge"]["text"] = "Look at e5."
+        self.tap.update(wrong="Try e5.", done="You found e5.")
+        self.assert_problems("left: label names e5", "point 1: text names e5", "yes names e5", "no names e5",
+                             "noFor[d1d7] names e5", "nudge.text names e5", "wrong names e5", "done names e5")
+        self.steps[2]["left"]["label"] = points[0]["text"] = "Look at a1."
+        self.ply.update(yes="The rook is on d8.", no="Try d8.", noFor={"d1d7": "Try d8."})
+        self.ply["nudge"]["text"] = "Look at d1."
+        self.tap.update(wrong="Try a1.", done="You found a1.")
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_drill_repeats_position_after_clip_move(self):
+        self.clip.update(fen="6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", beats=[
+            {"say": "Move the rook.", "move": "a1d1"},
+            {"say": "King steps.", "move": "g8f8", "grade": "reply"},
+        ])
+        self.drill["fen"] = "5k2/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1"
+        self.assert_problems("drill FEN repeats a clip position")
+
+    def test_tally_warns_about_pinned_and_unsafe_recaptures(self):
+        for fen, target, source, tally in [
+            ("7k/8/5n2/3r4/8/8/1B6/3R2K1 w - - 0 1", "d5", "f6", "1:1"),
+            ("8/4k3/3n4/8/8/B7/8/3R2K1 w - - 0 1", "d6", "e7", "2:1"),
+        ]:
+            with self.subTest(target=target):
+                self.steps[1]["clip"] = clip(fen, claims=[f"guarded:{target}", f"tally:{target}:{tally}"],
+                                              tally=target)
+                self.assert_problems(f"claim fails: guarded:{target}",
+                                     f"tally {target} shows defender on {source}, which cannot take there")
+                self.steps[1]["clip"] = clip(fen, claims=[f"loose:{target}"])
+                self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_good_clip_move_misses_mate_unless_shown_in_same_step(self):
+        fen = "6k1/5ppp/8/3r4/8/8/5PPP/3QR1K1 w - - 0 1"
+        self.steps[1]["clip"] = clip(fen, move="d1d5", claims=["wins:5"])
+        self.assert_problems("good move Qxd5 misses mate in one")
+        compare = self.steps[2]
+        compare["right"]["clip"] = clip(fen, move="e1e8", claims=["mate"])
+        self.assert_problems("good move Qxd5 misses mate in one")
+        compare["left"]["clip"] = self.steps[1]["clip"]
+        self.steps[1]["clip"] = clip()
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_quiet_demo_stalemate(self):
+        self.data["id"] = "gs_04_queen"
+        self.steps[1]["clip"] = clip("k7/8/2K5/8/8/8/8/1Q6 w - - 0 1", move="b1b6")
+        self.assert_problems("good move Qb6 gives stalemate")
+        self.steps[1]["clip"]["beats"][0]["move"] = "b1b7"
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_show_good_overlays_point_to_accepted_moves(self):
+        self.ply["show"] = {"marks": {"d7": "good"}, "arrows": ["d1d7:good"]}
+        self.assert_problems("show mark d7 is not a landing square", "show arrow 'd1d7:good' does not point")
+        self.ply["show"] = {"marks": {"d8": "good"}, "arrows": ["d1d8:good"]}
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_tap_loose_excludes_king_in_check(self):
+        self.tap.update(fen="4k3/8/8/8/8/8/8/r3K2N w - - 0 1", answer={"loose": "white"}, need=2)
+        self.assert_problems("need must be between 1 and the number of answers (0)")
+        self.tap.update(fen="4k3/8/8/8/8/8/N7/r3K3 w - - 0 1", need=1)
+        self.assertEqual([], check_lessons([self.write()])[0])
+
+    def test_mate_true_implicitly_accepts_other_mating_moves(self):
+        self.drill["fen"] = "6k1/5ppp/8/8/8/8/8/3RR1K1 w - - 0 1"
+        self.ply["show"] = {"marks": {"e8": "good"}, "arrows": ["e1e8:good"]}
+        problems, checks = check_lessons([self.write()])
+        self.assertEqual([], problems)
+        self.assertFalse(any(check.grade == "accept" for check in checks))
+        self.ply["noFor"] = {"e1e8": "Try again."}
+        self.assert_problems("mating move Re8# also appears in noFor")
+        self.drill["plies"] = [ply("d1d7", reply="f7f6"), ply("e1e8", square="e1")]
+        problems, checks = check_lessons([self.write()])
+        self.assertEqual([], problems)
+        first_ply = next(check for check in checks if check.grade == "accept")
+        self.assertEqual({chess.Move.from_uci("e1e8"), chess.Move.from_uci("d1d8")}, first_ply.implicit_moves)
+
+    def test_castling_uci_and_bump(self):
+        fen = "4k3/8/8/8/8/8/8/4K2R w K - 0 1"
+        self.steps[1]["clip"] = clip(fen, move="e1h1")
+        self.assert_problems("illegal move e1h1")
+        self.steps[1]["clip"] = clip(fen, move="e1g1")
+        self.assertEqual([], check_lessons([self.write()])[0])
+        self.steps[1]["clip"] = clip(fen, bump="e1g1")
+        self.assert_problems("bump e1g1 is legal")
+        self.steps[1]["clip"] = clip("4k3/8/8/8/8/8/8/4KB1R w K - 0 1", bump="e1g1")
+        self.assertEqual([], check_lessons([self.write()])[0])
+        self.steps[1]["clip"] = clip("4k3/8/8/8/8/8/8/4KB2 w - - 0 1", bump="e1g1")
+        self.assert_problems("bump e1g1 is outside the piece's movement shape")
+
 
 class ClaimTests(unittest.TestCase):
+    def test_fork_rejects_a_pinned_forker_and_an_even_trade_by_a_target(self):
+        pinned = chess.Board("4r2k/8/8/2r3r1/4N3/3P4/8/4K3 w - - 0 1")
+        self.assertFalse(claim_holds("fork:e4:c5,g5", pinned, pinned))
+        exchange = chess.Board("r2q2k1/p4ppp/8/8/8/2P1Q3/5PPP/R5K1 w - - 0 1")
+        exchange.push_uci("e3d4")
+        self.assertFalse(claim_holds("fork:d4:d8,a7", exchange, exchange))
+
     def test_all_claims_true_and_false(self):
         fork = "r3k3/2N5/8/8/8/8/8/6K1 b - - 0 1"
         tally = "4k3/8/2p1p3/3N4/2P5/8/8/6K1 w - - 0 1"
@@ -426,6 +564,32 @@ class EngineTests(unittest.TestCase):
         accepted = EngineCheck("", board, (move,), "accept")
         self.assertEqual(problems[0].replace("good move", "accept move"),
                          analysis.grade_issue(accepted, move, CONFIRM))
+
+    def test_weak_drill_reply_ignores_a_defence(self):
+        board = chess.Board("8/2r1kppp/b7/8/5N2/8/PP3PPP/3R2K1 w - - 0 1")
+        board.push_uci("f4d5")
+        analysis = PositionAnalysis(self.engine, board)
+        weak = chess.Move.from_uci("e7f8")
+        sound = chess.Move.from_uci("e7d8")
+        self.assertRegex(" ".join(analysis.check(EngineCheck("", board, (weak,), "reply"))),
+                         r"reply move Kf8 .* worse than Kd[78]")
+        self.assertEqual([], list(analysis.check(EngineCheck("", board, (sound,), "reply"))))
+
+    def test_clip_reply_hangs_rook_in_decided_position(self):
+        board = chess.Board("6k1/5ppp/8/3r4/8/8/5PPP/QQ4K1 b - - 0 1")
+        move = chess.Move.from_uci("d5d4")
+        analysis = PositionAnalysis(self.engine, board)
+        self.assertRegex(" ".join(analysis.check(EngineCheck("", board, (move,), "reply"))),
+                         r"reply move Rd4 .* worse than R")
+
+    def test_mistake_that_hangs_a_queen_even_when_still_winning(self):
+        board = chess.Board("6k1/5ppp/8/3r4/8/8/5PPP/QQ4K1 w - - 0 1")
+        analysis = PositionAnalysis(self.engine, board)
+        move = chess.Move.from_uci("a1a5")
+        self.assertEqual([], list(analysis.check(EngineCheck("", board, (move,), "mistake"))))
+        best = analysis.lines(FAST)[0]["pv"][0]
+        self.assertRegex(" ".join(analysis.check(EngineCheck("", board, (best,), "mistake"))),
+                         r"mistake .* is not clearly worse")
 
     def test_material_payoff_on_later_move(self):
         data = lesson()
